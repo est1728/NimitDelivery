@@ -594,6 +594,14 @@ html[data-sp~="sit"] .svc::after{content:'';position:absolute;right:76px;top:-46
 .rm-ov{--s-bg:#fff;--s-fg:var(--blue-800);--s-sub:#64748b;--s-sub2:#475569;--s-acc:var(--blue-600);--s-line:rgba(11,44,99,.1);--s-line2:rgba(11,44,99,.08);--s-chip:rgba(11,44,99,.08);--s-in:#F3F6FC;--s-bd:rgba(11,44,99,.18);--s-dash:rgba(11,44,99,.3);--s-ck:#94a3b8;--s-dim:rgba(11,28,60,.5);--s-rq-bg:rgba(46,111,224,.14);--s-rq-fg:var(--blue-600);--s-op-bg:rgba(46,111,224,.1);--s-op-fg:var(--blue-500);--s-so-bg:#16a34a22;--s-so-fg:#15803d;--s-sc-bg:#ef444422;--s-sc-fg:#dc2626;color-scheme:light}
 html[data-theme="dark"] .rm-ov{--s-bg:#1e293b;--s-fg:#fff;--s-sub:#94a3b8;--s-sub2:#cbd5e1;--s-acc:#38bdf8;--s-line:rgba(255,255,255,.1);--s-line2:rgba(255,255,255,.08);--s-chip:rgba(255,255,255,.12);--s-in:#0b1220;--s-bd:rgba(255,255,255,.16);--s-dash:rgba(255,255,255,.3);--s-ck:#64748b;--s-dim:rgba(0,0,0,.65);--s-rq-bg:rgba(46,111,224,.3);--s-rq-fg:#A8C8FF;--s-op-bg:rgba(46,111,224,.14);--s-op-fg:#8DB4FF;--s-so-bg:#16a34a33;--s-so-fg:#4ade80;--s-sc-bg:#ef444433;--s-sc-fg:#f87171;color-scheme:dark}
 html.rm-lock,html.rm-lock body{overflow:hidden!important;overscroll-behavior:none}
+/* ===== ปิดแอพทั้งระบบ (settings/appStatus) ===== */
+#appGate{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:28px;background:linear-gradient(160deg,#0c4aa6,#071B3D);color:#fff;text-align:center}
+#appGate.show{display:flex}
+#appGate .ag{max-width:340px}
+#appGate svg{width:64px;height:64px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px}
+#appGate h2{margin:0 0 10px;font-size:22px}
+#appGate p{margin:0;font-size:15px;line-height:1.55;color:#DCE8FF;white-space:pre-wrap;word-break:break-word}
+html.ag-lock,html.ag-lock body{overflow:hidden!important}
 .rm-ov,.rm-wb{overscroll-behavior:contain}
 .rm-ov{position:fixed;inset:0;z-index:9990;background:var(--s-dim);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
 .rm-ov.show{opacity:1;pointer-events:auto}
@@ -1006,6 +1014,25 @@ const fbApp = initializeApp({
   appId:"1:233476256130:web:62ba8f64ad0bf2f92c9f9b"
 });
 const db = getFirestore2(fbApp);
+
+/* ---------- ปิดแอพทั้งระบบ: แอดมินปิด/ตั้งเวลา พร้อมเหตุผลที่แสดงหน้านี้ ---------- */
+{const gate=document.getElementById('appGate'),msg=document.getElementById('appGateMsg');
+ const tm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null;};
+ let D=null;
+ const bkk=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)*60+(+p.find(x=>x.type==='minute').value);};
+ const apply=()=>{
+  let closed=false,why='';
+  if(D){
+   if(D.isOpen===false){closed=true;why=D.closeReason||'';}
+   else if(D.autoSchedule){const o=tm(D.scheduleOpen),c=tm(D.scheduleClose);
+    if(o!==null&&c!==null&&o!==c){const n=bkk();const inside=o<c?(n>=o&&n<c):(n>=o||n<c);
+     if(!inside){closed=true;why='เปิดให้บริการ '+D.scheduleOpen+' - '+D.scheduleClose+' น.';}}}
+  }
+  msg.textContent=why||'ปิดให้บริการชั่วคราว';
+  gate.classList.toggle('show',closed);document.documentElement.classList.toggle('ag-lock',closed);
+ };
+ try{onSnapshot(doc(db,'settings','appStatus'),s=>{D=s.exists()?s.data():null;apply();},()=>{});}catch(e){}
+ setInterval(apply,60000);}
 
 /* ===================== HOME BACKGROUND (settings/homeBg: on, imgUrl, linkType none|url|page, linkUrl, page) ===================== */
 var HB=null;
@@ -2767,5 +2794,6 @@ window.openZoneOutModal=function(){ document.getElementById('zoneOutOverlay').cl
 })();
 </script>
 <div id="pupOv"><div id="pupBx"><img id="pupIm" alt=""><button id="pupX" aria-label="ปิด"></button><div id="pupSk">ไม่แสดงวันนี้</div></div></div>
+<div id="appGate" role="alert"><div class="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h2>ขณะนี้ปิดให้บริการ</h2><p id="appGateMsg"></p></div></div>
 </body>
 </html>

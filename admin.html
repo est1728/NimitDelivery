@@ -2046,7 +2046,7 @@ window.saveVapidKey=async function(){
 }
 
 // ============ APP-WIDE OPEN/CLOSE ============
-let appIsOpen=true, appAutoSchedule=false;
+let appIsOpen=true, appAutoSchedule=false, appCloseReason='';
 async function loadAppStatus(){
   try{
     const snap=await getDoc(doc(db,'settings','appStatus'));
@@ -2054,6 +2054,7 @@ async function loadAppStatus(){
       const d=snap.data();
       appIsOpen=d.isOpen!==false;
       appAutoSchedule=!!d.autoSchedule;
+      appCloseReason=d.closeReason||'';
       $('appSchOpen').value=d.scheduleOpen||'';
       $('appSchClose').value=d.scheduleClose||'';
     }
@@ -2063,7 +2064,7 @@ async function loadAppStatus(){
 }
 function updateAppOpenUI(){
   $('appOpenToggle').className='toggle'+(appIsOpen?' on':'');
-  $('appOpenLabel').textContent=appIsOpen?'เปิดใช้งานอยู่':'ปิดใช้งานอยู่';
+  $('appOpenLabel').textContent=appIsOpen?'เปิดใช้งานอยู่':('ปิดใช้งานอยู่'+(appCloseReason?' — '+appCloseReason:''));
 }
 function updateAppAutoSchUI(){
   $('appAutoSchTgl').className='toggle'+(appAutoSchedule?' on':'');
@@ -2090,12 +2091,12 @@ window.confirmAppClose=async function(){
   if(!reason){ $('appCloseNote').style.borderColor='#dc2626'; $('appCloseNote').focus(); window.toast('กรุณาใส่เหตุผล','er'); return; }
   $('appCloseNote').style.borderColor='#e2e8f0';
   $('appCloseOv').classList.remove('show');
-  appIsOpen=false; updateAppOpenUI();
+  appIsOpen=false; appCloseReason=reason; updateAppOpenUI();
   await saveAppStatusOnly('close',reason);
 }
 async function saveAppStatusOnly(action,reason){
   try{
-    await setDoc(doc(db,'settings','appStatus'),{isOpen:appIsOpen,updatedAt:serverTimestamp()},{merge:true});
+    await setDoc(doc(db,'settings','appStatus'),{isOpen:appIsOpen,closeReason:appIsOpen?'':reason,updatedAt:serverTimestamp()},{merge:true});
     await addDoc(collection(db,'appStatusLogs'),{action,reason,at:serverTimestamp(),by:'Admin'});
     window.toast(appIsOpen?'เปิดใช้งานแอพแล้ว':'ปิดใช้งานแอพแล้ว','ok');
   }catch(e){window.toast('บันทึกไม่สำเร็จ','er');}
