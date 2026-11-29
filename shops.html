@@ -595,13 +595,14 @@ html[data-sp~="sit"] .svc::after{content:'';position:absolute;right:76px;top:-46
 html[data-theme="dark"] .rm-ov{--s-bg:#1e293b;--s-fg:#fff;--s-sub:#94a3b8;--s-sub2:#cbd5e1;--s-acc:#38bdf8;--s-line:rgba(255,255,255,.1);--s-line2:rgba(255,255,255,.08);--s-chip:rgba(255,255,255,.12);--s-in:#0b1220;--s-bd:rgba(255,255,255,.16);--s-dash:rgba(255,255,255,.3);--s-ck:#64748b;--s-dim:rgba(0,0,0,.65);--s-rq-bg:rgba(46,111,224,.3);--s-rq-fg:#A8C8FF;--s-op-bg:rgba(46,111,224,.14);--s-op-fg:#8DB4FF;--s-so-bg:#16a34a33;--s-so-fg:#4ade80;--s-sc-bg:#ef444433;--s-sc-fg:#f87171;color-scheme:dark}
 html.rm-lock,html.rm-lock body{overflow:hidden!important;overscroll-behavior:none}
 /* ===== ปิดแอพทั้งระบบ (settings/appStatus) ===== */
-#appGate{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:28px;background:linear-gradient(160deg,#0c4aa6,#071B3D);color:#fff;text-align:center}
-#appGate.show{display:flex}
-#appGate .ag{max-width:340px}
-#appGate svg{width:64px;height:64px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px}
-#appGate h2{margin:0 0 10px;font-size:22px}
-#appGate p{margin:0;font-size:15px;line-height:1.55;color:#DCE8FF;white-space:pre-wrap;word-break:break-word}
-html.ag-lock,html.ag-lock body{overflow:hidden!important}
+#appGate{position:fixed;left:0;right:0;top:0;z-index:99999;display:flex;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none;transform:translateY(-130%);opacity:0;transition:transform .55s cubic-bezier(.34,1.3,.5,1),opacity .3s}
+#appGate.show{transform:none;opacity:1}
+#appGate .ag{pointer-events:auto;width:100%;max-width:440px;display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#0E3B8C,#071B3D);color:#fff;border-radius:18px;padding:13px 14px;box-shadow:0 10px 30px rgba(7,27,61,.45);border:1.5px solid rgba(255,255,255,.18)}
+#appGate svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+#appGate h2{margin:0 0 3px;font-size:15px;font-weight:700}
+#appGate p{margin:0;font-size:13.5px;line-height:1.45;color:#DCE8FF;white-space:pre-wrap;word-break:break-word}
+html.ag-closed #appRoot{filter:grayscale(.9) brightness(.92);transition:filter .5s}
+html.ag-closed #shopsEl,html.ag-closed .rm-stage{pointer-events:none}
 .rm-ov,.rm-wb{overscroll-behavior:contain}
 .rm-ov{position:fixed;inset:0;z-index:9990;background:var(--s-dim);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
 .rm-ov.show{opacity:1;pointer-events:auto}
@@ -1029,7 +1030,7 @@ const db = getFirestore2(fbApp);
      if(!inside){closed=true;why='เปิดให้บริการ '+D.scheduleOpen+' - '+D.scheduleClose+' น.';}}}
   }
   msg.textContent=why||'ปิดให้บริการชั่วคราว';
-  gate.classList.toggle('show',closed);document.documentElement.classList.toggle('ag-lock',closed);
+  gate.classList.toggle('show',closed);document.documentElement.classList.toggle('ag-closed',closed);window.__appClosed=closed;
  };
  try{onSnapshot(doc(db,'settings','appStatus'),s=>{D=s.exists()?s.data():null;apply();},()=>{});}catch(e){}
  setInterval(apply,60000);}
@@ -2287,6 +2288,7 @@ function centerShop(st){
   tm=setTimeout(go,480);
 }
 async function openShop(id){
+  if(window.__appClosed){toast('ขณะนี้ปิดให้บริการ');return;}
   const st=stOf(id);let shift=0;
   if(R.open!==null){const ps=stOf(R.open);if(ps){const hPrev=ps.querySelector('.rm-shop').offsetHeight;setOpen(ps,false);if(ps.compareDocumentPosition(st)&4)shift=Math.max(0,hPrev-112);}}
   R.open=id;R.mc='ทั้งหมด';R.m=[];
@@ -2794,6 +2796,6 @@ window.openZoneOutModal=function(){ document.getElementById('zoneOutOverlay').cl
 })();
 </script>
 <div id="pupOv"><div id="pupBx"><img id="pupIm" alt=""><button id="pupX" aria-label="ปิด"></button><div id="pupSk">ไม่แสดงวันนี้</div></div></div>
-<div id="appGate" role="alert"><div class="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h2>ขณะนี้ปิดให้บริการ</h2><p id="appGateMsg"></p></div></div>
+<div id="appGate" role="alert"><div class="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h2>ขณะนี้ปิดให้บริการ</h2><p id="appGateMsg"></p></div></div></div>
 </body>
 </html>
