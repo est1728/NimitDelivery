@@ -601,7 +601,8 @@ html.rm-lock,html.rm-lock body{overflow:hidden!important;overscroll-behavior:non
 #appGate svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
 #appGate h2{margin:0 0 3px;font-size:15px;font-weight:700}
 #appGate p{margin:0;font-size:13.5px;line-height:1.45;color:#DCE8FF;white-space:pre-wrap;word-break:break-word}
-html.ag-closed #appRoot{filter:grayscale(.9) brightness(.92);transition:filter .5s}
+#appGrey{position:fixed;inset:0;z-index:99990;pointer-events:none;display:none;-webkit-backdrop-filter:grayscale(.9) brightness(.92);backdrop-filter:grayscale(.9) brightness(.92)}
+html.ag-closed #appGrey{display:block}
 html.ag-closed #shopsEl,html.ag-closed .rm-stage{pointer-events:none}
 .rm-ov,.rm-wb{overscroll-behavior:contain}
 .rm-ov{position:fixed;inset:0;z-index:9990;background:var(--s-dim);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -2796,6 +2797,7 @@ window.openZoneOutModal=function(){ document.getElementById('zoneOutOverlay').cl
 })();
 </script>
 <div id="pupOv"><div id="pupBx"><img id="pupIm" alt=""><button id="pupX" aria-label="ปิด"></button><div id="pupSk">ไม่แสดงวันนี้</div></div></div>
+<div id="appGrey"></div>
 <div id="appGate" role="alert"><div class="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h2>ขณะนี้ปิดให้บริการ</h2><p id="appGateMsg"></p></div></div></div>
 </body>
 </html>
