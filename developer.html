@@ -272,6 +272,7 @@ window.onerror = function(msg, url, line, col, error){
   <button class="tab" onclick="sw('hist')">ประวัติ</button>
   <button class="tab" onclick="sw('set')">ตั้งค่า</button>
   <button class="tab" onclick="sw('notif')">🔔 แจ้งเตือน</button>
+  <button class="tab" onclick="sw('ctl')">ควบคุม</button>
 </div>
 
 <!-- DEPLOY -->
@@ -498,6 +499,24 @@ window.onerror = function(msg, url, line, col, error){
 </div>
 
 <!-- NOTIFICATION TEST -->
+
+<!-- CONTROL: ปิดแอพ + ลูกค้าแต่ละเขต + แบน -->
+<div class="page" id="page-ctl">
+  <div class="card">
+    <div class="stitle">ปิดแอพทั้งระบบ</div>
+    <div id="ctlAppState" style="font-size:13px;font-weight:700;margin-bottom:8px">กำลังโหลด...</div>
+    <textarea id="ctlAppReason" class="cmin" style="height:70px;padding:10px;resize:none;font-family:inherit" placeholder="เหตุผล (แสดงให้ลูกค้าเห็นบนป้าย)"></textarea>
+    <div class="mbtns"><button class="bf" style="flex:1;height:44px;border-radius:12px;background:#dc2626;color:#fff;border:none;font-weight:700" onclick="ctlToggleApp(true)">ปิดแอพทั้งหมด</button><button class="mcl" onclick="ctlToggleApp(false)">เปิดแอพ</button></div>
+  </div>
+  <div class="card">
+    <div class="stitle">ลูกค้าแต่ละเขต</div>
+    <select id="ctlZone" class="cmin" onchange="ctlRender()"></select>
+    <input id="ctlSearch" class="cmin" placeholder="ค้นหาชื่อหรือเบอร์" oninput="ctlRender()">
+    <div id="ctlCount" style="font-size:12px;color:#94a3b8;margin-bottom:8px"></div>
+    <div id="ctlList"></div>
+  </div>
+</div>
+
 <div class="page" id="page-notif">
   <div class="card">
     <div class="stitle">🔔 ทดสอบระบบแจ้งเตือน</div>
@@ -553,7 +572,7 @@ window.onerror = function(msg, url, line, col, error){
 
 <script>
 // ===== STATE =====
-var TABS = ['deploy','diff','files','ai','hist','set','notif'];
+var TABS = ['deploy','diff','files','ai','hist','set','notif','ctl'];
 var EXPF = ['index.html','login.html','register.html','shops.html','menu.html','cart.html',
   'checkout.html','track.html','address.html','admin.html','admin-style.css',
   'admin-logic.js','rider.html','shop-admin.html','shop-manage.html','developer.html'];
@@ -581,6 +600,7 @@ function sw(tab){
   if(tab==='files') ldF();
   if(tab==='ai') initAI();
   if(tab==='hist') rdHist();
+  if(tab==='ctl'&&window.ctlLoad) window.ctlLoad();
 }
 
 // ===== UTILS =====
@@ -967,7 +987,7 @@ if(cfg.token&&cfg.user&&cfg.repo) setTimeout(ldF,500);
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, getDocs, query, where, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, where, setDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey:"AIzaSyCnBUk0ZKFcwMK0NyYkheux1xPt9bLYhr4",
@@ -1622,6 +1642,69 @@ window.sendTestNotif = async function(){
   }
   btn.disabled=false; btn.textContent='ส่งทดสอบ';
 }
+
+/* ===== แท็บควบคุม: ปิดแอพทั้งระบบ / ลูกค้าตามเขต / แบนลูกค้า ===== */
+(function(){
+  var E=function(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+  var CUS=[],FR={},ZN=[];
+  function inPoly(pt,poly){ if(!poly||poly.length<3) return false; var ins=false; for(var i=0,j=poly.length-1;i<poly.length;j=i++){ var xi=poly[i].lng,yi=poly[i].lat,xj=poly[j].lng,yj=poly[j].lat; if(((yi>pt.lat)!==(yj>pt.lat))&&(pt.lng<(xj-xi)*(pt.lat-yi)/(yj-yi)+xi)) ins=!ins; } return ins; }
+  function zoneOf(c){
+    var a=(c.addresses&&c.addresses[0])||c; var lat=a.lat!=null?a.lat:c.lat, lng=a.lng!=null?a.lng:c.lng;
+    if(lat==null||lng==null) return '__unk__';
+    for(var k=0;k<ZN.length;k++){ if(inPoly({lat:+lat,lng:+lng},ZN[k].zone)) return ZN[k].franchiseId||ZN[k].id; }
+    return '__out__';
+  }
+  function zname(z){ return z==='__unk__'?'ไม่มีพิกัด':z==='__out__'?'นอกเขต':(FR[z]&&FR[z].name)||z; }
+  window.ctlLoad=async function(){
+    try{
+      var st=await getDoc(doc(db,'settings','appStatus')); var d=st.exists()?st.data():{};
+      document.getElementById('ctlAppState').textContent=d.isOpen===false?('ปิดทั้งระบบอยู่'+(d.closeReason?' — '+d.closeReason:'')):'เปิดใช้งานอยู่';
+      var fs=await getDocs(collection(db,'franchises')); FR={}; fs.forEach(function(x){FR[x.id]=Object.assign({id:x.id},x.data());});
+      var zs=await getDocs(collection(db,'franchiseZones')); ZN=[]; zs.forEach(function(x){var v=x.data(); if(v.zone&&v.zone.length>=3) ZN.push(Object.assign({id:x.id},v));});
+      var cs=await getDocs(collection(db,'customers')); CUS=[]; cs.forEach(function(x){CUS.push(Object.assign({phone:x.id},x.data()));});
+      var sel=document.getElementById('ctlZone'), cur=sel.value;
+      sel.innerHTML='<option value="">ทุกเขต</option>'+Object.keys(FR).map(function(k){return '<option value="'+E(k)+'">'+E(FR[k].name||k)+'</option>';}).join('')+'<option value="__out__">นอกเขต</option><option value="__unk__">ไม่มีพิกัด</option><option value="__ban__">โดนระงับอยู่</option>';
+      sel.value=cur||''; window.ctlRender();
+    }catch(e){ toast('โหลดไม่สำเร็จ: '+e.message,'er'); }
+  };
+  window.ctlRender=function(){
+    var z=document.getElementById('ctlZone').value, q=document.getElementById('ctlSearch').value.trim().toLowerCase();
+    var rows=CUS.filter(function(c){
+      if(z==='__ban__'){ if(!c.banned) return false; } else if(z&&zoneOf(c)!==z) return false;
+      return !q||String(c.name||'').toLowerCase().indexOf(q)>=0||String(c.phone).indexOf(q)>=0;
+    }).slice(0,200);
+    document.getElementById('ctlCount').textContent='พบ '+rows.length+' คน'+(rows.length>=200?' (แสดง 200 แรก)':'');
+    document.getElementById('ctlList').innerHTML=rows.map(function(c){
+      return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eef0f4"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">'+E(c.name||'ไม่มีชื่อ')+(c.banned?' <span style="font-size:10px;background:#fee2e2;color:#dc2626;border-radius:6px;padding:1px 6px">ระงับ</span>':'')+'</div><div style="font-size:12px;color:#64748b">'+E(c.phone)+' · '+E(zname(zoneOf(c)))+'</div>'+(c.banned&&c.banReason?'<div style="font-size:11.5px;color:#dc2626">เหตุผล: '+E(c.banReason)+'</div>':'')+'</div><button class="mcl" style="flex:0 0 auto;height:36px;padding:0 12px;font-size:12px" data-ph="'+E(c.phone)+'" onclick="ctlBan(this.dataset.ph)">'+(c.banned?'ปลดระงับ':'ระงับ')+'</button></div>';
+    }).join('')||'<div style="color:#94a3b8;font-size:13px;padding:10px 0">ไม่พบลูกค้า</div>';
+  };
+  window.ctlBan=async function(ph){
+    var c=CUS.find(function(x){return x.phone===ph;}); if(!c) return;
+    try{
+      if(c.banned){
+        if(!confirm('ปลดระงับ '+(c.name||ph)+' ?')) return;
+        await setDoc(doc(db,'customers',ph),{banned:false,banReason:'',unbannedAt:serverTimestamp()},{merge:true});
+        c.banned=false; c.banReason='';
+      } else {
+        var r=prompt('เหตุผลที่ระงับ '+(c.name||ph)+' (ลูกค้าจะเห็นข้อความนี้)'); if(r===null) return; r=r.trim();
+        if(!r){ toast('กรุณาใส่เหตุผล','er'); return; }
+        await setDoc(doc(db,'customers',ph),{banned:true,banReason:r,bannedAt:serverTimestamp()},{merge:true});
+        c.banned=true; c.banReason=r;
+      }
+      try{ await addDoc(collection(db,'customerBanLogs'),{phone:ph,action:c.banned?'ban':'unban',reason:c.banReason||'',at:serverTimestamp(),by:'Developer'}); }catch(e){}
+      toast(c.banned?'ระงับแล้ว':'ปลดระงับแล้ว','ok'); window.ctlRender();
+    }catch(e){ toast('ไม่สำเร็จ: '+e.message,'er'); }
+  };
+  window.ctlToggleApp=async function(close){
+    try{
+      var r=document.getElementById('ctlAppReason').value.trim();
+      if(close&&!r){ toast('กรุณาใส่เหตุผล','er'); return; }
+      await setDoc(doc(db,'settings','appStatus'),{isOpen:!close,closeReason:close?r:'',updatedAt:serverTimestamp()},{merge:true});
+      try{ await addDoc(collection(db,'appStatusLogs'),{action:close?'close':'open',reason:r,zone:'ALL',at:serverTimestamp(),by:'Developer'}); }catch(e){}
+      toast(close?'ปิดแอพทั้งระบบแล้ว':'เปิดแอพแล้ว','ok'); window.ctlLoad();
+    }catch(e){ toast('ไม่สำเร็จ: '+e.message,'er'); }
+  };
+})();
 </script>
 
 <style>

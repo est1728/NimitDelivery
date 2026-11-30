@@ -528,10 +528,12 @@ document.addEventListener('DOMContentLoaded', window._updateInstallBtn);
   </button>
   <div class="scard">
     <div class="sct" style="display:flex;align-items:center;justify-content:space-between">
-      <span>เปิด-ปิดแอพทั้งระบบ</span>
+      <span>เปิด-ปิดแอพประจำเขต</span>
       <button class="toggle" id="appOpenToggle" onclick="window.toggleAppOpen()" style="width:44px;height:24px"></button>
     </div>
-    <div style="font-size:12px;font-weight:700;color:var(--s)" id="appOpenLabel">เปิดใช้งานอยู่</div>
+    <select id="appZoneSel" onchange="window.appZoneChange()" style="width:100%;height:40px;border:1.5px solid #e2e8f0;border-radius:12px;padding:0 12px;font-size:13px;margin-bottom:8px"><option value="">เลือกเขต/สาขา</option></select>
+    <div style="font-size:12px;font-weight:700;color:var(--s)" id="appOpenLabel">เลือกเขตก่อน</div>
+    <div style="font-size:11px;color:var(--s);margin-top:4px">ปิดเฉพาะเขตนี้ ลูกค้าในเขตเห็นป้ายปิดพร้อมเหตุผล ส่วนการปิดทั้งระบบอยู่ที่หน้า Developer</div>
     <div style="border-top:1px solid #f0f2f5;margin:14px 0"></div>
     <div style="display:flex;align-items:center;justify-content:space-between">
       <span style="font-size:13px;font-weight:700;color:var(--t)">เปิด-ปิดอัตโนมัติตามเวลา</span>
@@ -1695,6 +1697,7 @@ async function loadFranchisesForShops(){
       sel.innerHTML=opts.join('');
       sel.value=shopFranchiseFilterVal;
     }
+    if(typeof fillAppZoneSel==='function') fillAppZoneSel();
   }catch(e){ franchisesCache={}; }
 }
 function shopFranchiseIds(s){ return s.franchiseIds || (s.franchiseId ? [s.franchiseId] : []); }
@@ -2046,25 +2049,36 @@ window.saveVapidKey=async function(){
 }
 
 // ============ APP-WIDE OPEN/CLOSE ============
-let appIsOpen=true, appAutoSchedule=false, appCloseReason='';
+let appIsOpen=true, appAutoSchedule=false, appCloseReason='', appZoneId='';
 async function loadAppStatus(){
   try{
     const snap=await getDoc(doc(db,'settings','appStatus'));
     if(snap.exists()){
       const d=snap.data();
-      appIsOpen=d.isOpen!==false;
       appAutoSchedule=!!d.autoSchedule;
       appCloseReason=d.closeReason||'';
       $('appSchOpen').value=d.scheduleOpen||'';
       $('appSchClose').value=d.scheduleClose||'';
     }
-    updateAppOpenUI();
+    fillAppZoneSel(); await loadZoneClosure();
     updateAppAutoSchUI();
   }catch(e){}
 }
+function fillAppZoneSel(){
+  const sel=$('appZoneSel'); if(!sel) return;
+  const cur=sel.value||appZoneId;
+  sel.innerHTML='<option value="">เลือกเขต/สาขา</option>'+Object.values(franchisesCache).map(f=>`<option value="${f.id}">${esc(f.name||'แฟรนไชส์')}${f.province?' — '+esc(f.province):''}</option>`).join('');
+  sel.value=cur||'';
+}
+async function loadZoneClosure(){
+  appZoneId=($('appZoneSel')||{}).value||''; appIsOpen=true; appCloseReason='';
+  if(appZoneId){ try{ const sn=await getDoc(doc(db,'franchiseZones',appZoneId)); if(sn.exists()){ const d=sn.data(); appIsOpen=d.appClosed!==true; appCloseReason=d.closeReason||''; } }catch(e){} }
+  updateAppOpenUI();
+}
+window.appZoneChange=function(){ loadZoneClosure(); };
 function updateAppOpenUI(){
   $('appOpenToggle').className='toggle'+(appIsOpen?' on':'');
-  $('appOpenLabel').textContent=appIsOpen?'เปิดใช้งานอยู่':('ปิดใช้งานอยู่'+(appCloseReason?' — '+appCloseReason:''));
+  $('appOpenLabel').textContent=!appZoneId?'เลือกเขตก่อน':(appIsOpen?'เปิดใช้งานอยู่':('ปิดใช้งานอยู่'+(appCloseReason?' — '+appCloseReason:'')));
 }
 function updateAppAutoSchUI(){
   $('appAutoSchTgl').className='toggle'+(appAutoSchedule?' on':'');
@@ -2075,6 +2089,7 @@ window.toggleAppAutoSchedule=function(){
   updateAppAutoSchUI();
 }
 window.toggleAppOpen=function(){
+  if(!appZoneId){ window.toast('เลือกเขตก่อน','er'); return; }
   if(appIsOpen){
     // ปิดแอพ: ต้องใส่เหตุผลก่อนเสมอ
     $('appCloseNote').value='';
@@ -2096,8 +2111,8 @@ window.confirmAppClose=async function(){
 }
 async function saveAppStatusOnly(action,reason){
   try{
-    await setDoc(doc(db,'settings','appStatus'),{isOpen:appIsOpen,closeReason:appIsOpen?'':reason,updatedAt:serverTimestamp()},{merge:true});
-    await addDoc(collection(db,'appStatusLogs'),{action,reason,at:serverTimestamp(),by:'Admin'});
+    await setDoc(doc(db,'franchiseZones',appZoneId),{franchiseId:appZoneId,appClosed:!appIsOpen,closeReason:appIsOpen?'':reason,closedAt:serverTimestamp()},{merge:true});
+    await addDoc(collection(db,'appStatusLogs'),{action,reason,zone:appZoneId,at:serverTimestamp(),by:'Admin'});
     window.toast(appIsOpen?'เปิดใช้งานแอพแล้ว':'ปิดใช้งานแอพแล้ว','ok');
   }catch(e){window.toast('บันทึกไม่สำเร็จ','er');}
 }

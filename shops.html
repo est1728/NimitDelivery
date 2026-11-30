@@ -600,6 +600,7 @@ html.rm-lock,html.rm-lock body{overflow:hidden!important;overscroll-behavior:non
 #appGate .ag{pointer-events:auto;width:100%;max-width:440px;display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#0E3B8C,#071B3D);color:#fff;border-radius:18px;padding:13px 14px;box-shadow:0 10px 30px rgba(7,27,61,.45);border:1.5px solid rgba(255,255,255,.18)}
 #appGate svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
 #appGate h2{margin:0 0 3px;font-size:15px;font-weight:700}
+#appGate .agl{margin-top:9px;align-items:center;justify-content:center;height:36px;padding:0 16px;border-radius:12px;background:#06C755;color:#fff;font-size:13.5px;font-weight:700;text-decoration:none}
 #appGate p{margin:0;font-size:13.5px;line-height:1.45;color:#DCE8FF;white-space:pre-wrap;word-break:break-word}
 #appGrey{position:fixed;inset:0;z-index:99990;pointer-events:none;display:none;-webkit-backdrop-filter:grayscale(.9) brightness(.92);backdrop-filter:grayscale(.9) brightness(.92)}
 html.ag-closed #appGrey{display:block}
@@ -1017,24 +1018,31 @@ const fbApp = initializeApp({
 });
 const db = getFirestore2(fbApp);
 
-/* ---------- ปิดแอพทั้งระบบ: แอดมินปิด/ตั้งเวลา พร้อมเหตุผลที่แสดงหน้านี้ ---------- */
-{const gate=document.getElementById('appGate'),msg=document.getElementById('appGateMsg');
+/* ---------- ปิดแอพ: ทั้งระบบ (settings/appStatus) / ประจำเขต (franchiseZones/{id}) / ลูกค้าโดนระงับ (customers/{phone}.banned) ---------- */
+{const gate=document.getElementById('appGate'),msg=document.getElementById('appGateMsg'),ttl=document.getElementById('appGateTtl'),ln=document.getElementById('appGateLine');
+ const LINE='https://lin.ee/6rWI6rH';
  const tm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null;};
- let D=null;
+ let D=null,Z=null,B=null,unZ=null,unB=null;
  const bkk=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)*60+(+p.find(x=>x.type==='minute').value);};
  const apply=()=>{
-  let closed=false,why='';
-  if(D){
-   if(D.isOpen===false){closed=true;why=D.closeReason||'';}
-   else if(D.autoSchedule){const o=tm(D.scheduleOpen),c=tm(D.scheduleClose);
+  let closed=false,why='',title='ขณะนี้ปิดให้บริการ',line=false;
+  if(B&&B.banned){closed=true;title='บัญชีนี้โดนระงับการใช้งาน';why=(B.banReason?B.banReason+'\n':'')+'กรุณาติดต่อแอดมิน';line=true;}
+  else if(D&&D.isOpen===false){closed=true;why=D.closeReason||'';}
+  else if(Z&&Z.appClosed===true){closed=true;why=Z.closeReason||'';}
+  else if(D&&D.autoSchedule){const o=tm(D.scheduleOpen),c=tm(D.scheduleClose);
     if(o!==null&&c!==null&&o!==c){const n=bkk();const inside=o<c?(n>=o&&n<c):(n>=o||n<c);
      if(!inside){closed=true;why='เปิดให้บริการ '+D.scheduleOpen+' - '+D.scheduleClose+' น.';}}}
-  }
-  msg.textContent=why||'ปิดให้บริการชั่วคราว';
+  ttl.textContent=title;msg.textContent=why||'ปิดให้บริการชั่วคราว';ln.style.display=line?'inline-flex':'none';ln.href=LINE;
   gate.classList.toggle('show',closed);document.documentElement.classList.toggle('ag-closed',closed);window.__appClosed=closed;
  };
  try{onSnapshot(doc(db,'settings','appStatus'),s=>{D=s.exists()?s.data():null;apply();},()=>{});}catch(e){}
- setInterval(apply,60000);}
+ window.__gateZone=fid=>{ if(window.__gateZoneId===fid)return; window.__gateZoneId=fid; if(unZ){try{unZ()}catch(e){}} Z=null; if(!fid){apply();return;}
+  try{unZ=onSnapshot(doc(db,'franchiseZones',fid),s=>{Z=s.exists()?s.data():null;apply();},()=>{});}catch(e){} };
+ window.__gateBan=()=>{ try{const cd=JSON.parse(localStorage.getItem('customerData')||'{}');const ph=cd.phone||localStorage.getItem('customerPhone');
+  if(!ph||window.__gateBanPh===ph)return; window.__gateBanPh=ph; if(unB){try{unB()}catch(e){}}
+  unB=onSnapshot(doc(db,'customers',ph),s=>{B=s.exists()?s.data():null;apply();},()=>{}); }catch(e){} };
+ window.__gateBan();
+ setInterval(()=>{apply();window.__gateBan();},60000);}
 
 /* ===================== HOME BACKGROUND (settings/homeBg: on, imgUrl, linkType none|url|page, linkUrl, page) ===================== */
 var HB=null;
@@ -2037,6 +2045,8 @@ async function loadShopsData(quiet,preSnap){
   try{
     const zone = (quiet && window._zoneCache!==undefined) ? window._zoneCache : await getCustomerFranchiseZone();
     window._zoneCache = zone;
+    if(window.__gateZone) window.__gateZone(zone&&zone.inside?zone.franchiseId:null);
+    if(window.__gateBan) window.__gateBan();
     if(zone){
       SHOPS = SHOPS.filter(s => {
         const ids = s.franchiseIds || (s.franchiseId ? [s.franchiseId] : []);
@@ -2798,6 +2808,6 @@ window.openZoneOutModal=function(){ document.getElementById('zoneOutOverlay').cl
 </script>
 <div id="pupOv"><div id="pupBx"><img id="pupIm" alt=""><button id="pupX" aria-label="ปิด"></button><div id="pupSk">ไม่แสดงวันนี้</div></div></div>
 <div id="appGrey"></div>
-<div id="appGate" role="alert"><div class="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h2>ขณะนี้ปิดให้บริการ</h2><p id="appGateMsg"></p></div></div></div>
+<div id="appGate" role="alert"><div class="ag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h2 id="appGateTtl">ขณะนี้ปิดให้บริการ</h2><p id="appGateMsg"></p><a id="appGateLine" class="agl" href="https://lin.ee/6rWI6rH" target="_blank" rel="noopener" style="display:none">ติดต่อแอดมินทางไลน์</a></div></div></div>
 </body>
 </html>
