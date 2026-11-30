@@ -515,6 +515,12 @@ window.onerror = function(msg, url, line, col, error){
     <div id="ctlCount" style="font-size:12px;color:#94a3b8;margin-bottom:8px"></div>
     <div id="ctlList"></div>
   </div>
+  <div class="card">
+    <div class="stitle">เติมเขตให้ข้อมูลเก่า (ทำครั้งเดียว)</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:8px">คำนวณเขตจากพิกัดแล้วบันทึก franchiseId ให้ลูกค้าและออเดอร์ที่ยังไม่มีเขต ใช้ Firestore อ่าน/เขียนตามจำนวนข้อมูล</div>
+    <button class="mcl" style="width:100%" onclick="ctlBackfill()">เริ่มเติมเขต</button>
+    <div id="ctlBfOut" style="font-size:12px;color:#334155;margin-top:8px;white-space:pre-wrap"></div>
+  </div>
 </div>
 
 <div class="page" id="page-notif">
@@ -987,7 +993,7 @@ if(cfg.token&&cfg.user&&cfg.repo) setTimeout(ldF,500);
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, getDocs, query, where, setDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, query, where, setDoc, addDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey:"AIzaSyCnBUk0ZKFcwMK0NyYkheux1xPt9bLYhr4",
@@ -1694,6 +1700,25 @@ window.sendTestNotif = async function(){
       try{ await addDoc(collection(db,'customerBanLogs'),{phone:ph,action:c.banned?'ban':'unban',reason:c.banReason||'',at:serverTimestamp(),by:'Developer'}); }catch(e){}
       toast(c.banned?'ระงับแล้ว':'ปลดระงับแล้ว','ok'); window.ctlRender();
     }catch(e){ toast('ไม่สำเร็จ: '+e.message,'er'); }
+  };
+  window.ctlBackfill=async function(){
+    var out=document.getElementById('ctlBfOut');
+    if(!ZN.length){ await window.ctlLoad(); }
+    if(!ZN.length){ out.textContent='ยังไม่มีเขตที่อนุมัติ'; return; }
+    if(!confirm('เติมเขตให้ลูกค้าและออเดอร์เก่าที่ยังไม่มีเขต?')) return;
+    try{
+      var fid=function(p){ var z=zoneOf(p); return (z==='__out__'||z==='__unk__')?null:z; };
+      var total={c:0,o:0};
+      var flush=async function(ops){ for(var i=0;i<ops.length;i+=400){ var b=writeBatch(db); ops.slice(i,i+400).forEach(function(o){b.set(o.ref,{franchiseId:o.f},{merge:true});}); await b.commit(); } };
+      var cs=await getDocs(collection(db,'customers')), ops=[];
+      cs.forEach(function(x){ var v=x.data(); if('franchiseId' in v) return; ops.push({ref:doc(db,'customers',x.id),f:fid(v)}); });
+      out.textContent='ลูกค้า '+ops.length+' ราย กำลังเขียน...'; await flush(ops); total.c=ops.length;
+      var os=await getDocs(collection(db,'orders')); ops=[];
+      os.forEach(function(x){ var v=x.data(); if('franchiseId' in v) return; ops.push({ref:doc(db,'orders',x.id),f:fid(v.customer||{})}); });
+      out.textContent='ลูกค้า '+total.c+' ราย เสร็จ\nออเดอร์ '+ops.length+' ใบ กำลังเขียน...'; await flush(ops); total.o=ops.length;
+      out.textContent='เสร็จแล้ว: ลูกค้า '+total.c+' ราย ออเดอร์ '+total.o+' ใบ (ที่ไม่มีพิกัดหรือนอกเขตถูกตั้งเป็นไม่มีเขต)';
+      window.ctlLoad();
+    }catch(e){ out.textContent='ไม่สำเร็จ: '+e.message; }
   };
   window.ctlToggleApp=async function(close){
     try{

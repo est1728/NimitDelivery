@@ -2046,6 +2046,8 @@ async function loadShopsData(quiet,preSnap){
     const zone = (quiet && window._zoneCache!==undefined) ? window._zoneCache : await getCustomerFranchiseZone();
     window._zoneCache = zone;
     if(window.__gateZone) window.__gateZone(zone&&zone.inside?zone.franchiseId:null);
+    try{ if(zone&&zone.inside&&zone.franchiseId){ const cd0=JSON.parse(localStorage.getItem('customerData')||'{}'); const ph0=cd0.phone||localStorage.getItem('customerPhone');
+      if(ph0&&localStorage.getItem('cusFid:'+ph0)!==zone.franchiseId){ setDoc(doc(db,'customers',ph0),{franchiseId:zone.franchiseId},{merge:true}).then(()=>localStorage.setItem('cusFid:'+ph0,zone.franchiseId)).catch(()=>{}); } } }catch(e){}
     if(window.__gateBan) window.__gateBan();
     if(zone){
       SHOPS = SHOPS.filter(s => {

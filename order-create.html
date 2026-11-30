@@ -400,7 +400,7 @@ function renderShopList(){
 window.pickShop=function(shopId){
   var shop=allShops.find(s=>s.id===shopId);if(!shop)return;
   if(selShop&&selShop.id!==shopId)selItems={};
-  selShop={id:shopId,name:shop.name,phone:shop.phone||'',address:shop.address||'',lat:shop.lat||null,lng:shop.lng||null,shopType:shop.shopType||'normal'};
+  selShop={franchiseId:(shop.franchiseIds&&shop.franchiseIds[0])||shop.franchiseId||null,id:shopId,name:shop.name,phone:shop.phone||'',address:shop.address||'',lat:shop.lat||null,lng:shop.lng||null,shopType:shop.shopType||'normal'};
   document.getElementById('shopBox').classList.add('done');
   document.getElementById('shopBoxTxt').textContent='✓ '+shop.name;
   document.getElementById('rShopName').textContent=shop.name;
@@ -978,6 +978,7 @@ window.createOrder=async function(){
     walletCut:walletCut,riderEarn:riderEarn,
     paymentMethod:'cash',
     status:editOrig?editOrig.status:'pending',
+    franchiseId:editOrig?(editOrig.franchiseId||null):(selShop.franchiseId||null),
     createdBy:editOrig?editOrig.createdBy:'admin',
     createdAt:editOrig?editOrig.createdAt:serverTimestamp()
   };
