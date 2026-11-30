@@ -2069,6 +2069,7 @@ function fillAppZoneSel(){
   const cur=sel.value||appZoneId;
   sel.innerHTML='<option value="">เลือกเขต/สาขา</option>'+Object.values(franchisesCache).map(f=>`<option value="${f.id}">${esc(f.name||'แฟรนไชส์')}${f.province?' — '+esc(f.province):''}</option>`).join('');
   sel.value=cur||'';
+  if(window.__adminFranchiseId){ sel.value=window.__adminFranchiseId; sel.style.display='none'; }
 }
 async function loadZoneClosure(){
   appZoneId=($('appZoneSel')||{}).value||''; appIsOpen=true; appCloseReason='';
@@ -2312,6 +2313,7 @@ onAuthStateChanged(auth, async (user) => {
     }
     __currentAdminEmail = email;
     __currentAdminRole = snap.data().role || 'admin';
+    window.__adminFranchiseId = snap.data().franchiseId || '';
     document.getElementById('sidebarCurrentEmail').textContent = email;
     document.getElementById('manageAdminsBtn').style.display = (__currentAdminRole === 'owner') ? 'flex' : 'none';
     hideAuthGate();

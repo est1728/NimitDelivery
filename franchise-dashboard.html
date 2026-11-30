@@ -161,6 +161,12 @@ button.pri:disabled{opacity:.6;}
       <div class="stat pu"><div class="sv" id="stGmvMonth">-</div><div class="sl">ยอดขายเดือนนี้ (บาท)</div></div>
     </div>
     <div class="card">
+      <div class="stitle">เปิด-ปิดแอพเขตนี้</div>
+      <div id="fzAppState" style="font-size:13px;font-weight:700;margin-bottom:8px">กำลังโหลด...</div>
+      <textarea id="fzAppReason" style="width:100%;height:70px;border:2px solid #e2e8f0;border-radius:12px;padding:10px;font-size:14px;resize:none;font-family:inherit;outline:none" placeholder="เหตุผล (ลูกค้าในเขตเห็นบนป้าย)"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1;height:44px;border:none;border-radius:12px;background:#dc2626;color:#fff;font-weight:700;font-family:inherit;cursor:pointer" onclick="fzToggleApp(true)">ปิดแอพเขตนี้</button><button style="flex:1;height:44px;border:2px solid #e2e8f0;border-radius:12px;background:#fff;font-weight:700;font-family:inherit;cursor:pointer" onclick="fzToggleApp(false)">เปิดแอพ</button></div>
+    </div>
+    <div class="card">
       <div class="stitle">สถานะเขตพื้นที่ <span class="badge" id="dashZoneBadge">-</span></div>
       <div style="font-size:13px;color:var(--s);line-height:1.7" id="dashZoneInfo">กำลังโหลด...</div>
     </div>
@@ -498,7 +504,21 @@ window.__startFranchiseDashboard=async function(){
 };
 
 // ===== DASHBOARD =====
+async function fzLoadApp(){
+  try{ const sn=await getDoc(doc(db,'franchiseZones',CUR.franchiseId)); const d=sn.exists()?sn.data():{};
+    $('fzAppState').textContent=d.appClosed===true?('ปิดอยู่'+(d.closeReason?' — '+d.closeReason:'')):'เปิดใช้งานอยู่'; }catch(e){ $('fzAppState').textContent='โหลดไม่สำเร็จ'; }
+}
+window.fzToggleApp=async function(close){
+  const r=$('fzAppReason').value.trim();
+  if(close&&!r){ toast('กรุณาใส่เหตุผล','er'); return; }
+  try{
+    await setDoc(doc(db,'franchiseZones',CUR.franchiseId),{franchiseId:CUR.franchiseId,appClosed:!!close,closeReason:close?r:'',closedAt:serverTimestamp()},{merge:true});
+    try{ await addDoc(collection(db,'appStatusLogs'),{action:close?'close':'open',reason:r,zone:CUR.franchiseId,at:serverTimestamp(),by:CUR.email}); }catch(e){}
+    toast(close?'ปิดแอพเขตนี้แล้ว':'เปิดแอพเขตนี้แล้ว','ok'); fzLoadApp();
+  }catch(e){ toast('ไม่สำเร็จ: '+e.message,'er'); }
+};
 async function loadDashboard(){
+  fzLoadApp();
   const myShops=franchiseShops();
   $('stShops').textContent=myShops.length;
   const shopIds=myShops.map(s=>s.id);
