@@ -549,18 +549,18 @@ document.addEventListener('DOMContentLoaded', window._updateInstallBtn);
   </div>
   <div class="scard">
     <div class="sct" style="display:flex;align-items:center;justify-content:space-between">
-      <span>ค่าส่งตามระยะทาง</span>
-      <button type="button" id="addDelTierBtn" style="border:none;background:var(--pl);color:var(--p);font-size:12px;font-weight:800;padding:6px 12px;border-radius:20px;cursor:pointer">+ เพิ่มช่วง</button>
+      <span>ค่าส่งตามระยะทาง <small style="font-weight:600;color:var(--s)">(ดูอย่างเดียว ตั้งค่าโดยทีมงานส่วนกลาง)</small></span>
+      <button type="button" id="addDelTierBtn" style="display:none;border:none;background:var(--pl);color:var(--p);font-size:12px;font-weight:800;padding:6px 12px;border-radius:20px;cursor:pointer">+ เพิ่มช่วง</button>
     </div>
     <div id="delTiersList"></div>
     <div style="font-size:11px;color:var(--s);margin:8px 0 12px;line-height:1.6">กำหนดค่าส่งตามระยะทาง (กม.) จากร้านถึงลูกค้า เช่น 0-1.5กม.=ฟรี, 1.5-5กม.=9บาท, 5-10กม.=20บาท ระบบจะเช็คระยะทางจริงแล้วเลือกช่วงที่ตรงให้อัตโนมัติ</div>
-    <div class="pr"><span>ค่าส่งสำรอง (฿)</span><input class="pi" id="delFee" type="number" value="9"></div>
+    <div class="pr"><span>ค่าส่งสำรอง (฿)</span><input class="pi" id="delFee" type="number" value="9" disabled></div>
     <div style="font-size:11px;color:var(--s);margin-top:6px;line-height:1.6">ใช้เฉพาะตอนระยะทาง "เกินทุกช่วงที่ตั้งไว้" หรือหาพิกัดลูกค้า/ร้านไม่ได้</div>
   </div>
   <div class="scard">
-    <div class="sct">หักกระเป๋า/ไรเดอร์</div>
-    <div class="pr"><span>หักกระเป๋า (%)</span><input class="pi" id="walletPct" type="number" value="30"></div>
-    <div class="pr"><span>รายได้ไรเดอร์ (%)</span><input class="pi" id="riderPct" type="number" value="70"></div>
+    <div class="sct">หักกระเป๋า/ไรเดอร์ <small style="font-weight:600;color:var(--s)">(ดูอย่างเดียว)</small></div>
+    <div class="pr"><span>หักกระเป๋า (%)</span><input class="pi" id="walletPct" type="number" value="30" disabled></div>
+    <div class="pr"><span>รายได้ไรเดอร์ (%)</span><input class="pi" id="riderPct" type="number" value="70" disabled></div>
     <div class="pvw" id="pvw"></div>
   </div>
   <div class="scard">
@@ -575,7 +575,7 @@ document.addEventListener('DOMContentLoaded', window._updateInstallBtn);
     <div style="font-size:11px;color:var(--s);margin-top:8px;line-height:1.6">ตั้งค่าที่นี่ครั้งเดียว ระบบแจ้งเตือนทุกหน้า (ลูกค้า/ไรเดอร์/แอดมิน/ร้านค้า) จะดึงค่านี้ไปใช้อัตโนมัติ ไม่ต้องแก้โค้ดในไฟล์ fcm.js อีกต่อไปเลย</div>
   </div>
   <div class="sw" style="padding:0 0 12px">
-    <button class="spbtn" id="savePricingBtn">บันทึกการตั้งค่า</button>
+    <button class="spbtn" id="savePricingBtn" style="display:none">บันทึกการตั้งค่า</button>
   </div></div>
 </div>
 
@@ -2018,16 +2018,15 @@ window.doTopup = async function(){
 let delTiers=[];
 function renderDelTiers(){
   const el=$('delTiersList');if(!el)return;
-  if(!delTiers.length){el.innerHTML='<div style="font-size:12px;color:var(--s);padding:10px 0">ยังไม่มีช่วงระยะทาง กด "+ เพิ่มช่วง"</div>';return;}
+  if(!delTiers.length){el.innerHTML='<div style="font-size:12px;color:var(--s);padding:10px 0">ยังไม่มีช่วงระยะทาง</div>';return;}
   el.innerHTML=delTiers.map((t,i)=>`
     <div style="display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid #f5f6f8">
-      <input class="pi" style="width:64px;height:38px;font-size:13px" type="number" step="0.1" placeholder="ต่ำสุด" value="${t.min}" oninput="window.updDelTier(${i},'min',this.value)">
+      <input class="pi" style="width:64px;height:38px;font-size:13px" type="number" step="0.1" value="${t.min}" disabled>
       <span style="color:var(--s);font-size:12px">–</span>
-      <input class="pi" style="width:64px;height:38px;font-size:13px" type="number" step="0.1" placeholder="สูงสุด" value="${t.max}" oninput="window.updDelTier(${i},'max',this.value)">
+      <input class="pi" style="width:64px;height:38px;font-size:13px" type="number" step="0.1" value="${t.max}" disabled>
       <span style="color:var(--s);font-size:12px">กม.</span>
-      <input class="pi" style="width:60px;height:38px;font-size:13px;margin-left:auto" type="number" placeholder="฿" value="${t.fee}" oninput="window.updDelTier(${i},'fee',this.value)">
+      <input class="pi" style="width:60px;height:38px;font-size:13px;margin-left:auto" type="number" value="${t.fee}" disabled>
       <span style="color:var(--s);font-size:12px">฿</span>
-      <button type="button" onclick="window.delDelTier(${i})" style="width:34px;height:34px;border:none;border-radius:10px;background:var(--rl);color:var(--r);cursor:pointer;flex-shrink:0;font-size:16px;line-height:1">×</button>
     </div>`).join('');
 }
 window.updDelTier=function(i,field,val){if(!delTiers[i])return;delTiers[i][field]=parseFloat(val)||0;};
@@ -2129,6 +2128,7 @@ window.saveAppSchedule=async function(){
   }catch(e){window.toast('บันทึกไม่สำเร็จ','er');}
 }
 async function savePricing(){
+  return; /* ย้ายไปตั้งค่าที่หน้า Developer */
   const btn=$('savePricingBtn');
   if(btn){btn.disabled=true;btn.dataset.txt=btn.textContent;btn.textContent='กำลังบันทึก...';btn.style.transform='scale(.97)';btn.style.opacity='.85';}
   try{

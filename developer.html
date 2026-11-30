@@ -491,6 +491,17 @@ window.onerror = function(msg, url, line, col, error){
     <button class="savbtn" onclick="saveGpSettings()">บันทึก GP ย่อย</button>
   </div>
   <div class="card">
+    <div class="stitle" style="display:flex;align-items:center;justify-content:space-between">
+      <span>ค่าส่งตามระยะทาง และส่วนแบ่ง</span>
+      <button type="button" onclick="addDDelTier()" style="border:none;background:var(--pl);color:var(--p);font-size:12px;font-weight:800;padding:6px 12px;border-radius:20px;cursor:pointer">+ เพิ่มช่วง</button>
+    </div>
+    <div class="hint" style="margin-bottom:10px">ตั้งได้ที่นี่ที่เดียว แอดมินเห็นอย่างเดียว</div>
+    <div id="dDelTiersList"></div>
+    <div style="margin:10px 0 8px"><div class="lbl">ค่าส่งสำรอง (฿) ใช้เมื่อระยะเกินทุกช่วงหรือไม่มีพิกัด</div><input class="inp" id="dDelFee" type="number" placeholder="9"></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">หักกระเป๋า (%)</div><input class="inp" id="dWalletPct" type="number" placeholder="30"></div><div style="flex:1"><div class="lbl">รายได้ไรเดอร์ (%)</div><input class="inp" id="dRiderPct" type="number" placeholder="70"></div></div>
+    <button class="savbtn" onclick="saveDelSettings()">บันทึกค่าส่งและส่วนแบ่ง</button>
+  </div>
+  <div class="card">
     <div class="stitle">🖼 แปลงรูปเมนูเก่าให้เป็นระบบใหม่</div>
     <div class="hint" style="margin-bottom:12px">รูปเมนู/ร้านที่อัปโหลดไว้ก่อนหน้านี้ยังเป็นแบบฝังเต็มๆอยู่ในฐานข้อมูล (ทำให้หน้าร้าน/เมนูโหลดช้า) กดปุ่มนี้เพื่อไล่แปลงทั้งหมดให้เป็นแบบลิงก์สั้นๆอัตโนมัติ — ไม่กระทบรูปที่แสดงผลเลย แค่เปลี่ยนวิธีเก็บข้างในเท่านั้น ใช้เวลาสักครู่ถ้ามีรูปเยอะ อย่าปิดหน้านี้ระหว่างทำงาน</div>
     <button class="savbtn" id="migrateImgBtn" onclick="migrateOldImages()">เริ่มแปลงรูปเก่า</button>
@@ -1091,6 +1102,35 @@ window.saveGpSettings=async function(){
   renderDGpTiers(); renderDGpSubTiers();
 })();
 
+
+
+/* ===== ค่าส่งตามระยะทาง + ส่วนแบ่ง (ย้ายจากหน้าแอดมิน) ===== */
+var dDelTiers=[];
+function renderDDelTiers(){
+  var el=document.getElementById('dDelTiersList'); if(!el) return;
+  if(!dDelTiers.length){ el.innerHTML='<div class="hint" style="padding:8px 0">ยังไม่มีช่วงระยะทาง กด "+ เพิ่มช่วง"</div>'; return; }
+  el.innerHTML=dDelTiers.map(function(t,i){ return '<div style="display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #f5f6f8">'
+   +'<input class="inp" style="width:64px;height:38px;font-size:13px;margin:0" type="number" step="0.1" value="'+t.min+'" oninput="updDDelTier('+i+',\'min\',this.value)"><span>–</span>'
+   +'<input class="inp" style="width:64px;height:38px;font-size:13px;margin:0" type="number" step="0.1" value="'+t.max+'" oninput="updDDelTier('+i+',\'max\',this.value)"><span style="font-size:12px">กม.</span>'
+   +'<input class="inp" style="width:60px;height:38px;font-size:13px;margin:0 0 0 auto" type="number" value="'+t.fee+'" oninput="updDDelTier('+i+',\'fee\',this.value)"><span style="font-size:12px">฿</span>'
+   +'<button type="button" onclick="delDDelTier('+i+')" style="width:34px;height:34px;border:none;border-radius:10px;background:#fee2e2;color:#dc2626;cursor:pointer;font-size:16px;line-height:1">×</button></div>'; }).join('');
+}
+window.updDDelTier=function(i,f,v){ if(dDelTiers[i]) dDelTiers[i][f]=parseFloat(v)||0; };
+window.delDDelTier=function(i){ dDelTiers.splice(i,1); renderDDelTiers(); };
+window.addDDelTier=function(){ dDelTiers.push({min:0,max:5,fee:9}); renderDDelTiers(); };
+window.saveDelSettings=async function(){
+  try{
+    var g=function(id){return document.getElementById(id).value;};
+    await setDoc(doc(db,'settings','pricing'),{walletPercent:parseFloat(g('dWalletPct'))||30,riderPercent:parseFloat(g('dRiderPct'))||70,deliveryFee:parseFloat(g('dDelFee'))||9,deliveryTiers:dDelTiers,updatedAt:serverTimestamp()},{merge:true});
+    toast('บันทึกค่าส่งและส่วนแบ่งแล้ว','ok');
+  }catch(e){ toast('บันทึกไม่สำเร็จ: '+e.message,'er'); }
+};
+(async function(){
+  try{ var sn=await getDoc(doc(db,'settings','pricing')); if(sn.exists()){ var d=sn.data();
+    document.getElementById('dWalletPct').value=d.walletPercent||30; document.getElementById('dRiderPct').value=d.riderPercent||70; document.getElementById('dDelFee').value=d.deliveryFee||9;
+    dDelTiers=Array.isArray(d.deliveryTiers)?d.deliveryTiers:[]; } }catch(e){}
+  renderDDelTiers();
+})();
 
 // ============ ปุ่มบริการหน้าแรก (settings/homeButtons) ============
 const HB_DEF=[['food','สั่งอาหาร','on'],['ride','เรียกรถรับส่งคน','soon'],['send','ฝากซื้อ/ส่งของ','soon']];
