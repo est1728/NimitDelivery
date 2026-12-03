@@ -2830,6 +2830,18 @@ function couponDescText(c){
   if(c.type==='fixed') return `ลด ฿${c.value}`;
   return 'ส่งฟรี';
 }
+window.resendCoupon=async function(id){
+  const d=prompt('ส่งคูปองนี้ซ้ำให้ลูกค้าทุกคน (คนที่เก็บหรือใช้ไปแล้วจะเก็บได้อีกครั้ง)\nเปิดให้เก็บอีกกี่วัน นับจากวันนี้?','7');
+  if(d===null) return;
+  const days=parseFloat(d);
+  if(!(days>0)){ window.toast('จำนวนวันไม่ถูกต้อง','er'); return; }
+  try{
+    const ref=doc(db,'coupons',id); const sn=await getDoc(ref); if(!sn.exists()) return;
+    const round=(sn.data().round||1)+1;
+    await updateDoc(ref,{round,active:true,endAt:Date.now()+days*86400000,resentAt:serverTimestamp()});
+    window.toast('ส่งคูปองซ้ำแล้ว (รอบที่ '+round+')','ok'); window.loadCouponList();
+  }catch(e){ window.toast('ไม่สำเร็จ: '+e.message,'er'); }
+};
 window.loadCouponList=async function(){
   const el=document.getElementById('couponList');
   if(!el)return;
@@ -2846,6 +2858,7 @@ window.loadCouponList=async function(){
         <div style="font-size:11px;color:#94a3b8">${couponDescText(c)}${c.minOrderAmount?` · ขั้นต่ำ ฿${c.minOrderAmount}`:''} · ${c.shopId?'🏪 '+(c.shopName||c.shopId):'ทุกร้าน'}</div>
         <div style="font-size:11px;color:#94a3b8">หมดเขต ${endTxt}${expired?' (หมดอายุแล้ว)':''}</div>
       </div>
+      <button onclick="window.resendCoupon('${c.id}')" style="height:30px;padding:0 12px;border:none;border-radius:15px;background:#dbeafe;color:#1d4ed8;font-size:11px;font-weight:700;cursor:pointer">ส่งซ้ำ</button>
       <button onclick="window.deleteCoupon('${c.id}')" style="height:30px;padding:0 12px;border:none;border-radius:15px;background:#fee2e2;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer">ลบ</button>
     </div>`;
   }).join(''):'<div style="color:#94a3b8;font-size:13px">ยังไม่มีคูปอง</div>';

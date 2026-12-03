@@ -1723,7 +1723,8 @@ async function renderCouponPromo(){
     if(phone){
       try{
         const cs=await getDocs(query(collection(db,'claimedCoupons'),where('phone','==',phone)));
-        cs.forEach(d=>{ const x=d.data(); const cur=claims[x.couponId];
+        const rd={}; list.forEach(c=>{ rd[c.id]=c.round||1; });
+        cs.forEach(d=>{ const x=d.data(); if((x.round||1)!==rd[x.couponId]) return; const cur=claims[x.couponId];
           if(!cur || (cur.used && !x.used)) claims[x.couponId]={claimId:d.id,used:!!x.used}; });
       }catch(e){}
     }
@@ -1762,7 +1763,7 @@ async function cpAct(couponId,btn){
     if(!phone){ toast('กรุณาเข้าสู่ระบบก่อนเก็บคูปอง'); setTimeout(()=>location.href='login.html',700); return; }
     btn.textContent='...';
     try{
-      const ref=await addDoc(collection(db,'claimedCoupons'),{phone,couponId,claimedAt:serverTimestamp(),used:false});
+      const ref=await addDoc(collection(db,'claimedCoupons'),{phone,couponId,round:it.c.round||1,claimedAt:serverTimestamp(),used:false});
       it.claimId=ref.id; toast('เก็บคูปองแล้ว');
     }catch(e){ btn.textContent='เก็บ'; toast('เก็บคูปองไม่สำเร็จ'); return; }
   } else if(cpPrefer()!==it.claimId){

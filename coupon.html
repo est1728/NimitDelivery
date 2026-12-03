@@ -247,11 +247,11 @@ async function loadCoupons(){
     if(phone){
       const cq=query(collection(db,"claimedCoupons"), where("phone","==",phone));
       const csnap=await getDocs(cq);
-      csnap.forEach(d=>claimedIds.add(d.data().couponId));
+      csnap.forEach(d=>{ const x=d.data(); claimedIds.add(x.couponId+'#'+(x.round||1)); });
     }
     coupons.sort((a,b)=>(a.endAt||0)-(b.endAt||0));
     listEl.innerHTML = coupons.map(c=>{
-      const claimed = claimedIds.has(c.id);
+      const claimed = claimedIds.has(c.id+'#'+(c.round||1));
       const bigText = c.type==='percent' ? c.value+'%' : c.type==='fixed' ? '฿'+c.value : 'ส่งฟรี';
       const subText = c.type==='freeship' ? 'FREE SHIP' : 'DISCOUNT';
       const endTxt = new Date(c.endAt).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
@@ -267,7 +267,7 @@ async function loadCoupons(){
           <div class="cp-expiry">หมดเขต ${endTxt}</div>
         </div>
         <div class="cp-btn-wrap">
-          <button class="cp-claim-btn ${claimed?'claimed':''}" ${claimed?'disabled':''} onclick="window.claimCoupon('${c.id}')">${claimed?'เก็บแล้ว':'เก็บคูปอง'}</button>
+          <button class="cp-claim-btn ${claimed?'claimed':''}" ${claimed?'disabled':''} onclick="window.claimCoupon('${c.id}',${c.round||1})">${claimed?'เก็บแล้ว':'เก็บคูปอง'}</button>
         </div>
       </div>`;
     }).join("");
@@ -275,12 +275,12 @@ async function loadCoupons(){
     listEl.innerHTML = '<div class="empty">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>';
   }
 }
-window.claimCoupon=async function(couponId){
+window.claimCoupon=async function(couponId,round){
   const custData = JSON.parse(localStorage.getItem("customerData")||"{}");
   const phone = custData.phone || localStorage.getItem("customerPhone");
   if(!phone){ alert("กรุณาเข้าสู่ระบบก่อนเก็บคูปองครับ"); location.href="login.html"; return; }
   try{
-    await addDoc(collection(db,"claimedCoupons"),{ phone, couponId, claimedAt: serverTimestamp(), used:false });
+    await addDoc(collection(db,"claimedCoupons"),{ phone, couponId, round:round||1, claimedAt: serverTimestamp(), used:false });
     loadCoupons();
   }catch(e){ alert("เก็บคูปองไม่สำเร็จ: "+e.message); }
 };
