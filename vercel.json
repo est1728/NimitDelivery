@@ -1,5 +1,37 @@
 {
   "redirects": [
-    { "source": "/", "destination": "/shops.html", "permanent": false }
+    {
+      "source": "/",
+      "destination": "/shops.html",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!blocked\\.html).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|Claude-Web|Claude-User|Claude-SearchBot|anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Bytespider|Amazonbot|Applebot-Extended|cohere-ai|cohere-training-data-crawler|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|Diffbot|ImagesiftBot|omgili|YouBot|Timpibot|DuckAssistBot|MistralAI-User|PetalBot|Google-Extended|GoogleOther|Kangaroo Bot|AI2Bot|Scrapy|HTTrack|WebCopier|SiteSucker).*"
+        }
+      ],
+      "destination": "/blocked.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noai, noimageai"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
   ]
 }
