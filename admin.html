@@ -1458,15 +1458,16 @@ async function prevSt(){
 // หรือ "ส่งหาคนใดคนหนึ่งเจาะจง" (ระบุ {uid, role} เช่น ไรเดอร์คนเดียว หรือลูกค้าคนเดียวตามเบอร์โทร)
 async function sendPush(target, title, body, opts={}){
   try{
+    const tk=x=>{x=x||{};return [x.token,...(Array.isArray(x.tokens)?x.tokens:[])].filter(Boolean);}; // รวมทุกเครื่อง (tokens) ไม่ใช่แค่เครื่องล่าสุด (token)
     let tokens = [];
     if(Array.isArray(target)){
       for(const role of target){
         const snap = await getDocs(query(collection(db,'fcmTokens'), where('role','==',role)));
-        snap.forEach(d=>{ const t=d.data().token; if(t) tokens.push(t); });
+        snap.forEach(d=>{ tokens.push(...tk(d.data())); });
       }
     } else if(target?.uid && target?.role){
       const snap = await getDoc(doc(db,'fcmTokens', target.uid+'_'+target.role));
-      if(snap.exists() && snap.data().token) tokens.push(snap.data().token);
+      if(snap.exists()) tokens.push(...tk(snap.data()));
     }
     if(!tokens.length) return;
     fetch('/api/send-order-notification',{

@@ -543,15 +543,16 @@ async function checkDeliveryZone(lat,lng){
 
 async function notifyNewOrder(shopId, shopName, orderId){
   try{
+        const tk=x=>{x=x||{};return [x.token,...(Array.isArray(x.tokens)?x.tokens:[])].filter(Boolean);}; // รวมทุกเครื่อง (tokens) ไม่ใช่แค่เครื่องล่าสุด (token)
     const tokens = [];
     const [adminSnap, riderSnap, shopSnap] = await Promise.all([
       getDocs(query(collection(db,'fcmTokens'), where('role','==','admin'))),
       getDocs(query(collection(db,'fcmTokens'), where('role','==','rider'))),
       getDoc(doc(db,'fcmTokens', shopId+'_shop')),
     ]);
-    adminSnap.forEach(d=>{ const t=d.data().token; if(t) tokens.push(t); });
-    riderSnap.forEach(d=>{ const t=d.data().token; if(t) tokens.push(t); });
-    if(shopSnap.exists() && shopSnap.data().token) tokens.push(shopSnap.data().token);
+    adminSnap.forEach(d=>{ tokens.push(...tk(d.data())); });
+    riderSnap.forEach(d=>{ tokens.push(...tk(d.data())); });
+    if(shopSnap.exists()) tokens.push(...tk(shopSnap.data()));
     if(!tokens.length) return;
     fetch('/api/send-order-notification',{
       method:'POST', headers:{'Content-Type':'application/json'},
