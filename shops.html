@@ -199,6 +199,14 @@ a{color:inherit;}
 .oc-stl{display:flex;justify-content:space-between;font-size:9.5px;white-space:nowrap;color:#64748B;margin-top:2px;}
 .oc-stl .on{color:var(--blue-700);font-weight:700;}
 .svc{display:grid;gap:10px;padding:14px 16px 0;}
+.dlb{display:flex;align-items:center;gap:10px;margin:12px 16px 0;padding:8px 10px 8px 6px;border-radius:16px;background:linear-gradient(110deg,var(--blue-700),var(--blue-500));color:#fff;text-decoration:none;position:relative;overflow:hidden;box-shadow:0 4px 12px rgba(14,59,140,.2);cursor:pointer;}
+.dlb img{width:46px;height:46px;object-fit:contain;flex:0 0 46px;}
+.dlb .dlt{flex:1;min-width:0;line-height:1.25;}
+.dlb .dlt b{display:block;font:600 13px 'Prompt',sans-serif;}
+.dlb .dlt small{display:block;font-size:11px;opacity:.88;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dlb .dlg{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:#fff;color:var(--blue-700);border-radius:20px;padding:7px 12px;font:600 12px 'Prompt',sans-serif;}
+.dlb .dlg svg{width:14px;height:14px;fill:var(--blue-700);}
+@media (display-mode: standalone){.dlb{display:none!important;}}
 .sv{background:var(--white);border-radius:18px;padding:12px 6px 10px;text-align:center;position:relative;box-shadow:0 2px 10px rgba(15,23,42,.06);border:1px solid var(--line);cursor:pointer;}
 .sv .ic{width:46px;height:46px;border-radius:14px;margin:0 auto 6px;display:grid;place-items:center;}.sv .ic svg{width:26px;height:26px;}
 .sv b{font-size:13px;display:block;color:var(--blue-900);}.sv small{font-size:10.5px;color:#64748B;}
@@ -873,6 +881,11 @@ html[data-theme="halloween"] .pin .srch,html[data-theme="loykrathong"] .pin .src
         <div class="sb-item-text"><div class="sb-item-t">ออกจากระบบ</div><div class="sb-item-s">เข้าสู่ระบบด้วยเบอร์อื่น</div></div>
         <svg class="sb-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
       </button>
+      <button class="sb-item" onclick="location.href='download.html'">
+        <svg viewBox="0 0 24 24"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm-5 21a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5-4H7V4h10v14zm-5-2l-3-3h2V7h2v6h2l-3 3z"/></svg>
+        <div class="sb-item-text"><div class="sb-item-t">ดาวน์โหลดแอป</div><div class="sb-item-s">แอนดรอยด์ / เพิ่มลงหน้าจอ iPhone</div></div>
+        <svg class="sb-arrow" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
       <button class="sb-item" id="installAppBtn" style="border-bottom:none" onclick="installApp()">
         <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
         <div class="sb-item-text"><div class="sb-item-t" id="installBtnText">ติดตั้งแอป</div><div class="sb-item-s" id="installBtnSub">เพิ่มไอคอนไว้หน้าจอโฮม เปิดใช้ไวขึ้น</div></div>
@@ -899,6 +912,11 @@ html[data-theme="halloween"] .pin .srch,html[data-theme="loykrathong"] .pin .src
 
   <!-- SERVICE BUTTONS (เปิด/ปิดได้จากหน้าผู้พัฒนา: settings/homeButtons) -->
   <div class="svc" id="svcEl" style="display:none"></div>
+  <a class="dlb press" id="dlBanner" href="download.html" aria-label="ติดตั้งแอป Nimit">
+    <img src="mascot/moto.webp" alt="" onerror="this.style.display='none'">
+    <div class="dlt"><b>ติดตั้งแอป Nimit</b><small>สั่งง่ายขึ้น แจ้งเตือนทันที</small></div>
+    <span class="dlg"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>ติดตั้งเลย</span>
+  </a>
 
   <!-- REWARDS (new) -->
   <div class="rw press" id="rwEl" style="display:none" onclick="toast('ไปหน้าแลกของรางวัล')">
