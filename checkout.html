@@ -565,125 +565,31 @@ window.placeOrder=async function(){
   const btn=document.getElementById("orderBtn");
   const addr=addresses[selectedAddrIdx]||addresses[0];
   if(!addr){ alert("กรุณาเลือกที่อยู่ก่อน"); return; }
-  // เช็คเขตพื้นที่ให้บริการตอนกดสั่งจริงๆ (ไม่เช็คตั้งแต่หน้าเข้าดูร้าน เพื่อไม่ให้ลูกค้ารู้สึกถูกปิดกั้นเร็วเกินไป)
-  // บล็อกเฉพาะกรณี "เช็คแล้วอยู่นอกทุกเขตจริงๆ" (inside===false) เท่านั้น ถ้ายังไม่มีหมุด/ระบบยังไม่มีเขตเลย
-  // (zone===null) จะปล่อยผ่านตามเดิม กันพังกรณีระบบแฟรนไชส์ยังไม่ครอบคลุมพื้นที่
-  let zoneFid=null;
-  if(addr.lat && addr.lng){
-    try{
-      const zone = await withTimeout(checkDeliveryZone(addr.lat, addr.lng),4000);
-      if(zone && zone.inside) zoneFid=zone.franchiseId||null;
-      if(zone && zone.inside===false){
-        window.openZoneOutModal();
-        return;
-      }
-    }catch(e){ /* เช็คไม่สำเร็จ ไม่ควรบล็อกการสั่งซื้อ ปล่อยผ่านแทน */ }
-  }
   btn.disabled=true; btn.textContent="กำลังสั่ง...";
   const custPhone = JSON.parse(localStorage.getItem("customerData")||"{}").phone || localStorage.getItem("customerPhone");
   try{
-    const groupId=genGroupId(); const orderDocs=[];
-    const customerData={name:addr.name||'',phone:addr.phone||'',address:addr.address||'',lat:addr.lat||null,lng:addr.lng||null};
-    // สำคัญ: บัคจริงที่เจอ — address.html (จุดเดียวที่ลูกค้าใช้แก้ไขชื่อ/ที่อยู่) ไม่เคยเขียนกลับ Firestore
-    // customers/{phone} เลย มีแต่ localStorage ทำให้โปรไฟล์ลูกค้าฝั่งแอดมินค้างว่างแม้ลูกค้าจะสั่งของได้ปกติ
-    // (แก้ต้นตอที่ address.html แล้ว) เพิ่ม sync ซ้ำอีกจุดตรงนี้ด้วย เผื่อลูกค้าเก่าที่โปรไฟล์ยังค้างว่างอยู่
-    // จะได้ถูกเติมข้อมูลให้อัตโนมัติทันทีที่สั่งซื้อครั้งถัดไป โดยไม่ต้องกลับไปหน้าที่อยู่อีกรอบ
-    if(customerData.phone){
-      setDoc(doc(db,"customers",customerData.phone),{...customerData,...(zoneFid?{franchiseId:zoneFid}:{}),updatedAt:serverTimestamp()},{merge:true}).catch(()=>{});
+    // ส่งแค่ "เจตนา" ให้เซิร์ฟเวอร์ ราคา ค่าส่ง คูปอง แต้ม โซนบริการ คิดฝั่งเซิร์ฟเวอร์ทั้งหมด (ลูกค้าแก้ราคาเองไม่ได้)
+    const body={
+      custPhone:custPhone||'',
+      address:{name:addr.name||'',phone:addr.phone||'',address:addr.address||'',lat:addr.lat??null,lng:addr.lng??null},
+      shops:checkoutShops.filter(id=>cart[id]).map(id=>({shopId:id,items:cart[id].items.map(it=>({id:it.id,qty:it.qty,note:it.note||'',options:(it.options||[]).map(o=>({groupTitle:o.groupTitle||'',name:o.name||'',price:o.price||0}))}))})),
+      couponClaimId:selectedCoupon?selectedCoupon.claimId:null,
+      redeem:redeemedShop?{shopId:redeemedShop,existingIdx:redeemedExistingIdx,newItem:redeemedNewItem?{name:redeemedNewItem.name}:null}:null
+    };
+    const r=await fetch('/api/place-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({ok:false,message:'ระบบขัดข้อง ลองใหม่อีกครั้ง'}));
+    if(!j.ok){
+      btn.disabled=false; btn.textContent="ยืนยันสั่งซื้อ";
+      if(j.error==='out_of_zone'){ window.openZoneOutModal(); return; }
+      alert(j.message||"สั่งซื้อไม่สำเร็จ"); return;
     }
-    // คำนวณส่วนลดคูปองรวมครั้งเดียวก่อนเข้าลูป แล้วทยอยหักออกจากแต่ละร้านทีละน้อยจนหมด
-    let couponRemaining=0, couponApplied=null;
-    if(selectedCoupon){
-      const elig=couponEligibility(selectedCoupon);
-      if(elig.ok){ couponRemaining=calcCouponDiscount(selectedCoupon); couponApplied=selectedCoupon; }
-    }
-    for(const shopId of checkoutShops){
-      const grp=cart[shopId]; if(!grp) continue;
-      const meta=shopMeta[shopId]||{};
-      const isRedeemingThisShop = redeemedShop===shopId && (redeemedExistingIdx!=null || redeemedNewItem);
-      // สำคัญมาก: ตัด imgUrl ออกจากรายการที่บันทึกลงออเดอร์ เพราะจริงๆแล้วเก็บเป็นรูปแบบ base64 เต็มรูป
-      // (ไม่ใช่แค่ลิงก์) ตัวนึงอาจหนักหลายร้อย KB พอมีหลายรายการในออเดอร์เดียว รวมกันเกิน 1MB ที่ Firestore
-      // อนุญาตให้บันทึกต่อ 1 เอกสารได้ทันที (เจอจริงกับลูกค้าที่สั่งเยอะ — เอกสารหนักถึง 3.4MB จนบันทึกไม่ผ่านเลย)
-      // ไม่กระทบอะไรเลยเพราะหน้ารายละเอียดออเดอร์ (แอดมิน/ไรเดอร์/ร้านค้า/ลูกค้าเอง) ไม่เคยเอารูปจากออเดอร์มาโชว์อยู่แล้ว
-      let orderItems=grp.items.slice().map(it=>{
-        const {imgUrl,...rest}=it;
-        // กันไว้อีกชั้น: ถ้า option ไหนมีชื่อเป็น undefined ให้เป็นค่าว่างแทนเสมอ
-        // ไม่งั้น JSON.stringify (ด้านล่าง) จะตัดคีย์ name ทิ้งไปทั้งคีย์ ทำให้หลังบ้านอ่านไม่เจอชื่อเลย
-        if(Array.isArray(rest.options)) rest.options=rest.options.map(o=>({...o,name:o.name||''}));
-        return rest;
-      }); // สำเนา ไม่แก้ของเดิมในตะกร้า
-      let loyaltyDiscount=0;
-      if(isRedeemingThisShop && redeemedExistingIdx!=null){
-        const it=orderItems[redeemedExistingIdx];
-        if(it){ loyaltyDiscount=it.price; }
-      } else if(isRedeemingThisShop && redeemedNewItem){
-        orderItems=orderItems.concat([{name:redeemedNewItem.name,price:0,basePrice:0,qty:1,note:"แลกด้วยแต้มสะสม (ฟรี)"}]);
-      }
-      const subtotal=orderItems.reduce((s,i)=>s+i.price*i.qty,0)-loyaltyDiscount;
-      const isProxy = meta.shopType==='proxy';
-      // ร้านฝากซื้อ: ไม่มีต้นทุนที่ต้องจ่ายคืนร้านเลย (จ่ายร้าน = 0 เสมอ) ทั้งยอดไปเป็นส่วนแบ่งไรเดอร์/แอดมินหมด
-      // baseCost ต้องรวมราคาดิบของตัวเลือกย่อยด้วย ไม่ใช่แค่ราคาดิบเมนูหลัก (ร้านปกติเท่านั้น)
-      // (ไม่งั้น subtotal-baseCost จะรวมราคาดิบของตัวเลือกทั้งก้อนเข้ามาด้วย ไม่ใช่แค่ส่วนต่าง GP ย่อย)
-      const baseCost=isProxy?0:orderItems.reduce((s,i)=>{
-        const optBase=(i.options||[]).reduce((os,o)=>os+(o.price||0),0);
-        return s+(i.basePrice+optBase)*i.qty;
-      },0)-(loyaltyDiscount?loyaltyDiscount:0); // เมนูที่แลกฟรีไม่ต้องหักต้นทุนคืนร้านส่วนนั้น (ร้านให้ฟรีเอง)
-      const deliveryFee=isProxy?0:getDeliveryFee(shopId); // ร้านฝากซื้อ: ราคาที่ลูกค้าเห็น = ราคาที่พิมพ์เป๊ะๆ ไม่บวกค่าส่งเพิ่มเลย
-      let couponDiscountForShop=0;
-      if(couponRemaining>0){
-        couponDiscountForShop=Math.min(couponRemaining, subtotal+deliveryFee);
-        couponRemaining-=couponDiscountForShop;
-      }
-      const grandTotal=subtotal+deliveryFee-couponDiscountForShop;
-      // ร้านฝากซื้อ (proxy): ไม่มี GP ราคาลูกค้า = ราคาดิบ ดังนั้น subtotal-baseCost จะเท่ากับ 0 เสมอ
-      // ให้ใช้ราคาดิบ (subtotal) ทั้งหมดเป็นยอดหักแบ่งไรเดอร์/แอดมินแทน ไม่ใช่ส่วนต่าง GP
-      const totalDiff = isProxy ? (subtotal+deliveryFee) : ((subtotal-baseCost)+deliveryFee);
-      const walletCut=Math.round(totalDiff*walletPercent/100);
-      const riderEarn=Math.round(totalDiff*riderPercent/100);
-      const orderId=genOrderId();
-      // สำคัญ: Firestore จะปฏิเสธการเขียนข้อมูลทั้งก้อนทันทีถ้ามีฟิลด์ไหนก็ตามเป็น undefined แม้จะซ่อนอยู่ลึกๆ
-      // ในโครงสร้างเมนู/ตัวเลือกที่ซับซ้อนก็ตาม — ป้องกันไว้ล่วงหน้าด้วยการแปลงผ่าน JSON ก่อนเขียนจริง
-      // (JSON.stringify ตัดคีย์ที่เป็น undefined ทิ้งไปเองอัตโนมัติ ไม่ว่าจะซ้อนลึกแค่ไหนก็ตาม)
-      const orderPayload=JSON.parse(JSON.stringify({
-        orderId,groupId,shopId,shopName:grp.shopName,shopType:meta.shopType||'normal',
-        shopPhone:meta.phone||'',shopAddress:meta.address||'',shopLat:meta.lat||null,shopLng:meta.lng||null,
-        customer:customerData,items:orderItems,
-        subtotal,baseCost,deliveryFee,grandTotal,totalDiff,walletCut,riderEarn,
-        ...(isRedeemingThisShop?{loyaltyRedeemed:true,loyaltyDiscount}:{}),
-        ...(couponDiscountForShop?{couponId:couponApplied.id,couponTitle:couponApplied.title,couponDiscount:couponDiscountForShop}:{}),
-        paymentMethod:"cash",status:"pending",franchiseId:zoneFid
-      }));
-      const ref=await addDoc(collection(db,"orders"),{...orderPayload,createdAt:serverTimestamp()});
-      orderDocs.push({docId:ref.id,orderId,shopName:grp.shopName});
-      notifyNewOrder(shopId, grp.shopName, orderId);
-      // อัปเดตบัตรสะสมแต้ม: ถ้าใช้สิทธิ์แลกฟรีไปแล้ว รีเซ็ตแต้มกลับ (หักตามจำนวนที่ต้องสะสม) / ถ้าไม่ได้แลก เพิ่ม 1 แต้มตามปกติ
-      if(meta.loyaltyEnabled && custPhone){
-        try{
-          const cardId=shopId+"_"+custPhone;
-          if(isRedeemingThisShop){
-            const target=meta.loyaltyTarget||10;
-            const curPts=(loyaltyCards[shopId]?.points)||0;
-            await updateDoc(doc(db,"loyaltyCards",cardId),{points:Math.max(0,curPts-target),updatedAt:serverTimestamp()});
-          } else {
-            const cardSnap=await getDoc(doc(db,"loyaltyCards",cardId));
-            if(cardSnap.exists()){
-              await updateDoc(doc(db,"loyaltyCards",cardId),{points:increment(1),updatedAt:serverTimestamp()});
-            } else {
-              await setDoc(doc(db,"loyaltyCards",cardId),{shopId,shopName:grp.shopName,customerPhone:custPhone,customerName:addr.name||"",points:1,updatedAt:serverTimestamp()});
-            }
-          }
-        }catch(e){} // แต้มพลาดไม่ควรทำให้สั่งอาหารไม่สำเร็จ
-      }
-    }
-    // เอาคูปองที่ใช้ไปแล้วออกจากรายการที่เก็บไว้ (ใช้ได้ครั้งเดียวต่อการเก็บ 1 ครั้ง)
-    if(couponApplied){
-      try{ await updateDoc(doc(db,"claimedCoupons",couponApplied.claimId),{used:true,usedAt:serverTimestamp()}); }catch(e){}
-    }
+    const orderDocs=j.orders.map(o=>({docId:o.docId,orderId:o.orderId,shopName:o.shopName}));
+    j.orders.forEach(o=>notifyNewOrder(o.shopId,o.shopName,o.orderId));
     // ลบเฉพาะร้านที่สั่ง
     const remaining=JSON.parse(localStorage.getItem("cart")||"{}");
     checkoutShops.forEach(id=>delete remaining[id]);
     localStorage.setItem("cart",JSON.stringify(remaining));
-    localStorage.setItem("currentGroupId",groupId);
+    localStorage.setItem("currentGroupId",j.groupId);
     localStorage.setItem("currentOrderDocs",JSON.stringify(orderDocs));
     window.location.replace("track.html");
   }catch(e){ btn.disabled=false; btn.textContent="ยืนยันสั่งซื้อ"; alert("เกิดข้อผิดพลาด: "+e.message); console.error(e); }
