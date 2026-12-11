@@ -26,23 +26,32 @@ function normPhone(s) {
 }
 
 let cache = { at: 0, v: null };
+function ghHeaders() {
+  const h = { Accept: 'application/vnd.github+json', 'User-Agent': 'nimit-delivery' };
+  if (process.env.GITHUB_TOKEN) h.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
+  return h;
+}
+// หาแอปร้านล่าสุดจากรายชื่อ "แท็ก" (shop-build-N) แล้วดึง release ของแท็กนั้นตรงๆ
+// ไม่พึ่งลำดับในรายการ releases (ทุกแท็กชี้ commit เดียวกัน ลำดับในรายการจึงไม่เรียงตามเลขบิลด์)
 async function latestShopApk() {
   if (cache.v && Date.now() - cache.at < 60_000) return cache.v;
-  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'nimit-delivery' };
-  if (process.env.GITHUB_TOKEN) headers.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
-  const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`, { headers });
+  const r = await fetch(`https://api.github.com/repos/${REPO}/git/matching-refs/tags/${PREFIX}`, { headers: ghHeaders() });
   if (!r.ok) throw new Error('github ' + r.status);
-  const list = await r.json();
-  let best = null;
-  for (const rel of list) {
-    if (!rel.tag_name || !rel.tag_name.startsWith(PREFIX)) continue;
-    const n = parseInt(rel.tag_name.slice(PREFIX.length), 10);
+  const nums = (await r.json())
+    .map(x => parseInt(String(x.ref).slice(('refs/tags/' + PREFIX).length), 10))
+    .filter(Number.isFinite)
+    .sort((a, b) => b - a);
+  for (const n of nums.slice(0, 5)) { // เลขสูงสุดก่อน ถ้า release นั้นไม่มีไฟล์ ลองตัวถัดไป
+    const rr = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${PREFIX}${n}`, { headers: ghHeaders() });
+    if (!rr.ok) continue;
+    const rel = await rr.json();
     const a = (rel.assets || []).find(x => x.name.endsWith('.apk'));
-    if (!a || !Number.isFinite(n)) continue;
-    if (!best || n > best.build) best = { build: n, url: a.browser_download_url, size: a.size };
+    if (a) {
+      cache = { at: Date.now(), v: { build: n, url: a.browser_download_url, size: a.size } };
+      return cache.v;
+    }
   }
-  if (best) cache = { at: Date.now(), v: best };
-  return best;
+  return null;
 }
 
 export default async function handler(req, res) {
