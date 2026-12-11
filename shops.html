@@ -994,7 +994,7 @@ html[data-theme="halloween"] .pin .srch,html[data-theme="loykrathong"] .pin .src
       <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H5v-9H2z"/></svg>
       <span>หน้าหลัก</span>
     </button>
-    <button class="bnav-item" onclick="navBounce(this);location.href='reorder.html'">
+    <button class="bnav-item" onclick="navBounce(this);location.href='orders.html'">
       <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
       <span>ประวัติ</span>
     </button>
@@ -1479,10 +1479,10 @@ function closeSlot(docId){
   try{ localStorage.setItem('rvDismiss_'+docId,'1'); }catch(e){}
   window._slotKey='none'; setSlot('');
 }
-function renderOrderCard(o){
+function renderOrderCard(o,n){
   const i=OC_IDX[o.status]??0, pct=i/(OC_STEPS.length-1)*100;
-  const sub=(o.orderId?'#'+esc(o.orderId)+' · ':'')+esc(o.shopName||'')+(o.riderName?' · '+esc(o.riderName):'');
-  setSlot(`<div class="st-card oc" onclick="location.href='track.html?orderId=${o.docId}'">
+  const sub=(o.orderId?'#'+esc(o.orderId)+' · ':'')+esc(o.shopName||'')+(o.riderName?' · '+esc(o.riderName):'')+(n>1?' · อีก '+(n-1)+' ออเดอร์':'');
+  setSlot(`<div class="st-card oc" onclick="location.href='orders.html'">
     <div class="oc-r1"><img class="oc-m" data-m="${OC_MASCOT[i]}" src="${mc(OC_MASCOT[i])}" onerror="mcErr(this)" alt=""><div class="oc-tt"><b>${esc(STATUS_LABEL[o.status]||o.status)}</b><small>${sub}</small></div><div class="oc-go">›</div></div>
     <div class="oc-trk"><div class="oc-ln"></div><div class="oc-fl" id="ocFl"></div>
       ${OC_STEPS.map((_,k)=>`<i class="oc-dt${k<=i?' d':''}" style="left:${k/(OC_STEPS.length-1)*100}%"></i>`).join('')}
@@ -1562,14 +1562,14 @@ async function renderActiveOrder(liveDocs){
       window._rateDone=rp;
     }
     const docsArr=liveDocs||(await getDocs(query(collection(db,'orders'), where('customer.phone','==',phone)))).docs;
-    let active=null, lastDone=null;
+    let active=null, lastDone=null, nAct=0;
     const ts=o=>(o.createdAt?.toMillis?.()||0);
     docsArr.forEach(d=>{
       const o={docId:d.id,...d.data()};
-      if(SS.includes(o.status)){ if(!active||ts(o)>ts(active)) active=o; }
+      if(SS.includes(o.status)){ nAct++; if(!active||ts(o)>ts(active)) active=o; }
       else if(o.status==='done'){ if(!lastDone||ts(o)>ts(lastDone)) lastDone=o; }
     });
-    if(active){ const k='o:'+active.docId+':'+active.status; if(window._slotKey!==k){ window._slotKey=k; renderOrderCard(active); } return; }
+    if(active){ const k='o:'+active.docId+':'+active.status+':'+nAct; if(window._slotKey!==k){ window._slotKey=k; renderOrderCard(active,nAct); } return; }
     if(lastDone && Date.now()-ts(lastDone)<3*86400000){
       let dismissed=false; try{ dismissed=!!localStorage.getItem('rvDismiss_'+lastDone.docId); }catch(e){}
       if(!dismissed){

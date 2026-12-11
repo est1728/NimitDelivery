@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ออเดอร์ของฉัน - Nimit Delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue-900:#071B3D;--blue-700:#0E3B8C;--blue-600:#1550B8;--blue-500:#2E6FE0;--blue-100:#E7EFFC;--blue-50:#F4F8FE;
+  --green-600:#12996B;--green-100:#DFF4EC;--amber-600:#D98F1E;--amber-100:#FDEEDA;--red-500:#E5484D;--red-100:#FCE7E8;
+  --ink-900:#101828;--ink-700:#3A4256;--ink-500:#667085;--line:#E7EAF2;--bg:#F5F7FC;--white:#fff;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'IBM Plex Sans Thai','Prompt',Arial,sans-serif;background:var(--bg);color:var(--ink-900);min-height:100vh;padding-bottom:84px;-webkit-font-smoothing:antialiased}
+.disp{font-family:'Prompt',sans-serif}
+
+.tb{background:linear-gradient(135deg,var(--blue-700),var(--blue-500));color:#fff;padding:max(14px,env(safe-area-inset-top)) 16px 0;position:sticky;top:0;z-index:20}
+.tb-r{display:flex;align-items:center;gap:12px;padding-bottom:12px}
+.back{width:38px;height:38px;border:none;border-radius:12px;background:rgba(255,255,255,.18);cursor:pointer;display:grid;place-items:center}
+.back svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tb h1{font:700 18px 'Prompt',sans-serif}
+.tabs{display:flex;gap:6px}
+.tab{flex:1;border:none;outline:none;-webkit-appearance:none;appearance:none;background:none;color:rgba(255,255,255,.8);font:600 14px 'Prompt',sans-serif;padding:11px 6px 12px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab.on{color:#fff}
+.tab.on::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#fff}
+.tab .n{min-width:20px;height:20px;border-radius:10px;background:#fff;color:var(--blue-700);font-size:11.5px;display:grid;place-items:center;padding:0 6px}
+
+.wrap{padding:14px 14px 0;max-width:640px;margin:0 auto}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 10px rgba(15,23,42,.05);padding:14px;margin-bottom:12px;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hd{display:flex;gap:11px;align-items:flex-start}
+.sic{flex:0 0 42px;height:42px;border-radius:13px;background:var(--blue-100);display:grid;place-items:center}
+.sic svg{width:22px;height:22px;fill:var(--blue-600)}
+.hd .mid{flex:1;min-width:0}
+.sn{font:600 15px 'Prompt',sans-serif;color:var(--blue-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:11.5px;color:var(--ink-500);margin-top:2px}
+.chip{flex:0 0 auto;font:600 11.5px 'Prompt',sans-serif;border-radius:20px;padding:4px 10px;background:var(--blue-100);color:var(--blue-700);white-space:nowrap}
+.chip.ok{background:var(--green-100);color:var(--green-600)}
+.chip.bad{background:var(--red-100);color:var(--red-500)}
+.chip.wait{background:var(--amber-100);color:var(--amber-600)}
+.items{font-size:13px;color:var(--ink-700);margin-top:10px;line-height:1.55}
+.trk{position:relative;height:6px;margin:14px 6px 6px}
+.trk .ln{position:absolute;left:0;right:0;top:1px;height:4px;border-radius:2px;background:#E1E8F6}
+.trk .fl{position:absolute;left:0;top:1px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--blue-500),var(--blue-700))}
+.trk i{position:absolute;top:-1px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #C5D2EB;transform:translateX(-50%)}
+.trk i.d{border-color:var(--blue-600);background:var(--blue-600)}
+.rid{font-size:12px;color:var(--ink-500);margin-top:8px}
+.ft{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px}
+.tot{font:700 16px 'Prompt',sans-serif;color:var(--ink-900)}
+.tot small{display:block;font:400 11px 'IBM Plex Sans Thai',sans-serif;color:var(--ink-500)}
+.acts{display:flex;gap:8px}
+.btn{border:none;border-radius:12px;padding:10px 14px;font:600 13px 'Prompt',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn svg{width:15px;height:15px;fill:currentColor}
+.btn.p{background:linear-gradient(135deg,var(--blue-600),var(--blue-700));color:#fff;box-shadow:0 4px 10px rgba(14,59,140,.22)}
+.btn.s{background:var(--blue-100);color:var(--blue-700)}
+.btn:active{transform:scale(.97)}
+
+.state{text-align:center;padding:50px 24px;color:var(--ink-500)}
+.state img{width:110px;height:auto;margin-bottom:10px}
+.state b{display:block;font:600 16px 'Prompt',sans-serif;color:var(--ink-900);margin-bottom:6px}
+.state p{font-size:13px;line-height:1.6;margin-bottom:16px}
+.spin{width:32px;height:32px;border:4px solid #E3E9F5;border-top-color:var(--blue-600);border-radius:50%;margin:0 auto 12px;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.more{display:block;width:100%;border:none;background:var(--white);border:1px dashed #C5D2EB;color:var(--blue-700);font:600 13px 'Prompt',sans-serif;border-radius:14px;padding:12px;cursor:pointer;margin-bottom:12px}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #f0f2f5;z-index:199;box-shadow:0 -2px 10px rgba(0,0,0,.06);padding-bottom:env(safe-area-inset-bottom)}
+.bnav-item{flex:1;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none}
+.bnav-item svg{width:22px;height:22px;fill:var(--ink-500)}
+.bnav-item span{font-size:10px;font-weight:700;color:var(--ink-500)}
+.bnav-item.active svg{fill:var(--blue-600)}
+.bnav-item.active span{color:var(--blue-600)}
+</style>
+</head>
+<body>
+
+<div class="tb">
+  <div class="tb-r">
+    <button class="back" aria-label="กลับ" onclick="location.href='shops.html'"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1>ออเดอร์ของฉัน</h1>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="tabAct" onclick="setTab('act')">กำลังดำเนินการ<span class="n" id="nAct" style="display:none">0</span></button>
+    <button class="tab" id="tabHis" onclick="setTab('his')">ประวัติ</button>
+  </div>
+</div>
+
+<div class="wrap" id="list"><div class="state"><div class="spin"></div><p>กำลังโหลด...</p></div></div>
+
+<div class="bottom-nav">
+  <button class="bnav-item" onclick="window.Motion?window.Motion.navigate('shops.html'):location.href='shops.html'">
+    <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H5v-9H2z"/></svg><span>หน้าหลัก</span>
+  </button>
+  <button class="bnav-item active">
+    <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg><span>ประวัติ</span>
+  </button>
+  <button class="bnav-item" onclick="window.Motion?window.Motion.navigate('coupon.html'):location.href='coupon.html'">
+    <svg viewBox="0 0 24 24"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg><span>คูปอง</span>
+  </button>
+  <button class="bnav-item" onclick="location.href='nimit-social.html'">
+    <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg><span>โซเชียล</span>
+  </button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeFirestore, getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const getFirestore2=a=>{try{return initializeFirestore(a,{experimentalAutoDetectLongPolling:true})}catch(e){return getFirestore(a)}};
+const db = getFirestore2(initializeApp({
+  apiKey:"AIzaSyCnBUk0ZKFcwMK0NyYkheux1xPt9bLYhr4",
+  authDomain:"nimit-delivery.firebaseapp.com",
+  projectId:"nimit-delivery",
+  storageBucket:"nimit-delivery.firebasestorage.app",
+  messagingSenderId:"233476256130",
+  appId:"1:233476256130:web:62ba8f64ad0bf2f92c9f9b"
+}));
+
+const ACTIVE=['pending','accepted','picking','arrived','delivering'];
+const LABEL={pending:'รอรับงาน',accepted:'รับงานแล้ว',picking:'กำลังไปที่ร้าน',arrived:'อยู่ที่ร้านแล้ว',delivering:'กำลังไปหาคุณ',done:'สำเร็จ',rejected:'ยกเลิก',cancelled:'ยกเลิก'};
+const IDX={pending:0,accepted:1,picking:2,arrived:3,delivering:4};
+const PAGE=15;           // จำนวนออเดอร์ในประวัติที่แสดงต่อครั้ง
+let ALL=[], tab='act', histShown=PAGE;
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+const ms=o=>{const t=o.createdAt;return t&&t.toMillis?t.toMillis():(t&&t.seconds?t.seconds*1000:0);};
+function when(o){
+  const t=ms(o); if(!t) return '';
+  const d=new Date(t), M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const hh=String(d.getHours()).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0');
+  return d.getDate()+' '+M[d.getMonth()]+' · '+hh+':'+mm+' น.';
+}
+function itemsText(o){
+  const it=Array.isArray(o.items)?o.items:[]; if(!it.length) return '';
+  const head=it.slice(0,2).map(i=>(i.qty||1)+' × '+esc(i.name)).join('  ·  ');
+  return head+(it.length>2?'  ·  และอีก '+(it.length-2)+' รายการ':'');
+}
+const SHOP_IC='<svg viewBox="0 0 24 24"><path d="M4 4h16l1 5a3 3 0 0 1-2 3v8H5v-8a3 3 0 0 1-2-3l1-5zm3 9v5h10v-5H7z"/></svg>';
+const DOWN='<svg viewBox="0 0 24 24"><path d="M12 8V4l8 8-8 8v-4H4V8z"/></svg>';
+const REDO='<svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>';
+
+function card(o){
+  const act=ACTIVE.includes(o.status), done=o.status==='done';
+  const chipCls=act?(o.status==='pending'?'wait':''):(done?'ok':'bad');
+  const lab=LABEL[o.status]||'ยกเลิก';
+  let trk='';
+  if(act){
+    const i=IDX[o.status]||0, pct=i/5*100;
+    trk='<div class="trk"><div class="ln"></div><div class="fl" style="width:'+pct+'%"></div>'+[0,1,2,3,4,5].map(k=>'<i class="'+(k<=i?'d':'')+'" style="left:'+(k/5*100)+'%"></i>').join('')+'</div>'
+      +(o.riderName?'<div class="rid">ไรเดอร์: '+esc(o.riderName)+'</div>':'');
+  }
+  const total=o.grandTotal!=null?o.grandTotal:(o.total!=null?o.total:null);
+  const btns=act
+    ?'<button class="btn p" onclick="go(\''+o.docId+'\')">ติดตามสถานะ'+DOWN+'</button>'
+    :(done?'<button class="btn s" onclick="go(\''+o.docId+'\')">รายละเอียด</button><button class="btn p" onclick="again(\''+o.docId+'\')">'+REDO+'สั่งซ้ำ</button>'
+          :'<button class="btn s" onclick="go(\''+o.docId+'\')">รายละเอียด</button>');
+  return '<div class="card">'
+    +'<div class="hd"><div class="sic">'+SHOP_IC+'</div><div class="mid"><div class="sn">'+esc(o.shopName||'ร้านค้า')+'</div>'
+    +'<div class="sub">'+(o.orderId?'#'+esc(o.orderId)+' · ':'')+esc(when(o))+'</div></div><span class="chip '+chipCls+'">'+esc(lab)+'</span></div>'
+    +'<div class="items">'+itemsText(o)+'</div>'+trk
+    +'<div class="ft"><div class="tot">'+(total!=null?'฿'+total:'')+'<small>ยอดรวม</small></div><div class="acts">'+btns+'</div></div></div>';
+}
+function empty(act){
+  return '<div class="state"><img src="mascot/'+(act?'chat':'thumb')+'.webp" alt="" onerror="this.style.display=\'none\'">'
+    +'<b>'+(act?'ยังไม่มีออเดอร์ที่กำลังดำเนินการ':'ยังไม่มีประวัติการสั่งซื้อ')+'</b>'
+    +'<p>'+(act?'ออเดอร์ที่คุณสั่งไว้จะมาแสดงที่นี่ ไม่ว่าจะสั่งกี่ร้านพร้อมกัน':'สั่งอาหารครั้งแรกแล้วกลับมาดูย้อนหลังได้ที่นี่')+'</p>'
+    +'<button class="btn p" onclick="location.href=\'shops.html\'">เลือกร้าน</button></div>';
+}
+function render(){
+  const act=ALL.filter(o=>ACTIVE.includes(o.status)).sort((a,b)=>ms(b)-ms(a));
+  const his=ALL.filter(o=>!ACTIVE.includes(o.status)).sort((a,b)=>ms(b)-ms(a));
+  const n=document.getElementById('nAct');
+  n.style.display=act.length?'grid':'none'; n.textContent=act.length;
+  const el=document.getElementById('list');
+  if(tab==='act'){ el.innerHTML=act.length?act.map(card).join(''):empty(true); }
+  else{
+    const part=his.slice(0,histShown);
+    el.innerHTML=part.length?part.map(card).join('')+(his.length>histShown?'<button class="more" onclick="moreHis()">ดูเพิ่มเติม ('+(his.length-histShown)+')</button>':''):empty(false);
+  }
+}
+window.render=render;
+window.setTab=function(t){
+  tab=t; document.getElementById('tabAct').classList.toggle('on',t==='act'); document.getElementById('tabHis').classList.toggle('on',t==='his');
+  window.scrollTo({top:0}); render();
+};
+window.moreHis=function(){histShown+=PAGE;render();};
+window.go=function(id){location.href='track.html?orderId='+encodeURIComponent(id);};
+window.again=function(id){location.href='reorder.html?orderId='+encodeURIComponent(id);};
+
+function phoneOf(){
+  try{const p=JSON.parse(localStorage.getItem('customerData')||'{}').phone; if(p) return p;}catch(e){}
+  return localStorage.getItem('customerPhone')||'';
+}
+const phone=phoneOf();
+if(!phone){ location.href='login.html?next=orders.html'; }
+else{
+  // ฟังออเดอร์ทั้งหมดของเบอร์นี้แบบเรียลไทม์ (ทุกร้าน) — เรียง/แยกแท็บฝั่งหน้าจอ ไม่ต้องใช้ index
+  onSnapshot(query(collection(db,'orders'),where('customer.phone','==',phone)),snap=>{
+    ALL=snap.docs.map(d=>({docId:d.id,...d.data()}));
+    // เปิดมาแล้วไม่มีออเดอร์ที่กำลังทำ แต่มีประวัติ → เปิดแท็บประวัติให้เลย (ครั้งแรกเท่านั้น)
+    if(!window._first){ window._first=1; if(!ALL.some(o=>ACTIVE.includes(o.status))&&ALL.length){ tab='his'; document.getElementById('tabAct').classList.remove('on'); document.getElementById('tabHis').classList.add('on'); } }
+    render();
+  },err=>{
+    document.getElementById('list').innerHTML='<div class="state"><b>โหลดไม่สำเร็จ</b><p>'+esc(err&&err.message||'ลองรีเฟรชหน้าใหม่')+'</p></div>';
+  });
+}
+</script>
+<script src="motion.js"></script>
+<script>window._fcmRole="customer";</script>
+<script src="fcm.js"></script>
+</body>
+</html>
