@@ -232,6 +232,15 @@ h2{font-family:'Prompt',sans-serif;font-size:17px;margin-top:10px;color:var(--bl
       if(!a)throw 0;
       var b=document.getElementById('custBtn');
       b.href=a.browser_download_url;
+      // โหมดโหลดอัตโนมัติ: ลิงก์ download.html?auto=1 จะเริ่มโหลดเองหลังนับถอยหลัง (ไม่ต้องกดปุ่ม) เฉพาะแอนดรอยด์
+      if(/[?&]auto=1/.test(location.search)&&!isIOS){
+        var d=document.getElementById('custDst'),left=3;
+        d.className='dst on';
+        (function tick(){
+          if(left>0){d.innerHTML='<b>กำลังเตรียมไฟล์</b>จะเริ่มดาวน์โหลดอัตโนมัติใน '+left+' วินาที (ถ้าไม่เริ่ม กดปุ่มด้านบนได้เลย)';left--;setTimeout(tick,1000);}
+          else{b.click();}
+        })();
+      }
       var n=String(j.tag_name||'').replace(/^build-/,'');
       document.getElementById('custMeta').textContent='เวอร์ชัน '+ver(n)+' · '+mb(a.size);
     })
