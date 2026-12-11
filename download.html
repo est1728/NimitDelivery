@@ -62,6 +62,10 @@ h2{font-family:'Prompt',sans-serif;font-size:17px;margin-top:10px;color:var(--bl
 .msg{font-size:13px;margin-top:10px;display:none;line-height:1.5}
 .msg.err{display:block;color:var(--red-500)}
 .shopres{display:none}.shopres.on{display:block}
+.dst{display:none;margin-top:10px;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;background:var(--blue-50);color:var(--blue-900);border:1px solid var(--blue-100)}
+.dst.on{display:block}
+.dst b{display:block;font-size:13px;margin-bottom:2px}
+.dst.ok{background:var(--green-100);border-color:#BFE6D6;color:#0B6B4B}
 .foot{text-align:center;font-size:12px;color:var(--ink-500);margin-top:22px;line-height:1.6}
 .foot a{color:var(--blue-600);text-decoration:none}
 .mas-sm{width:54px;height:auto;flex:0 0 54px}
@@ -107,6 +111,7 @@ h2{font-family:'Prompt',sans-serif;font-size:17px;margin-top:10px;color:var(--bl
         <span id="custTxt">ดาวน์โหลดแอปลูกค้า</span>
       </a>
       <div class="meta" id="custMeta">กำลังตรวจสอบเวอร์ชันล่าสุด…</div>
+      <div class="dst" id="custDst"></div>
 
       <ul class="steps">
         <li><div class="n"></div><div><b>กดดาวน์โหลด แล้วเปิดไฟล์</b><span>เมื่อโหลดเสร็จ แตะไฟล์ที่แจ้งเตือนด้านบน หรือเปิดจากโฟลเดอร์ดาวน์โหลด</span></div></li>
@@ -130,6 +135,7 @@ h2{font-family:'Prompt',sans-serif;font-size:17px;margin-top:10px;color:var(--bl
           <span>ดาวน์โหลดแอปร้านค้า</span>
         </a>
         <div class="meta" id="shopMeta"></div>
+        <div class="dst" id="shopDst"></div>
       </div>
     </div>
   </section>
@@ -199,6 +205,25 @@ h2{font-family:'Prompt',sans-serif;font-size:17px;margin-top:10px;color:var(--bl
   if(/[?&]t=i/.test(location.search)){pick('i');}
 
   function mb(n){return (n/1048576).toFixed(1)+' MB';}
+  // เลขบิลด์ -> เวอร์ชันอ่านง่าย (261 -> 1.26.1) ต้องตรงกับ appVersionLabel() ในแอป
+  function ver(n){n=parseInt(n,10);return isFinite(n)?('1.'+Math.floor(n/10)+'.'+(n%10)):String(n);}
+  // เบราว์เซอร์โหลดไฟล์เองนอกหน้านี้ เว็บบอกความคืบหน้าจริงไม่ได้ จึงแจ้งสถานะ + บอกว่าไปดูที่ไหน
+  function track(btnId,dstId,label){
+    var b=document.getElementById(btnId),d=document.getElementById(dstId);
+    b.addEventListener('click',function(){
+      if(!b.href||b.getAttribute('href')==='#')return;
+      var t=b.querySelector('span');var old=t.textContent;
+      t.textContent='กำลังเริ่มดาวน์โหลด…';b.style.pointerEvents='none';
+      d.className='dst on';d.innerHTML='<b>กำลังเริ่มดาวน์โหลด</b>ดูความคืบหน้าที่แถบแจ้งเตือนด้านบน หรือเมนูดาวน์โหลดของเบราว์เซอร์';
+      setTimeout(function(){
+        d.className='dst on ok';
+        d.innerHTML='<b>ส่งคำสั่งดาวน์โหลดแล้ว</b>เมื่อโหลดเสร็จ (เครื่องจะแจ้ง "ดาวน์โหลดเสร็จแล้ว") ให้แตะไฟล์ '+label+' เพื่อติดตั้ง ถ้าไม่เห็นการดาวน์โหลด กดปุ่มอีกครั้ง';
+        t.textContent=old;b.style.pointerEvents='';
+      },3500);
+    });
+  }
+  track('custBtn','custDst','Nimit');
+  track('shopBtn','shopDst','Nimit Shop');
   // เวอร์ชันล่าสุดของแอปลูกค้า (release ล่าสุดที่ไม่ใช่ prerelease) ถ้าเรียกไม่ได้ปุ่มจะพาไปหน้า release แทน
   fetch('https://api.github.com/repos/est1728/NimitDelivery-releases/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
     .then(function(r){return r.ok?r.json():Promise.reject();})
@@ -208,7 +233,7 @@ h2{font-family:'Prompt',sans-serif;font-size:17px;margin-top:10px;color:var(--bl
       var b=document.getElementById('custBtn');
       b.href=a.browser_download_url;
       var n=String(j.tag_name||'').replace(/^build-/,'');
-      document.getElementById('custMeta').textContent='เวอร์ชัน '+n+' · '+mb(a.size);
+      document.getElementById('custMeta').textContent='เวอร์ชัน '+ver(n)+' · '+mb(a.size);
     })
     .catch(function(){document.getElementById('custMeta').textContent='กดปุ่มเพื่อไปหน้าดาวน์โหลดเวอร์ชันล่าสุด';});
 
@@ -224,7 +249,7 @@ h2{font-family:'Prompt',sans-serif;font-size:17px;margin-top:10px;color:var(--bl
       .then(function(o){
         if(o.s===200&&o.j.url){
           document.getElementById('shopBtn').href=o.j.url;
-          document.getElementById('shopMeta').textContent='เวอร์ชัน '+o.j.build+(o.j.size?' · '+mb(o.j.size):'');
+          document.getElementById('shopMeta').textContent='เวอร์ชัน '+ver(o.j.build)+(o.j.size?' · '+mb(o.j.size):'');
           res.classList.add('on');
         }else if(o.s===429){msg.className='msg err';msg.textContent='ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่';}
         else if(o.s===503){msg.className='msg err';msg.textContent='ยังไม่มีไฟล์แอปร้านค้าให้ดาวน์โหลดตอนนี้ กรุณาติดต่อทีมงาน';}
