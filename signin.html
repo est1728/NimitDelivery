@@ -83,6 +83,12 @@ button[disabled]{opacity:.8;cursor:default}
 .stage{display:grid}
 .stage>.field{grid-area:1/1;will-change:transform,opacity}
 .stage>.field.off{visibility:hidden}
+.tos{margin:12px 2px 0;font-size:12.5px;line-height:1.6;color:var(--muted);text-align:left}
+.tos summary{cursor:pointer;list-style:none;display:block}
+.tos summary::-webkit-details-marker{display:none}
+.tos summary b{color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.tos ol{margin:8px 0 0;padding-left:18px}
+.tos li{margin-bottom:5px}
 .note{margin:18px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -126,6 +132,18 @@ button[disabled]{opacity:.8;cursor:default}
       <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="เบอร์โทรศัพท์" aria-label="เบอร์โทรศัพท์" maxlength="12">
     </div></div>
     </div>
+    <details class="tos" id="tos">
+      <summary>เมื่อกดถัดไป ถือว่าคุณยอมรับ <b>ข้อกำหนดการใช้งานและความเป็นส่วนตัว</b></summary>
+      <ol>
+        <li>ยืนยันว่าเบอร์ที่กรอกเป็นเบอร์ของคุณเอง ใช้เป็นรหัสบัญชีและดูประวัติการสั่งซื้อ</li>
+        <li>เราเก็บเบอร์โทร ชื่อ ที่อยู่ และตำแหน่งที่ปักหมุด เพื่อรับออเดอร์ จัดส่ง และติดต่อคุณเท่านั้น</li>
+        <li>ชื่อ เบอร์ และที่อยู่ที่จำเป็นต่อการส่ง จะแสดงให้ร้านค้าและไรเดอร์ที่รับออเดอร์ของคุณเห็น เราไม่ขายข้อมูลให้ผู้อื่น</li>
+        <li>กรอกที่อยู่และปักหมุดให้ถูกต้อง ค่าส่งคิดตามระยะทางจริง ชำระเป็นเงินสดเมื่อรับของ</li>
+        <li>ห้ามใช้ระบบในทางที่ผิด เช่น สั่งปลอม ใช้คูปองไม่ชอบ หรือแก้ไขราคา เราอาจระงับบัญชีที่ใช้งานผิดปกติ</li>
+        <li>ระบบ ซอฟต์แวร์ และเนื้อหาเป็นของเจ้าของระบบ ห้ามคัดลอก ดัดแปลง หรือถอดแบบโดยไม่ได้รับอนุญาต</li>
+        <li>ขอแก้ไขหรือลบข้อมูลของคุณได้โดยติดต่อเรา</li>
+      </ol>
+    </details>
     <div class="msg" id="msg" role="alert"></div>
     <button id="go" type="button"><span id="gotxt">ถัดไป</span></button>
     <p class="note" id="note">ใช้เบอร์เดียวกันทุกครั้งเพื่อดูประวัติการสั่งซื้อ</p>
