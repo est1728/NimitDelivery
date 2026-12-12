@@ -208,10 +208,16 @@ export function priceOrders(ctx, req) {
     let cd = 0;
     if (couponRemaining > 0) { cd = Math.min(couponRemaining, r.subtotal + r.deliveryFee); couponRemaining -= cd; }
     const grandTotal = r.subtotal + r.deliveryFee - cd;
+    // แยกว่าส่วนลดคูปองหักจากค่าอาหารเท่าไร ค่าส่งเท่าไร (ให้แอดมิน/ไรเดอร์/ลูกค้าเห็นตรงกัน)
+    let couponFood = 0, couponDelivery = 0;
+    if (cd > 0) {
+      if (couponApplied.type === 'freeship') { couponDelivery = Math.min(cd, r.deliveryFee); couponFood = cd - couponDelivery; }
+      else { couponFood = Math.min(cd, r.subtotal); couponDelivery = cd - couponFood; }
+    }
     const totalDiff = r.isProxy ? (r.subtotal + r.deliveryFee) : ((r.subtotal - r.baseCost) + r.deliveryFee);
     return { shopId: r.shopId, meta: r.meta, items: r.items, subtotal: r.subtotal, baseCost: r.baseCost, deliveryFee: r.deliveryFee,
       grandTotal, totalDiff, walletCut: Math.round(totalDiff * walletPercent / 100), riderEarn: Math.round(totalDiff * riderPercent / 100),
-      loyaltyRedeemed: r.redeeming, loyaltyDiscount: r.loyaltyDiscount, couponDiscount: cd };
+      loyaltyRedeemed: r.redeeming, loyaltyDiscount: r.loyaltyDiscount, couponDiscount: cd, couponFood, couponDelivery };
   });
   return { orders, couponApplied };
 }

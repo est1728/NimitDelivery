@@ -111,7 +111,9 @@ export default async function handler(req, res) {
           items: o.items, subtotal: o.subtotal, baseCost: o.baseCost, deliveryFee: o.deliveryFee, grandTotal: o.grandTotal,
           totalDiff: o.totalDiff, walletCut: o.walletCut, riderEarn: o.riderEarn,
           ...(o.loyaltyRedeemed ? { loyaltyRedeemed: true, loyaltyDiscount: o.loyaltyDiscount } : {}),
-          ...(o.couponDiscount ? { couponId: couponApplied.id, couponTitle: couponApplied.title, couponDiscount: o.couponDiscount } : {}),
+          ...(o.couponDiscount ? { couponId: couponApplied.id, couponTitle: couponApplied.title, couponDiscount: o.couponDiscount,
+            couponType: couponApplied.type || '', couponValue: couponApplied.value || 0, couponFood: o.couponFood, couponDelivery: o.couponDelivery,
+            couponScope: couponApplied.shopId ? 'shop' : 'all' } : {}),
           paymentMethod: 'cash', status: 'pending', franchiseId: zoneFid,
         }));
         t.set(ref, { ...payload, createdAt: FV.serverTimestamp() });

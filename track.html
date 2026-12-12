@@ -171,6 +171,7 @@ body{background:var(--gray);min-height:100vh;}
       <div class="info-card-title"><svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM17 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM7.17 14l.94-2h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 19.97 3H5.21l-.94-2H1v2h2l3.6 7.59L5.25 13c-.16.28-.25.61-.25.96C5 15.1 5.9 16 7 16h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12z"/></svg>รายการสินค้า</div>
       <div class="items-header"><span>สินค้า</span><span>จำนวน</span><span>ราคา</span></div>
       <div id="d-items"></div>
+      <div id="d-couponRow" style="display:none;justify-content:space-between;padding-top:8px;font-size:13px;font-weight:700;color:#c2410c"><span id="d-couponTitle">ส่วนลดคูปอง</span><span id="d-couponAmt"></span></div>
       <div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:6px;border-top:2px solid var(--gray);font-size:16px;font-weight:800;color:var(--primary)"><span>ยอดรวม</span><span id="d-total">฿0</span></div>
     </div>
     <div class="info-card">
@@ -417,6 +418,7 @@ function renderDetail(o){
       <div>x${i.qty}</div><div>฿${i.price*i.qty}</div>
     </div>`).join('');
   document.getElementById("d-total").textContent=`฿${o.grandTotal||0}`;
+  {const cr=document.getElementById("d-couponRow"); if(cr){ if((o.couponDiscount||0)>0){ document.getElementById("d-couponTitle").textContent='คูปอง: '+(o.couponTitle||'ส่วนลด'); document.getElementById("d-couponAmt").textContent='-฿'+o.couponDiscount; cr.style.display='flex'; } else cr.style.display='none'; }}
   const cus=o.customer||{};
   document.getElementById("d-cusName").textContent=cus.name||'-';
   document.getElementById("d-cusPhone").textContent=cus.phone||'-';

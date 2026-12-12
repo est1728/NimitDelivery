@@ -4,123 +4,134 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>คูปอง - Nimit Delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--p:#0c4aa6;--pd:#083570;--pl:#e8f0fe;--g:#f5f6f8;--t:#0f172a;--s:#64748b;--gn:#16a34a;}
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent;}
-body{background:var(--g);min-height:100vh;padding-bottom:80px;}
+:root{--p:#0c4aa6;--pd:#083570;--pl:#e8f0fe;--g:#f4f7fc;--t:#0f172a;--s:#64748b;--line:#e3eaf5;--gn:#16a34a;--or:#c2410c;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;}
+body{background:var(--g);min-height:100vh;padding-bottom:84px;color:var(--t);}
+svg{flex-shrink:0}
 
-.tb{background:linear-gradient(135deg,var(--p),var(--pd));padding:14px 16px;color:#fff;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
-.back-btn{width:38px;height:38px;border:none;border-radius:12px;background:rgba(255,255,255,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* หัวหน้า + สรุป */
+.hero{background:linear-gradient(160deg,var(--p),var(--pd));color:#fff;padding:14px 16px 64px;position:relative;}
+.hero-bar{display:flex;align-items:center;gap:12px;}
+.back-btn{width:38px;height:38px;border:none;border-radius:12px;background:rgba(255,255,255,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .back-btn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.5;}
-.tb-title{font-size:17px;font-weight:800;}
+.hero-title{font-size:18px;font-weight:700;}
+.sum{position:absolute;left:16px;right:16px;bottom:-34px;background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(12,74,166,.16);display:flex;padding:14px 6px;}
+.sum-i{flex:1;text-align:center;position:relative;}
+.sum-i+.sum-i::before{content:"";position:absolute;left:0;top:6px;bottom:6px;border-left:1px solid var(--line);}
+.sum-n{font-size:22px;font-weight:700;color:var(--p);line-height:1.1;}
+.sum-l{font-size:11.5px;color:var(--s);margin-top:3px;}
 
-/* COUPON BANNER (UI เผื่อไว้ — ยังไม่มีระบบคูปองจริง) */
-.coupon-banner{margin:16px;}
-.coupon-card{display:flex;align-items:stretch;background:linear-gradient(135deg,var(--p),var(--pd));border-radius:18px;position:relative;box-shadow:0 8px 20px rgba(12,74,166,.32);overflow:hidden;}
-.coupon-card-left{width:84px;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;}
-.coupon-badge{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;}
-.coupon-badge svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.coupon-divider{position:absolute;left:84px;top:14px;bottom:14px;border-left:2px dashed rgba(255,255,255,.55);}
-.coupon-card::before,.coupon-card::after{content:"";position:absolute;left:84px;width:14px;height:14px;background:var(--g);border-radius:50%;transform:translateX(-50%);}
-.coupon-card::before{top:-7px;}
-.coupon-card::after{bottom:-7px;}
-.coupon-card-right{flex:1;padding:18px 18px 18px 20px;color:#fff;min-width:0;}
-.coupon-top{font-size:15.5px;font-weight:800;margin-bottom:4px;}
-.coupon-sub{font-size:12px;opacity:.92;line-height:1.6;}
-.coupon-ribbon{position:absolute;top:10px;right:-4px;background:#fff;color:#ea580c;font-size:10px;font-weight:800;padding:3px 10px 3px 8px;border-radius:6px 2px 2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.15);}
-.coupon-ribbon::after{content:"";position:absolute;right:-6px;top:0;border-style:solid;border-width:0 6px 12px 0;border-color:transparent #c2410c transparent transparent;}
+/* แท็บ */
+.tabs-wrap{display:flex;gap:8px;padding:50px 16px 4px;overflow-x:auto;scrollbar-width:none;}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tab-btn{height:38px;padding:0 16px;border:1.5px solid var(--line);border-radius:20px;background:#fff;font-size:13.5px;font-weight:600;color:var(--s);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.tab-btn.active{background:var(--p);border-color:var(--p);color:#fff;}
+.tab-cnt{min-width:20px;height:20px;border-radius:10px;background:rgba(15,23,42,.08);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;}
+.tab-btn.active .tab-cnt{background:rgba(255,255,255,.25);}
 
-/* TABS */
-.tabs-wrap{display:flex;background:#fff;border-bottom:1px solid #e8eef5;position:sticky;top:66px;z-index:10;}
-.tab-btn{flex:1;height:46px;border:none;background:none;font-size:14px;font-weight:700;color:var(--s);cursor:pointer;position:relative;}
-.tab-btn.active{color:var(--p);}
-.tab-btn.active::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;background:var(--p);border-radius:2px;}
+.list{padding:12px 16px 16px;}
+.sec-t{font-size:13px;font-weight:700;color:var(--s);margin:14px 2px 8px;display:flex;align-items:center;gap:6px;}
+.sec-t:first-child{margin-top:4px;}
 
-/* EMPTY STATE (คูปอง) */
-.empty{text-align:center;padding:60px 24px;color:var(--s);font-size:14px;line-height:1.7;}
-.empty-icon{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
-.empty-icon svg{width:30px;height:30px;fill:#cbd5e1;}
-
-/* LOYALTY (สะสมแต้ม) — ปรับการ์ดให้ดูพรีเมียมขึ้น: มีหัวการ์ดแยกส่วน + placeholder โลโก้ร้าน + กล่องดาวพื้นหลังนุ่มๆ */
-.list{padding:16px;}
-.loy-block{margin-bottom:16px;}
-
-/* การ์ดคูปอง — ทรงตั๋วเว้าเหมือนแบนเนอร์คูปองด้านบน แต่เป็นการ์ดขาวรายการเดียว */
-.cp-card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.06);margin-bottom:12px;display:flex;overflow:hidden;position:relative;}
-.cp-left{width:88px;flex-shrink:0;background:linear-gradient(135deg,var(--p),var(--pd));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:10px 6px;position:relative;}
-.cp-left-big{font-size:20px;font-weight:900;line-height:1.1;}
-.cp-left-sub{font-size:10px;font-weight:700;margin-top:2px;opacity:.9;}
+/* การ์ดคูปอง */
+.cp-card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(15,23,42,.06);margin-bottom:10px;display:flex;overflow:hidden;position:relative;}
+.cp-left{width:92px;flex-shrink:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 6px;position:relative;gap:2px;}
+.cp-left.pct,.cp-left.fix{background:linear-gradient(150deg,var(--p),var(--pd));}
+.cp-left.free{background:linear-gradient(150deg,#0d9f6e,#07714e);}
+.cp-left svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.9;}
+.cp-big{font-size:21px;font-weight:700;line-height:1.1;}
+.cp-sub{font-size:10px;font-weight:600;opacity:.9;letter-spacing:.4px;}
 .cp-notch{position:absolute;right:-7px;width:14px;height:14px;background:var(--g);border-radius:50%;}
 .cp-notch.top{top:-7px;} .cp-notch.bottom{bottom:-7px;}
-.cp-right{flex:1;min-width:0;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px;}
-.cp-title{font-size:14px;font-weight:800;color:var(--t);}
-.cp-meta{font-size:11.5px;color:var(--s);}
-.cp-expiry{font-size:10.5px;color:#c2410c;}
-.cp-btn-wrap{padding:0 14px;display:flex;align-items:center;flex-shrink:0;}
-.cp-claim-btn{height:34px;padding:0 16px;border-radius:20px;border:none;background:var(--p);color:#fff;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}
-.cp-claim-btn.claimed{background:#eef0f4;color:var(--s);}
-.cp-claim-btn:disabled{opacity:.6;}
+.cp-right{flex:1;min-width:0;padding:12px 12px 12px 16px;display:flex;flex-direction:column;justify-content:center;gap:3px;}
+.cp-title{font-size:14.5px;font-weight:700;}
+.cp-meta{font-size:12px;color:var(--s);line-height:1.5;}
+.cp-exp{font-size:11.5px;color:var(--s);display:flex;align-items:center;gap:4px;}
+.cp-exp.soon{color:var(--or);font-weight:600;}
+.cp-exp svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;}
+.cp-btn-wrap{padding:0 14px 0 4px;display:flex;align-items:center;flex-shrink:0;}
+.cp-claim-btn{height:36px;padding:0 16px;border-radius:20px;border:none;background:var(--p);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.cp-claim-btn.claimed{background:#eef2f8;color:var(--s);}
+.cp-claim-btn:disabled{opacity:.7;}
+.cp-tag{font-size:11px;font-weight:700;border-radius:8px;padding:3px 9px;white-space:nowrap;}
+.cp-tag.use{background:#ecfdf3;color:var(--gn);}
+.cp-tag.off{background:#f1f5f9;color:var(--s);}
+.cp-card.dim .cp-left{background:#a7b3c7;}
+.cp-card.dim .cp-title{color:var(--s);}
+
+/* ว่าง */
+.empty{text-align:center;padding:48px 24px;color:var(--s);font-size:14px;line-height:1.7;}
+.empty-icon{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.empty-icon svg{width:30px;height:30px;fill:none;stroke:#b6c2d6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.loading{text-align:center;padding:60px 24px;color:var(--s);font-size:13px;}
+.hint{font-size:12px;color:var(--s);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px;line-height:1.6;}
+
+/* สะสมแต้ม */
+.loy-block{margin-bottom:16px;}
 .loy-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.08);}
 .loy-head{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,var(--pl),#fff);}
-.loy-ava{width:42px;height:42px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--p),var(--pd));flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800;}
+.loy-ava{width:42px;height:42px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--p),var(--pd));flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:700;}
 .loy-ava img{width:100%;height:100%;object-fit:cover;}
-.loy-shop-name{font-size:14.5px;font-weight:800;color:var(--t);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.loy-pts-badge{font-size:12px;font-weight:800;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:20px;padding:5px 12px;flex-shrink:0;white-space:nowrap;}
+.loy-shop-name{font-size:14.5px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.loy-pts-badge{font-size:12px;font-weight:700;color:var(--or);background:#fff7ed;border:1px solid #fed7aa;border-radius:20px;padding:5px 12px;flex-shrink:0;white-space:nowrap;}
 .loy-body{padding:14px 16px 16px;}
-.loy-stars-wrap{background:#f8fafc;border-radius:14px;padding:14px 12px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
+.loy-stars-wrap{background:#f8fafc;border-radius:14px;padding:14px 12px;}
 .star-row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
-.star-ic{width:24px;height:24px;fill:#dfe4ec;flex-shrink:0;}
+.star-ic{width:24px;height:24px;fill:#dfe4ec;}
 .star-ic.filled{fill:#f59e0b;filter:drop-shadow(0 1px 3px rgba(245,158,11,.45));}
-.loy-note{font-size:11.5px;color:var(--s);margin-top:10px;text-align:center;}
-.full-cards-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
-.full-card-badge{display:flex;align-items:center;gap:5px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;color:#16a34a;}
-.full-note{font-size:11px;font-weight:700;color:#16a34a;margin:0 2px 10px;}
-.loading{text-align:center;padding:60px 24px;color:var(--s);font-size:13px;}
+.loy-note{font-size:12px;color:var(--s);margin-top:10px;text-align:center;}
+.full-badge{display:inline-flex;align-items:center;gap:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--gn);margin:0 6px 8px 0;}
+.full-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;}
+.full-note{font-size:11.5px;font-weight:600;color:var(--gn);margin:0 2px 10px;}
+
+/* ชวนเพื่อน */
+.ref-card{background:#fff;border-radius:18px;box-shadow:0 4px 16px rgba(15,23,42,.08);padding:18px 16px;text-align:center;}
+.ref-code{font-size:26px;font-weight:700;letter-spacing:3px;color:var(--p);background:var(--pl);border-radius:14px;padding:12px;margin:12px 0;}
+.ref-btn{height:44px;border:none;border-radius:22px;background:var(--p);color:#fff;font-size:14px;font-weight:700;padding:0 26px;cursor:pointer;}
+.ref-steps{text-align:left;margin-top:16px;font-size:13px;color:var(--s);line-height:1.7;padding-left:18px;}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;font-size:13px;padding:10px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:.25s;z-index:300;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
 /* BOTTOM NAV — sync กับ shops.html/reorder.html */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #f0f2f5;z-index:199;box-shadow:0 -2px 10px rgba(0,0,0,0.06);}
 .bnav-item{flex:1;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border:none;background:none;}
 .bnav-item svg{width:22px;height:22px;fill:var(--s);}
-.bnav-item span{font-size:10px;font-weight:700;color:var(--s);}
+.bnav-item span{font-size:10px;font-weight:600;color:var(--s);}
 .bnav-item.active svg{fill:var(--p);}
 .bnav-item.active span{color:var(--p);}
-.bnav-item.disabled{opacity:.55;}
 </style>
 </head>
 <body>
 
-<div class="tb">
-  <button class="back-btn" onclick="history.length>1?history.back():location.href='shops.html'"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
-  <div class="tb-title">คูปอง & แต้มสะสม</div>
-</div>
-
-<div class="coupon-banner">
-  <div class="coupon-card">
-    <div class="coupon-card-left">
-      <div class="coupon-badge">
-        <svg viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C9 2 12 7 12 7z"/></svg>
-      </div>
-    </div>
-    <div class="coupon-divider"></div>
-    <div class="coupon-card-right">
-      <div class="coupon-top">คูปองส่วนลด</div>
-      <div class="coupon-sub">รวมคูปองส่วนลดและสิทธิพิเศษของคุณไว้ที่นี่</div>
-    </div>
+<div class="hero">
+  <div class="hero-bar">
+    <button class="back-btn" onclick="history.length>1?history.back():location.href='shops.html'" aria-label="กลับ"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+    <div class="hero-title">คูปองและแต้มสะสม</div>
+  </div>
+  <div class="sum">
+    <div class="sum-i"><div class="sum-n" id="sumUse">-</div><div class="sum-l">คูปองที่ใช้ได้</div></div>
+    <div class="sum-i"><div class="sum-n" id="sumNew">-</div><div class="sum-l">คูปองให้เก็บ</div></div>
+    <div class="sum-i"><div class="sum-n" id="sumLoy">-</div><div class="sum-l">บัตรสะสมแต้ม</div></div>
   </div>
 </div>
 
-<div class="tabs-wrap">
-  <button class="tab-btn active" id="tab-coupon" onclick="window.switchTab('coupon')">คูปอง</button>
+<div class="tabs-wrap" id="tabs">
+  <button class="tab-btn active" id="tab-coupon" onclick="window.switchTab('coupon')">เก็บคูปอง<span class="tab-cnt" id="cnt-coupon">0</span></button>
+  <button class="tab-btn" id="tab-mine" onclick="window.switchTab('mine')">คูปองของฉัน<span class="tab-cnt" id="cnt-mine">0</span></button>
   <button class="tab-btn" id="tab-loyalty" onclick="window.switchTab('loyalty')">สะสมแต้ม</button>
+  <button class="tab-btn" id="tab-ref" onclick="window.switchTab('ref')" style="display:none">ชวนเพื่อน</button>
 </div>
 
-<div id="couponTab">
-  <div class="list" id="couponList"><div class="loading">กำลังโหลด...</div></div>
-</div>
+<div id="couponTab"><div class="list" id="couponList"><div class="loading">กำลังโหลด...</div></div></div>
+<div id="mineTab" style="display:none"><div class="list" id="mineList"><div class="loading">กำลังโหลด...</div></div></div>
+<div id="loyaltyTab" style="display:none"><div class="list" id="loyaltyList"><div class="loading">กำลังโหลด...</div></div></div>
+<div id="refTab" style="display:none"><div class="list" id="refList"></div></div>
 
-<div id="loyaltyTab" style="display:none">
-  <div class="list" id="loyaltyList"><div class="loading">กำลังโหลด...</div></div>
-</div>
+<div class="toast" id="toast"></div>
 
 <!-- BOTTOM NAV -->
 <div class="bottom-nav" id="mainBottomNav">
@@ -156,136 +167,169 @@ const db = getFirestore2(initializeApp({
   messagingSenderId:"233476256130",
   appId:"1:233476256130:web:62ba8f64ad0bf2f92c9f9b"
 }));
+const $=id=>document.getElementById(id);
 function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+const phone = ()=> JSON.parse(localStorage.getItem("customerData")||"{}").phone || localStorage.getItem("customerPhone") || "";
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.remove("show"),2200); }
+
+const IC={
+  pct:'<svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+  fix:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>',
+  free:'<svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  ticket:'<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4v0a2 2 0 0 0 0-4V6H3z"/></svg>',
+  box:'<svg viewBox="0 0 24 24"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4a2 2 0 0 1 0 4v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4a2 2 0 0 1 0-4z"/></svg>'
+};
 function renderStars(partial,target){
   let s='<div class="star-row">';
-  for(let i=0;i<target;i++){
-    const filled=i<partial;
-    s+=`<svg viewBox="0 0 24 24" class="star-ic${filled?' filled':''}"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
-  }
-  s+='</div>';
-  return s;
+  for(let i=0;i<target;i++) s+=`<svg viewBox="0 0 24 24" class="star-ic${i<partial?' filled':''}"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+  return s+'</div>';
 }
+const emptyBox=(icon,txt)=>`<div class="empty"><div class="empty-icon">${icon}</div>${txt}</div>`;
 
 // ============ แท็บ ============
-let loyaltyLoaded=false;
+const TABS=['coupon','mine','loyalty','ref'];
 window.switchTab=function(tab){
-  document.getElementById("tab-coupon").classList.toggle("active",tab==="coupon");
-  document.getElementById("tab-loyalty").classList.toggle("active",tab==="loyalty");
-  document.getElementById("couponTab").style.display=tab==="coupon"?"block":"none";
-  document.getElementById("loyaltyTab").style.display=tab==="loyalty"?"block":"none";
-  if(tab==="loyalty" && !loyaltyLoaded){ loyaltyLoaded=true; loadLoyalty(); }
+  TABS.forEach(t=>{ $("tab-"+t).classList.toggle("active",t===tab); $(t+"Tab").style.display=t===tab?"block":"none"; });
 };
 
-// ============ สะสมแต้ม — เดียวกับ loyalty.html เดิมทุกประการ ============
-async function loadLoyalty(){
-  const listEl = document.getElementById("loyaltyList");
-  const phone = JSON.parse(localStorage.getItem("customerData")||"{}").phone || localStorage.getItem("customerPhone");
-  if(!phone){ listEl.innerHTML = '<div class="empty">กรุณาเข้าสู่ระบบก่อนครับ</div>'; return; }
-  try{
-    const timeout = ms => new Promise((_,rej)=>setTimeout(()=>rej(new Error("หมดเวลารอ ลองรีเฟรชหน้าใหม่")), ms));
-    const snap = await Promise.race([
-      getDocs(query(collection(db,"loyaltyCards"), where("customerPhone","==",phone))),
-      timeout(10000)
-    ]);
-    const cards = []; snap.forEach(d=>cards.push(d.data()));
-    if(!cards.length){
-      listEl.innerHTML = '<div class="empty">ยังไม่มีบัตรสะสมแต้มเลยครับ<br>ลองสั่งร้านที่มีป้าย 🎫 สะสมแต้ม ดูได้เลย</div>';
-      return;
-    }
-    const shopIds = [...new Set(cards.map(c=>c.shopId))];
-    const shopInfo = {};
-    await Promise.all(shopIds.map(async sid=>{
-      try{ const sSnap = await getDoc(doc(db,"shops",sid)); if(sSnap.exists()) shopInfo[sid] = { target: sSnap.data().loyaltyTarget||10, avatarUrl: sSnap.data().avatarUrl||"" }; }catch(e){}
-    }));
-    listEl.innerHTML = cards.map(c=>{
-      const info = shopInfo[c.shopId]||{};
-      const target = info.target||10;
-      const pts = c.points||0;
-      const full = Math.floor(pts/target);
-      const partial = pts%target;
-      const initial = esc((c.shopName||"?").trim().charAt(0).toUpperCase());
-      const ava = info.avatarUrl ? `<img src="${esc(info.avatarUrl)}">` : initial;
-      let html = `<div class="loy-block">`;
-      if(full>0){
-        html += `<div class="full-cards-row">${Array(full).fill(0).map(()=>'<div class="full-card-badge">🎫 ครบแล้ว</div>').join('')}</div>
-        <div class="full-note">มี ${full} ใบที่ใช้สิทธิ์รับฟรีได้ตอนชำระเงินร้านนี้ (ใช้ได้ครั้งละ 1 ใบต่อออเดอร์)</div>`;
-      }
-      html += `<div class="loy-card">
-        <div class="loy-head">
-          <div class="loy-ava">${ava}</div>
-          <div class="loy-shop-name">${esc(c.shopName)}</div>
-          <div class="loy-pts-badge">กำลังสะสม ${partial}/${target}</div>
-        </div>
-        <div class="loy-body">
-          <div class="loy-stars-wrap">${renderStars(partial,target)}</div>
-          <div class="loy-note">${target-partial>0?`อีก ${target-partial} แต้ม ครบ 1 ดวง รับสิทธิ์ฟรี 🎫`:'ครบแล้ว! ใช้สิทธิ์ได้ตอนชำระเงินครั้งถัดไป'}</div>
-        </div>
-      </div></div>`;
-      return html;
-    }).join("");
-  }catch(e){
-    listEl.innerHTML = '<div class="empty">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>';
-  }
+// ============ คูปอง ============
+let ALL=[], CLAIMS=[], REF_ON=false;
+const cType=c=>c.type==='percent'?'pct':c.type==='fixed'?'fix':'free';
+function expTxt(c){
+  const left=c.endAt-Date.now(), day=86400000;
+  if(left<=0) return {t:'หมดอายุแล้ว',soon:false};
+  if(left<=3*day) return {t:left<day?'หมดเขตวันนี้':'เหลืออีก '+Math.ceil(left/day)+' วัน',soon:true};
+  return {t:'หมดเขต '+new Date(c.endAt).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}),soon:false};
 }
+function ticket(c,mode,state){
+  const k=cType(c);
+  const big=c.type==='percent'?c.value+'%':c.type==='fixed'?'฿'+c.value:'ส่งฟรี';
+  const sub=c.type==='freeship'?'ค่าส่ง':'ส่วนลด';
+  const what=c.type==='freeship'?'ลดค่าส่ง':c.type==='percent'?('ลดค่าอาหาร'+(c.maxDiscount?' สูงสุด ฿'+c.maxDiscount:'')):'ลดค่าอาหาร';
+  const meta=[what, c.minOrderAmount?'ขั้นต่ำ ฿'+c.minOrderAmount:'ไม่มีขั้นต่ำ', c.shopId?esc(c.shopName||'ร้านที่กำหนด'):'ใช้ได้ทุกร้าน'].join(' · ');
+  const e=expTxt(c);
+  let right='';
+  if(mode==='claim') right=`<button class="cp-claim-btn" onclick="window.claimCoupon('${c.id}',${c.round||1},this)">เก็บคูปอง</button>`;
+  else right=`<span class="cp-tag ${state==='use'?'use':'off'}">${state==='use'?'ใช้ได้':state==='used'?'ใช้แล้ว':'หมดอายุ'}</span>`;
+  return `<div class="cp-card${mode==='mine'&&state!=='use'?' dim':''}">
+    <div class="cp-left ${k}">${IC[k]}<div class="cp-big">${esc(big)}</div><div class="cp-sub">${sub}</div><div class="cp-notch top"></div><div class="cp-notch bottom"></div></div>
+    <div class="cp-right"><div class="cp-title">${esc(c.title)}</div><div class="cp-meta">${meta}</div>
+      <div class="cp-exp${e.soon&&state!=='used'?' soon':''}">${IC.clock}${e.t}</div></div>
+    <div class="cp-btn-wrap">${right}</div></div>`;
+}
+const claimKey=(id,r)=>id+'#'+(r||1);
 async function loadCoupons(){
-  const listEl=document.getElementById("couponList");
-  const custData = JSON.parse(localStorage.getItem("customerData")||"{}");
-  const phone = custData.phone || localStorage.getItem("customerPhone");
+  const ph=phone();
   try{
-    const snap = await getDocs(collection(db,"coupons"));
-    const now=Date.now();
-    let coupons=[]; snap.forEach(d=>{ const c={id:d.id,...d.data()}; if(c.active!==false && c.endAt>now) coupons.push(c); });
-    if(!coupons.length){
-      listEl.innerHTML = `<div class="empty">
-        <div class="empty-icon"><svg viewBox="0 0 24 24"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg></div>
-        ยังไม่มีคูปองในขณะนี้<br>รอติดตามโปรโมชันเร็วๆ นี้ครับ
-      </div>`;
-      return;
-    }
-    let claimedIds=new Set();
-    if(phone){
-      const cq=query(collection(db,"claimedCoupons"), where("phone","==",phone));
-      const csnap=await getDocs(cq);
-      csnap.forEach(d=>{ const x=d.data(); claimedIds.add(x.couponId+'#'+(x.round||1)); });
-    }
-    coupons.sort((a,b)=>(a.endAt||0)-(b.endAt||0));
-    listEl.innerHTML = coupons.map(c=>{
-      const claimed = claimedIds.has(c.id+'#'+(c.round||1));
-      const bigText = c.type==='percent' ? c.value+'%' : c.type==='fixed' ? '฿'+c.value : 'ส่งฟรี';
-      const subText = c.type==='freeship' ? 'FREE SHIP' : 'DISCOUNT';
-      const endTxt = new Date(c.endAt).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
-      return `<div class="cp-card">
-        <div class="cp-left">
-          <div class="cp-left-big">${esc(bigText)}</div>
-          <div class="cp-left-sub">${subText}</div>
-          <div class="cp-notch top"></div><div class="cp-notch bottom"></div>
-        </div>
-        <div class="cp-right">
-          <div class="cp-title">${esc(c.title)}</div>
-          <div class="cp-meta">${c.minOrderAmount?`ขั้นต่ำ ฿${c.minOrderAmount} · `:''}${c.shopId?esc(c.shopName||'ร้านเฉพาะ'):'ใช้ได้ทุกร้าน'}</div>
-          <div class="cp-expiry">หมดเขต ${endTxt}</div>
-        </div>
-        <div class="cp-btn-wrap">
-          <button class="cp-claim-btn ${claimed?'claimed':''}" ${claimed?'disabled':''} onclick="window.claimCoupon('${c.id}',${c.round||1})">${claimed?'เก็บแล้ว':'เก็บคูปอง'}</button>
-        </div>
-      </div>`;
-    }).join("");
+    const [snap,csnap]=await Promise.all([
+      getDocs(collection(db,"coupons")),
+      ph?getDocs(query(collection(db,"claimedCoupons"),where("phone","==",ph))):Promise.resolve(null)
+    ]);
+    ALL=[]; snap.forEach(d=>ALL.push({id:d.id,...d.data()}));
+    CLAIMS=[]; if(csnap) csnap.forEach(d=>CLAIMS.push({claimId:d.id,...d.data()}));
+    renderCoupons(); renderMine();
   }catch(e){
-    listEl.innerHTML = '<div class="empty">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>';
+    const m='<div class="empty">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>';
+    $("couponList").innerHTML=m; $("mineList").innerHTML=m;
   }
 }
-window.claimCoupon=async function(couponId,round){
-  const custData = JSON.parse(localStorage.getItem("customerData")||"{}");
-  const phone = custData.phone || localStorage.getItem("customerPhone");
-  if(!phone){ alert("กรุณาเข้าสู่ระบบก่อนเก็บคูปองครับ"); location.href="login.html"; return; }
+function renderCoupons(){
+  const now=Date.now(), claimed=new Set(CLAIMS.map(x=>claimKey(x.couponId,x.round)));
+  const open=ALL.filter(c=>c.active!==false&&c.endAt>now&&!claimed.has(claimKey(c.id,c.round))).sort((a,b)=>a.endAt-b.endAt);
+  $("cnt-coupon").textContent=open.length; $("sumNew").textContent=open.length;
+  const el=$("couponList");
+  if(!open.length){
+    el.innerHTML=emptyBox(IC.box,CLAIMS.length?'เก็บคูปองครบทุกใบแล้ว<br>ดูคูปองที่เก็บไว้ได้ที่แท็บ "คูปองของฉัน"':'ยังไม่มีคูปองในขณะนี้<br>รอติดตามโปรโมชันเร็วๆ นี้ครับ');
+    return;
+  }
+  const groups=[['free','ส่งฟรี'],['disc','ส่วนลดค่าอาหาร']];
+  el.innerHTML=groups.map(([g,label])=>{
+    const rows=open.filter(c=>(g==='free')===(c.type==='freeship'));
+    return rows.length?`<div class="sec-t">${label} (${rows.length})</div>`+rows.map(c=>ticket(c,'claim')).join(''):'';
+  }).join('');
+}
+function renderMine(){
+  const now=Date.now(), byId={}; ALL.forEach(c=>{ byId[c.id]=c; });
+  const rows=CLAIMS.map(cl=>{
+    const c=byId[cl.couponId]; if(!c) return null;
+    if((cl.round||1)!==(c.round||1) && !cl.used) return null; // เก็บไว้คนละรอบกับที่เปิดอยู่ ถือว่าใช้ไม่ได้แล้ว
+    const state=cl.used?'used':(c.endAt>now&&c.active!==false)?'use':'exp';
+    return {c,state,at:cl.claimedAt?.toMillis?cl.claimedAt.toMillis():0};
+  }).filter(Boolean);
+  const usable=rows.filter(r=>r.state==='use').sort((a,b)=>a.c.endAt-b.c.endAt), past=rows.filter(r=>r.state!=='use');
+  $("cnt-mine").textContent=usable.length; $("sumUse").textContent=usable.length;
+  const el=$("mineList");
+  if(!phone()){ el.innerHTML=emptyBox(IC.box,'เข้าสู่ระบบเพื่อดูคูปองของคุณ<br><a href="login.html" style="color:var(--p);font-weight:700">เข้าสู่ระบบ</a>'); return; }
+  if(!rows.length){ el.innerHTML=emptyBox(IC.box,'ยังไม่มีคูปองที่เก็บไว้<br>ไปเก็บคูปองได้ที่แท็บ "เก็บคูปอง"'); return; }
+  let h='';
+  if(usable.length) h+='<div class="hint">เลือกใช้คูปองได้ที่หน้าชำระเงิน ก่อนกดยืนยันสั่งซื้อ ใช้ได้ครั้งละ 1 ใบต่อการสั่ง</div><div class="sec-t">ใช้ได้ ('+usable.length+')</div>'+usable.map(r=>ticket(r.c,'mine','use')).join('');
+  else h+='<div class="hint">ตอนนี้ไม่มีคูปองที่ใช้ได้ ไปเก็บใบใหม่ได้ที่แท็บ "เก็บคูปอง"</div>';
+  if(past.length) h+='<div class="sec-t">ใช้แล้วและหมดอายุ ('+past.length+')</div>'+past.map(r=>ticket(r.c,'mine',r.state)).join('');
+  el.innerHTML=h;
+}
+window.claimCoupon=async function(couponId,round,btn){
+  const ph=phone();
+  if(!ph){ alert("กรุณาเข้าสู่ระบบก่อนเก็บคูปองครับ"); location.href="login.html"; return; }
+  if(btn){ btn.disabled=true; btn.textContent='กำลังเก็บ...'; }
   try{
-    await addDoc(collection(db,"claimedCoupons"),{ phone, couponId, round:round||1, claimedAt: serverTimestamp(), used:false });
-    loadCoupons();
-  }catch(e){ alert("เก็บคูปองไม่สำเร็จ: "+e.message); }
+    await addDoc(collection(db,"claimedCoupons"),{ phone:ph, couponId, round:round||1, claimedAt: serverTimestamp(), used:false });
+    toast('เก็บคูปองแล้ว ดูได้ที่ "คูปองของฉัน"'); await loadCoupons();
+  }catch(e){ if(btn){ btn.disabled=false; btn.textContent='เก็บคูปอง'; } alert("เก็บคูปองไม่สำเร็จ: "+e.message); }
 };
-loadCoupons();
-NimitLive.watch(()=>{ loadCoupons(); if(loyaltyLoaded) loadLoyalty(); },{every:0});
+
+// ============ สะสมแต้ม ============
+let loyaltyLoaded=false;
+async function loadLoyalty(){
+  const listEl=$("loyaltyList"), ph=phone();
+  if(!ph){ listEl.innerHTML=emptyBox(IC.ticket,'เข้าสู่ระบบเพื่อดูบัตรสะสมแต้มของคุณ'); $("sumLoy").textContent='0'; return; }
+  try{
+    const timeout=ms=>new Promise((_,rej)=>setTimeout(()=>rej(new Error("หมดเวลารอ ลองรีเฟรชหน้าใหม่")),ms));
+    const snap=await Promise.race([getDocs(query(collection(db,"loyaltyCards"),where("customerPhone","==",ph))),timeout(10000)]);
+    const cards=[]; snap.forEach(d=>cards.push(d.data()));
+    $("sumLoy").textContent=cards.length;
+    if(!cards.length){ listEl.innerHTML=emptyBox(IC.ticket,'ยังไม่มีบัตรสะสมแต้มเลยครับ<br>สั่งร้านที่มีป้ายสะสมแต้ม เพื่อเริ่มสะสม'); return; }
+    const shopInfo={};
+    await Promise.all([...new Set(cards.map(c=>c.shopId))].map(async sid=>{
+      try{ const s=await getDoc(doc(db,"shops",sid)); if(s.exists()) shopInfo[sid]={target:s.data().loyaltyTarget||10,avatarUrl:s.data().avatarUrl||""}; }catch(e){}
+    }));
+    listEl.innerHTML=cards.map(c=>{
+      const info=shopInfo[c.shopId]||{}, target=info.target||10, pts=c.points||0, full=Math.floor(pts/target), partial=pts%target;
+      const ava=info.avatarUrl?`<img src="${esc(info.avatarUrl)}">`:esc((c.shopName||"?").trim().charAt(0).toUpperCase());
+      let h='<div class="loy-block">';
+      if(full>0) h+=`<div>${Array(full).fill(`<span class="full-badge">${IC.ticket}ครบแล้ว</span>`).join('')}</div><div class="full-note">มี ${full} ใบที่ใช้สิทธิ์รับฟรีได้ตอนชำระเงินร้านนี้ (ใช้ได้ครั้งละ 1 ใบต่อออเดอร์)</div>`;
+      return h+`<div class="loy-card"><div class="loy-head"><div class="loy-ava">${ava}</div><div class="loy-shop-name">${esc(c.shopName)}</div><div class="loy-pts-badge">กำลังสะสม ${partial}/${target}</div></div>
+        <div class="loy-body"><div class="loy-stars-wrap">${renderStars(partial,target)}</div>
+        <div class="loy-note">${target-partial>0?`อีก ${target-partial} แต้ม ครบ 1 ดวง รับสิทธิ์ฟรี`:'ครบแล้ว! ใช้สิทธิ์ได้ตอนชำระเงินครั้งถัดไป'}</div></div></div></div>`;
+    }).join("");
+  }catch(e){ listEl.innerHTML='<div class="empty">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>'; }
+}
+
+// ============ ชวนเพื่อน (ปิดไว้ — เปิดด้วย settings/referral.enabled = true) ============
+async function loadReferral(){
+  try{
+    const s=await getDoc(doc(db,"settings","referral"));
+    const d=s.exists()?s.data():{};
+    REF_ON=d.enabled===true;
+    if(!REF_ON) return;
+    const ph=phone(); $("tab-ref").style.display='';
+    if(!ph){ $("refList").innerHTML=emptyBox(IC.ticket,'เข้าสู่ระบบเพื่อรับรหัสชวนเพื่อนของคุณ'); return; }
+    const code='NM'+parseInt(ph.replace(/\D/g,'').slice(-7)||'0',10).toString(36).toUpperCase();
+    const link=location.origin+'/shops.html?ref='+code;
+    $("refList").innerHTML=`<div class="ref-card"><div style="font-size:15px;font-weight:700">ชวนเพื่อน รับคูปอง</div>
+      <div style="font-size:12.5px;color:var(--s);margin-top:4px">${esc(d.rewardText||'เพื่อนสั่งออเดอร์แรกสำเร็จ ทั้งคุณและเพื่อนรับคูปอง')}</div>
+      <div class="ref-code" id="refCode">${code}</div>
+      <button class="ref-btn" id="refShare">แชร์ลิงก์ชวนเพื่อน</button>
+      <ol class="ref-steps"><li>ส่งลิงก์หรือรหัสให้เพื่อนที่ยังไม่เคยสั่ง</li><li>เพื่อนสมัครและสั่งออเดอร์แรกให้สำเร็จ</li><li>คูปองเข้าบัญชีทั้งสองฝ่ายอัตโนมัติ</li></ol></div>`;
+    $("refShare").onclick=async()=>{
+      const txt='มาสั่งอาหารกับ Nimit Delivery ใช้รหัส '+code+' ของฉัน '+link;
+      try{ if(navigator.share){ await navigator.share({text:txt}); return; } await navigator.clipboard.writeText(txt); toast('คัดลอกลิงก์แล้ว'); }catch(e){}
+    };
+  }catch(e){}
+}
+
+loadCoupons(); loadLoyalty(); loadReferral();
+NimitLive.watch(()=>{ loadCoupons(); loadLoyalty(); },{every:0});
 </script>
 
 <script src="motion.js"></script>
