@@ -1279,7 +1279,7 @@ function renderDetail(o){
   document.getElementById("d-grand").textContent=`฿${o.grandTotal||0}`;
   {const cr=document.getElementById("d-couponRow"); if(cr){ if((o.couponDiscount||0)>0){ const parts=[]; if(o.couponFood>0)parts.push('ค่าอาหาร ฿'+o.couponFood); if(o.couponDelivery>0)parts.push('ค่าส่ง ฿'+o.couponDelivery);
     document.getElementById("d-couponTitle").textContent='คูปอง: '+(o.couponTitle||'ส่วนลด'); document.getElementById("d-couponAmt").textContent='-฿'+o.couponDiscount;
-    document.getElementById("d-couponNote").textContent=(parts.length?'หักจาก '+parts.join(' + ')+' · ':'')+'ยอดที่ต้องเก็บจากลูกค้าลดลงตามส่วนลดนี้ (เก็บ ฿'+(o.grandTotal||0)+')'; cr.style.display='flex'; } else cr.style.display='none'; }}
+    document.getElementById("d-couponNote").textContent=(parts.length?'หักจาก '+parts.join(' + ')+' · ':'')+'ยอดที่ต้องเก็บจากลูกค้าลดลงตามส่วนลดนี้ (เก็บ ฿'+(o.grandTotal||0)+')'+(o.couponInDiff?' · รายได้และยอดหักกระเป๋าคิดจากส่วนต่างหลังหักคูปองแล้ว':''); cr.style.display='flex'; } else cr.style.display='none'; }}
   document.getElementById("d-base").textContent=`฿${o.baseCost||0}`;
   document.getElementById("d-wallet").textContent=`฿${o.walletCut||0}`;
   document.getElementById("d-earn").textContent=`฿${o.riderEarn||0}`;

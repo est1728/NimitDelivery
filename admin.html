@@ -1365,7 +1365,7 @@ function renderDetail(o){
   {const cr=$('pCouponRow'); if((o.couponDiscount||0)>0){ const parts=[]; if(o.couponFood>0)parts.push('ค่าอาหาร ฿'+o.couponFood); if(o.couponDelivery>0)parts.push('ค่าส่ง ฿'+o.couponDelivery);
     const ty=o.couponType==='percent'?'ลด '+(o.couponValue||'')+'%':o.couponType==='fixed'?'ลด ฿'+(o.couponValue||''):o.couponType==='freeship'?'ส่งฟรี':'';
     $('pCouponTitle').textContent='คูปอง: '+(o.couponTitle||'ส่วนลด'); $('pCouponAmt').textContent='-฿'+o.couponDiscount;
-    $('pCouponNote').textContent=[ty,(parts.length?'หักจาก '+parts.join(' + '):''),(o.couponScope==='shop'?'เฉพาะร้านนี้':(o.couponScope==='all'?'ใช้ได้ทุกร้าน':'')),'ยอดเรียกเก็บลดลงตามส่วนลด แต่ยอดหักกระเป๋าและรายได้ไรเดอร์ไม่เปลี่ยน'].filter(Boolean).join(' · '); cr.style.display='flex'; } else cr.style.display='none'; }
+    $('pCouponNote').textContent=[ty,(parts.length?'หักจาก '+parts.join(' + '):''),(o.couponScope==='shop'?'เฉพาะร้านนี้':(o.couponScope==='all'?'ใช้ได้ทุกร้าน':'')),(o.couponInDiff?'ยอดเรียกเก็บลดลงตามส่วนลด และส่วนต่างที่แบ่ง (หักกระเป๋า/รายได้ไรเดอร์) ลดลงตามสัดส่วน ไม่กระทบยอดจ่ายร้าน':'ออเดอร์เก่า: ยอดเรียกเก็บลดลง แต่ยอดหักกระเป๋าและรายได้ไรเดอร์ไม่ได้ลดตาม')].filter(Boolean).join(' · '); cr.style.display='flex'; } else cr.style.display='none'; }
   $('pBase').textContent='฿'+(o.baseCost||0);
   $('pWallet').textContent='฿'+(o.walletCut||0);
   $('pDel').textContent='฿'+(o.deliveryFee||0);

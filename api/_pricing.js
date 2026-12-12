@@ -214,7 +214,9 @@ export function priceOrders(ctx, req) {
       if (couponApplied.type === 'freeship') { couponDelivery = Math.min(cd, r.deliveryFee); couponFood = cd - couponDelivery; }
       else { couponFood = Math.min(cd, r.subtotal); couponDelivery = cd - couponFood; }
     }
-    const totalDiff = r.isProxy ? (r.subtotal + r.deliveryFee) : ((r.subtotal - r.baseCost) + r.deliveryFee);
+    // ส่วนลดคูปองหักจาก "ส่วนต่าง" ที่แบ่งกัน (ระบบ/ไรเดอร์) ตามสัดส่วนเดิม ส่วนที่จ่ายร้าน (baseCost) ไม่ถูกแตะ
+    const totalDiffRaw = r.isProxy ? (r.subtotal + r.deliveryFee) : ((r.subtotal - r.baseCost) + r.deliveryFee);
+    const totalDiff = Math.max(0, totalDiffRaw - cd);
     return { shopId: r.shopId, meta: r.meta, items: r.items, subtotal: r.subtotal, baseCost: r.baseCost, deliveryFee: r.deliveryFee,
       grandTotal, totalDiff, walletCut: Math.round(totalDiff * walletPercent / 100), riderEarn: Math.round(totalDiff * riderPercent / 100),
       loyaltyRedeemed: r.redeeming, loyaltyDiscount: r.loyaltyDiscount, couponDiscount: cd, couponFood, couponDelivery };
