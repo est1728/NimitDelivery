@@ -102,9 +102,10 @@ body{font-family:'IBM Plex Sans Thai','Prompt',Arial,sans-serif;background:var(-
   </button>
 </div>
 
+<script src="delay.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { initializeFirestore, getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { initializeFirestore, getFirestore, collection, query, where, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const getFirestore2=a=>{try{return initializeFirestore(a,{experimentalAutoDetectLongPolling:true})}catch(e){return getFirestore(a)}};
 const db = getFirestore2(initializeApp({
   apiKey:"AIzaSyCnBUk0ZKFcwMK0NyYkheux1xPt9bLYhr4",
@@ -156,7 +157,7 @@ function card(o){
   return '<div class="card">'
     +'<div class="hd"><div class="sic">'+SHOP_IC+'</div><div class="mid"><div class="sn">'+esc(o.shopName||'ร้านค้า')+'</div>'
     +'<div class="sub">'+(o.orderId?'#'+esc(o.orderId)+' · ':'')+esc(when(o))+'</div></div><span class="chip '+chipCls+'">'+esc(lab)+'</span></div>'
-    +'<div class="items">'+itemsText(o)+'</div>'+trk
+    +'<div class="items">'+itemsText(o)+'</div>'+(act&&window.NimitDelay?NimitDelay.html(o,true):'')+trk
     +'<div class="ft"><div class="tot">'+(total!=null?'฿'+total:'')+'<small>ยอดรวม</small></div><div class="acts">'+btns+'</div></div></div>';
 }
 function empty(act){
@@ -165,6 +166,8 @@ function empty(act){
     +'<p>'+(act?'ออเดอร์ที่คุณสั่งไว้จะมาแสดงที่นี่ ไม่ว่าจะสั่งกี่ร้านพร้อมกัน':'สั่งอาหารครั้งแรกแล้วกลับมาดูย้อนหลังได้ที่นี่')+'</p>'
     +'<button class="btn p" onclick="location.href=\'shops.html\'">เลือกร้าน</button></div>';
 }
+try{ onSnapshot(doc(db,'settings','delay'),function(s){ if(window.NimitDelay) NimitDelay.set(s.exists()?s.data():{}); render(); },function(){}); }catch(e){}
+setInterval(function(){ if(typeof tab!=='undefined'&&tab==='act') render(); },30000);
 function render(){
   const act=ALL.filter(o=>ACTIVE.includes(o.status)).sort((a,b)=>ms(b)-ms(a));
   const his=ALL.filter(o=>!ACTIVE.includes(o.status)).sort((a,b)=>ms(b)-ms(a));

@@ -1017,6 +1017,7 @@ html[data-theme="halloween"] .pin .srch,html[data-theme="loykrathong"] .pin .src
   <div class="toast" id="toastEl"></div>
 </div>
 
+<script src="delay.js"></script>
 <script src="live.js"></script>
 <script src="price.js"></script>
 <div class="adr-ov" id="adrOv" onclick="closeAddrSheet()"></div>
@@ -1483,7 +1484,7 @@ function renderOrderCard(o,n){
   const i=OC_IDX[o.status]??0, pct=i/(OC_STEPS.length-1)*100;
   const sub=(o.orderId?'#'+esc(o.orderId)+' · ':'')+esc(o.shopName||'')+(o.riderName?' · '+esc(o.riderName):'')+(n>1?' · อีก '+(n-1)+' ออเดอร์':'');
   setSlot(`<div class="st-card oc" onclick="location.href='orders.html'">
-    <div class="oc-r1"><img class="oc-m" data-m="${OC_MASCOT[i]}" src="${mc(OC_MASCOT[i])}" onerror="mcErr(this)" alt=""><div class="oc-tt"><b>${esc(STATUS_LABEL[o.status]||o.status)}</b><small>${sub}</small></div><div class="oc-go">›</div></div>
+    <div class="oc-r1"><img class="oc-m" data-m="${OC_MASCOT[i]}" src="${mc(OC_MASCOT[i])}" onerror="mcErr(this)" alt=""><div class="oc-tt"><b>${esc(STATUS_LABEL[o.status]||o.status)}</b><small>${sub}</small>${window.NimitDelay?NimitDelay.tag(o):''}</div><div class="oc-go">›</div></div>
     <div class="oc-trk"><div class="oc-ln"></div><div class="oc-fl" id="ocFl"></div>
       ${OC_STEPS.map((_,k)=>`<i class="oc-dt${k<=i?' d':''}" style="left:${k/(OC_STEPS.length-1)*100}%"></i>`).join('')}
       <span class="oc-rd" id="ocRd"><i><svg viewBox="0 0 24 24"><path d="M19 7c0-1.1-.9-2-2-2h-3v2h3v2.65L13.52 14H10V9H6c-2.21 0-4 1.79-4 4v3h2c0 1.66 1.34 3 3 3s3-1.34 3-3h4.48L19 10.35V7zM7 17c-.55 0-1-.45-1-1h2c0 .55-.45 1-1 1zM5 6h5v2H5zm14 7c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm0 4c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></svg></i></span></div>
@@ -1546,7 +1547,10 @@ async function submitQuickReview(o,n,txt,rider){
   await bump('shops',o.shopId,n);
   await bump('riders',o.riderId,rider);
 }
+try{ onSnapshot(doc(db,'settings','delay'),function(s){ if(window.NimitDelay) NimitDelay.set(s.exists()?s.data():{}); if(window._lastLive) renderActiveOrder(window._lastLive); },function(){}); }catch(e){}
+setInterval(function(){ if(window._lastLive) renderActiveOrder(window._lastLive); },30000);
 async function renderActiveOrder(liveDocs){
+  if(liveDocs) window._lastLive=liveDocs;
   const phone=JSON.parse(localStorage.getItem('customerData')||'{}').phone || localStorage.getItem('customerPhone');
   if(!phone){ if(window._slotKey!=='none'){ window._slotKey='none'; setSlot(''); } return; }
   try{
@@ -1569,7 +1573,7 @@ async function renderActiveOrder(liveDocs){
       if(SS.includes(o.status)){ nAct++; if(!active||ts(o)>ts(active)) active=o; }
       else if(o.status==='done'){ if(!lastDone||ts(o)>ts(lastDone)) lastDone=o; }
     });
-    if(active){ const k='o:'+active.docId+':'+active.status+':'+nAct; if(window._slotKey!==k){ window._slotKey=k; renderOrderCard(active,nAct); } return; }
+    if(active){ window._lastActive=[active,nAct]; const k='o:'+active.docId+':'+active.status+':'+nAct+':'+(window.NimitDelay&&NimitDelay.check(active)?1:0); if(window._slotKey!==k){ window._slotKey=k; renderOrderCard(active,nAct); } return; }
     if(lastDone && Date.now()-ts(lastDone)<3*86400000){
       let dismissed=false; try{ dismissed=!!localStorage.getItem('rvDismiss_'+lastDone.docId); }catch(e){}
       if(!dismissed){

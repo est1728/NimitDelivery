@@ -148,6 +148,7 @@ body{background:var(--gray);min-height:100vh;}
       </div>
     </div>
     <div class="detail-status-text" id="d-statusText">รอรับออเดอร์</div>
+    <div id="d-delay"></div>
     <div class="timeline-wrap" id="d-timeline"></div>
   </div>
   <div class="detail-container">
@@ -185,6 +186,7 @@ body{background:var(--gray);min-height:100vh;}
   </div>
 </div>
 
+<script src="delay.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { initializeFirestore, getFirestore, doc, onSnapshot, collection, query, where, enableIndexedDbPersistence} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -327,6 +329,7 @@ function renderEmpty(){
 }
 
 function renderOrderList(orders){
+  window._lastList=orders;
   if(!orders.length){ renderEmpty(); return; }
   const active=orders.filter(o=>!["done","rejected"].includes(o.status));
   const done=orders.filter(o=>["done","rejected"].includes(o.status));
@@ -360,6 +363,7 @@ function renderOrderCard(o){
     <div class="order-shop-info">
       <div class="order-shop-name">${o.shopName||'-'}</div>
       <div class="order-shop-status" style="color:${o.status==='done'?'var(--green)':o.status==='rejected'?'var(--red)':'var(--primary)'}">${statusLabel[o.status]||o.status}</div>
+      ${window.NimitDelay?NimitDelay.tag(o):''}
       <div class="order-shop-items">${items}</div>
       ${!["done","rejected"].includes(o.status)?`<div class="mini-progress">${miniDots}</div>`:''}
       <div class="order-shop-time">${time}</div>
@@ -388,6 +392,7 @@ window.showList=function(){
 }
 
 function renderDetail(o){
+  window._lastO=o; { const dl=document.getElementById("d-delay"); if(dl) dl.innerHTML=window.NimitDelay?NimitDelay.html(o):""; }
   document.getElementById("d-orderId").textContent=o.orderId;
   document.getElementById("d-shopName").textContent=o.shopName||'-';
   document.getElementById("d-statusText").textContent=statusLabel[o.status]||o.status;
@@ -426,6 +431,14 @@ function renderDetail(o){
   document.getElementById("d-payMethod").textContent=o.paymentMethod==='cash'?'เงินสด':'โอนเงิน';
   document.getElementById("d-delivery").textContent=o.deliveryFee>0?`฿${o.deliveryFee}`:'ฟรี';
 }
+
+// ตั้งค่าแจ้งล่าช้า (live) + ตรวจซ้ำทุก 30 วินาที เพราะเวลาผ่านไปโดยสถานะไม่เปลี่ยน
+function delayTick(){
+  if(window._lastO && document.getElementById("detailPage").classList.contains("active")) renderDetail(window._lastO);
+  else if(window._lastList && document.getElementById("listPage").classList.contains("active")) renderOrderList(window._lastList);
+}
+try{ onSnapshot(doc(db,"settings","delay"),s=>{ if(window.NimitDelay) NimitDelay.set(s.exists()?s.data():{}); delayTick(); },()=>{}); }catch(e){}
+setInterval(delayTick,30000);
 
 const urlParams=new URLSearchParams(window.location.search);
 const directOrderId=urlParams.get("orderId");
