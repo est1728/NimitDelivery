@@ -1002,7 +1002,67 @@ updQUI();
 if(cfg.token&&cfg.user&&cfg.repo) setTimeout(ldF,500);
 </script>
 
+<!-- ===== ด่านเข้าสู่ระบบผู้พัฒนา: ต้องล็อกอินด้วยบัญชีเจ้าของระบบ (admins/{อีเมล} role=owner, status=active) ก่อน
+     โค้ดหน้านี้จะทำงาน เนื้อหาจริงอยู่ใน #devMain และถูกโหลดหลังผ่านด่านเท่านั้น ===== -->
+<div id="devGate" style="position:fixed;inset:0;z-index:99999;background:#0c4aa6;display:flex;align-items:center;justify-content:center;padding:20px;font-family:'IBM Plex Sans Thai',system-ui,sans-serif">
+  <div style="background:#fff;border-radius:18px;padding:24px;width:100%;max-width:340px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+    <div style="font-weight:800;font-size:18px;color:#0f172a">เข้าสู่ระบบผู้พัฒนา</div>
+    <div style="font-size:13px;color:#64748b;margin:4px 0 14px">เฉพาะเจ้าของระบบ</div>
+    <input id="dgEmail" type="email" autocomplete="username" placeholder="อีเมล" style="width:100%;box-sizing:border-box;height:44px;border:1.5px solid #e2e8f0;border-radius:12px;padding:0 14px;font-size:15px;margin-bottom:10px">
+    <input id="dgPw" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" style="width:100%;box-sizing:border-box;height:44px;border:1.5px solid #e2e8f0;border-radius:12px;padding:0 14px;font-size:15px">
+    <div id="dgMsg" style="min-height:18px;font-size:13px;color:#dc2626;margin:8px 0"></div>
+    <button id="dgBtn" style="width:100%;height:46px;border:0;border-radius:12px;background:#0c4aa6;color:#fff;font-size:15px;font-weight:800;cursor:pointer">เข้าสู่ระบบ</button>
+  </div>
+</div>
 <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+const app = initializeApp({
+  apiKey:"AIzaSyCnBUk0ZKFcwMK0NyYkheux1xPt9bLYhr4",
+  authDomain:"nimit-delivery.firebaseapp.com",
+  projectId:"nimit-delivery",
+  storageBucket:"nimit-delivery.firebasestorage.app",
+  messagingSenderId:"233476256130",
+  appId:"1:233476256130:web:62ba8f64ad0bf2f92c9f9b"
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const msg = t => { $('dgMsg').textContent = t || ''; };
+let started = false;
+function start(){
+  if(started) return; started = true;
+  $('devGate').remove();
+  const s = document.createElement('script');
+  s.type = 'module';
+  s.textContent = $('devMain').textContent;
+  document.body.appendChild(s);
+}
+async function verify(user){
+  const email = (user.email || '').toLowerCase();
+  const snap = await getDoc(doc(db, 'admins', email));
+  const d = snap.exists() ? snap.data() : null;
+  if(d && d.status === 'active' && d.role === 'owner') { start(); return; }
+  await signOut(auth);
+  msg('บัญชีนี้ไม่มีสิทธิ์เข้าหน้านี้ (เฉพาะเจ้าของระบบ)');
+}
+onAuthStateChanged(auth, u => { if(u && !started) verify(u).catch(e => msg('ตรวจสอบสิทธิ์ไม่สำเร็จ: ' + e.message)); });
+async function login(){
+  const email = $('dgEmail').value.trim().toLowerCase(), pw = $('dgPw').value;
+  if(!email || !pw){ msg('กรอกอีเมลและรหัสผ่าน'); return; }
+  $('dgBtn').disabled = true; msg('');
+  try{
+    await setPersistence(auth, browserSessionPersistence);
+    await signInWithEmailAndPassword(auth, email, pw);
+  }catch(e){
+    msg(e.code === 'auth/too-many-requests' ? 'ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่' : 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+  }
+  if($('dgBtn')) $('dgBtn').disabled = false;
+}
+$('dgBtn').onclick = login;
+$('dgPw').addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
+</script>
+<script type="text/plain" id="devMain">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, getDocs, query, where, setDoc, addDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 

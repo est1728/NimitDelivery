@@ -655,8 +655,6 @@ async function loadAccount(phone,direct){
 }
 async function stepPhone(){
   const phone=normPhone($('#phone').value);
-  if(phone==='KJNFY63ESTC_C'){location.href='./admin.html';return}
-  if(phone==='KJNFY63ESTC_CUI'){location.href='./developer.html';return}
   fieldErr('fph',phoneOk(phone));
   if(!phoneOk(phone)){$('#phone').focus();return}
   const go=$('#go');busy(go,'กำลังตรวจสอบ...');
