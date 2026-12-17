@@ -593,7 +593,7 @@ window.placeOrder=async function(){
       alert(j.message||"สั่งซื้อไม่สำเร็จ"); return;
     }
     const orderDocs=j.orders.map(o=>({docId:o.docId,orderId:o.orderId,shopName:o.shopName}));
-    j.orders.forEach(o=>notifyNewOrder(o.shopId,o.shopName,o.orderId));
+    // แจ้งเตือนออเดอร์ใหม่ส่งจากเซิร์ฟเวอร์ใน /api/place-order แล้ว ไม่ต้องส่งซ้ำจากหน้าเว็บ
     // ลบเฉพาะร้านที่สั่ง
     const remaining=JSON.parse(localStorage.getItem("cart")||"{}");
     checkoutShops.forEach(id=>delete remaining[id]);

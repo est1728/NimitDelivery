@@ -3,6 +3,7 @@
 // เขียนออเดอร์+ตัดคูปอง+แต้มสะสม ใน transaction เดียว (กันใช้คูปองซ้ำพร้อมกัน)
 import admin from 'firebase-admin';
 import { priceOrders, checkZone, OrderError } from './_pricing.js';
+import { notifyNewOrders } from './_push.js';
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -129,6 +130,8 @@ export default async function handler(req, res) {
       t.set(db.doc('customers/' + phone), { ...addr, lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null, ...(zoneFid ? { franchiseId: zoneFid } : {}), updatedAt: FV.serverTimestamp() }, { merge: true });
       return docs;
     });
+    // ส่งแจ้งเตือนออเดอร์ใหม่จากเซิร์ฟเวอร์ทันทีที่ออเดอร์ถูกเขียน (ไม่ต้องรอให้หน้าเว็บส่งต่ออีกรอบ) รอไม่เกิน 3 วินาที
+    await Promise.race([notifyNewOrders(db, out), new Promise((r) => setTimeout(r, 3000))]);
     return res.status(200).json({ ok: true, groupId, orders: out });
   } catch (e) {
     if (e instanceof OrderError) return res.status(400).json({ ok: false, error: e.code, message: e.message });
