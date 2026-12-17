@@ -922,20 +922,29 @@ function checkCreate(){document.getElementById('createBtn').disabled=!(selShop&&
 async function notifyNewOrder(shopId, shopName, orderId){
   try{
         const tk=x=>{x=x||{};return [x.token,...(Array.isArray(x.tokens)?x.tokens:[])].filter(Boolean);}; // รวมทุกเครื่อง (tokens) ไม่ใช่แค่เครื่องล่าสุด (token)
-    const tokens = [];
     const [adminSnap, riderSnap, shopSnap] = await Promise.all([
       getDocs(query(collection(db,'fcmTokens'), where('role','==','admin'))),
       getDocs(query(collection(db,'fcmTokens'), where('role','==','rider'))),
       getDoc(doc(db,'fcmTokens', shopId+'_shop')),
     ]);
-    adminSnap.forEach(d=>{ tokens.push(...tk(d.data())); });
-    riderSnap.forEach(d=>{ tokens.push(...tk(d.data())); });
-    if(shopSnap.exists()) tokens.push(...tk(shopSnap.data()));
-    if(!tokens.length) return;
-    fetch('/api/send-order-notification',{
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ tokens, title:'มีออเดอร์ใหม่เข้ามา 🔔', body:`${orderId} จาก ${shopName||'ร้านค้า'}`, orderId, url:'/admin.html' })
-    }).catch(()=>{});
+    // แยกส่งตามบทบาท เพราะแตะแจ้งเตือนต้องเปิดหน้าของตัวเอง (ร้าน -> หน้าร้าน, ไรเดอร์ -> หน้าไรเดอร์, แอดมิน -> หน้าแอดมิน)
+    // ถ้าส่งรวมกันด้วย url เดียว ร้านค้าที่แตะแจ้งเตือนจะถูกพาไปหน้าแอดมิน
+    const used = new Set();
+    const pick = (list)=>{ const out=[]; list.forEach(t=>{ if(!used.has(t)){ used.add(t); out.push(t); } }); return out; };
+    const shopTokens = shopSnap.exists() ? pick(tk(shopSnap.data())) : [];
+    const riderTokens = []; riderSnap.forEach(d=>{ riderTokens.push(...tk(d.data())); });
+    const adminTokens = []; adminSnap.forEach(d=>{ adminTokens.push(...tk(d.data())); });
+    const riderPick = pick(riderTokens), adminPick = pick(adminTokens);
+    const send = (toks, url)=>{
+      if(!toks.length) return;
+      fetch('/api/send-order-notification',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ tokens:toks, title:'มีออเดอร์ใหม่เข้ามา 🔔', body:`${orderId} จาก ${shopName||'ร้านค้า'}`, orderId, url })
+      }).catch(()=>{});
+    };
+    send(shopTokens, '/shop-admin.html?id='+encodeURIComponent(shopId));
+    send(riderPick, '/rider.html');
+    send(adminPick, '/admin.html');
   }catch(e){}
 }
 

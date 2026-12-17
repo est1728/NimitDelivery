@@ -1591,7 +1591,7 @@ window.confirmCancelOrder=async function(){
         const oid = cancelledOrder.orderId||targetDocId;
         sendPush(['admin'],'❌ ออเดอร์ถูกยกเลิก',oid+' — '+note,{url:'/admin.html'});
         if(cancelledOrder.riderId) sendPush({uid:cancelledOrder.riderId,role:'rider'},'❌ ออเดอร์ถูกยกเลิก',oid+' — '+note,{url:'/rider.html'});
-        if(cancelledOrder.shopId) sendPush({uid:cancelledOrder.shopId,role:'shop'},'❌ ออเดอร์ถูกยกเลิก',oid+' — '+note,{url:'/shop-admin.html'});
+        if(cancelledOrder.shopId) sendPush({uid:cancelledOrder.shopId,role:'shop'},'❌ ออเดอร์ถูกยกเลิก',oid+' — '+note,{url:'/shop-admin.html?id='+encodeURIComponent(cancelledOrder.shopId)});
       }
     }catch(e){}
   }catch(e){window.toast('ไม่สำเร็จ: '+e.message,'er');}
