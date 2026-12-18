@@ -349,10 +349,6 @@ body { background:var(--gray); min-height:100vh; padding-bottom:100px; }
   </div>
   <div class="shop-open-row">
     <div class="shop-name-display" id="shopNameDisplay">ชื่อร้าน</div>
-    <div class="toggle-wrap">
-      <span class="toggle-label" id="openLabel">ปิดอยู่</span>
-      <button class="toggle" id="openToggle" onclick="toggleOpen()"></button>
-    </div>
   </div>
 </div>
 
@@ -566,8 +562,7 @@ const db = getFirestore(app);
 
 const params = new URLSearchParams(window.location.search);
 let shopId = params.get("id");
-let isOpen = false, bannerUrl = "", avatarUrl = "";
-let openToggleTouched = false; // เพิ่งกดสวิตช์เปิด/ปิดร้านจากหน้านี้เองหรือเปล่า (ใช้เคลียร์ค่าปิดชั่วคราว/ปิดยาวเก่าตอนบันทึก)
+let bannerUrl = "", avatarUrl = "";
 let shopLocMap = null, shopLocMarker = null, shopLocLat = 13.7563, shopLocLng = 100.5018;
 let autoSchedule = false;
 let everyDay = true;
@@ -684,7 +679,7 @@ async function loadShop() {
   shopLocLat = s.lat || 13.7563;
   shopLocLng = s.lng || 100.5018;
   initShopLocMap();
-  isOpen = s.isOpen||false; bannerUrl = s.bannerUrl||""; avatarUrl = s.avatarUrl||"";
+  bannerUrl = s.bannerUrl||""; avatarUrl = s.avatarUrl||"";
   autoSchedule = !!s.autoSchedule;
   document.getElementById("schOpenTime").value = s.scheduleOpen||"";
   document.getElementById("schCloseTime").value = s.scheduleClose||"";
@@ -695,7 +690,7 @@ async function loadShop() {
   updateDayPickerUI();
   renderClosedDates();
   shopType = s.shopType==='proxy' ? 'proxy' : 'normal';
-  updateOpenToggle(); updateBanner(); updateAvatar();
+  updateBanner(); updateAvatar();
   loadMenus();
 }
 
@@ -766,10 +761,6 @@ window.useShopMyLocation = function(){
   }, {timeout:8000, enableHighAccuracy:true});
 }
 
-function updateOpenToggle() {
-  document.getElementById("openToggle").className = `toggle ${isOpen?'on':''}`;
-  document.getElementById("openLabel").textContent = isOpen?"เปิดอยู่":"ปิดอยู่";
-}
 window.toggleAutoSchedule = function(){
   autoSchedule = !autoSchedule;
   updateAutoScheduleUI();
@@ -882,7 +873,6 @@ function updateAvatar() {
     : `<svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:var(--primary)"><path d="M20 4H4v2l8 5 8-5V4zm0 4.236l-8 5-8-5V20h16V8.236z"/></svg>`;
 }
 
-window.toggleOpen = function() { isOpen=!isOpen; openToggleTouched=true; updateOpenToggle(); markShopDirty(); }
 
 // ============ MENU LOAD (เรียลไทม์) ============
 let menusUnsub = null;
@@ -1124,10 +1114,10 @@ function renderMenuForm(m, hideSaveBtn) {
           ${categories.map(c=>`<option value="${c.id}" ${m.categoryId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
         </select>
       </div>
-      <div class="form-field">
-        <div class="form-label">${shopType==='proxy'?'GP หลัก (%)':'GP% เพิ่มเติม'}</div>
+      ${shopType==='proxy'?`<div class="form-field">
+        <div class="form-label">GP หลัก (%)</div>
         <input class="form-input" id="fi-gp-${m.id}" type="number" value="${m.gp||0}" oninput="updateGpPreview('${m.id}')">
-      </div>
+      </div>`:''}
     </div>
     <div class="form-field">
       <div class="form-label">คำอธิบาย</div>
@@ -1408,7 +1398,7 @@ window.updateGpPreview = function(menuId){
   if(!priceEl || !prevEl) return;
   const price = parseFloat(priceEl.value)||0;
   if(shopType==='proxy' || !price){ prevEl.textContent=''; return; }
-  prevEl.textContent = `${price} → ${previewCustomerPrice(price, gpEl?.value||0)} (ราคาที่ลูกค้าเห็น)`;
+  prevEl.textContent = `${price} → ${previewCustomerPrice(price, gpEl ? gpEl.value : (menus.find(x=>x.id===menuId)?.gp||0))} (ราคาที่ลูกค้าเห็น)`;
 }
 window.updateOptGpPreview = function(menuId,gi,oi){
   const priceEl = document.getElementById(`op-${menuId}-${gi}-${oi}`);
@@ -1774,8 +1764,7 @@ async function saveEverything(){
       deliveryTime:document.getElementById("shopDeliveryTime").value.trim(),
       address:document.getElementById("shopAddress").value.trim(),
       lat:shopLocLat, lng:shopLocLng,
-      isOpen, bannerUrl, avatarUrl,
-      ...(openToggleTouched ? {closeType:null, closeUntil:null, closeReason:""} : {}),
+      bannerUrl, avatarUrl,
       autoSchedule, scheduleOpen:document.getElementById("schOpenTime").value||"", scheduleClose:document.getElementById("schCloseTime").value||"",
       openDays, closedDates,
       updatedAt:serverTimestamp()
@@ -1795,7 +1784,7 @@ async function saveEverything(){
   } finally {
     loadMenus(); // เปิดตัวรับข้อมูลเรียลไทม์กลับมาใหม่เสมอ ไม่ว่าบันทึกสำเร็จหรือพังระหว่างทาง
   }
-  shopInfoDirty=false; dirtyMenuIds.clear(); openToggleTouched=false;
+  shopInfoDirty=false; dirtyMenuIds.clear();
   openMenuId=null;
   renderMenuGroups();
 }

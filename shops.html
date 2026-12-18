@@ -1883,8 +1883,14 @@ const BADGE_LABEL={pop:'ยอดนิยม',top:'คะแนนสูงส�
 
 /* ===================== SHOP CARD ===================== */
 // เปิด/ปิดร้านจริง ต้องดูตารางเวลา/วันที่ปิดพิเศษด้วย ไม่ใช่แค่ธง isOpen ตรงๆ (เหมือน shops.html จริง)
+// วันปิดพิเศษ: ร้านเก็บเป็น {type:'monthly',day} หรือ {type:'date',date:'YYYY-MM-DD'} (เหมือน menu.html) รองรับสตริงวันที่แบบเก่าด้วย วันที่ใช้เวลาท้องถิ่น
+function isClosedDateToday(list){
+  if(!Array.isArray(list)||!list.length) return false;
+  const n=new Date(), day=n.getDate(), local=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  return list.some(cd=> (cd&&typeof cd==='object') ? (cd.type==='monthly' ? cd.day===day : cd.date===local) : cd===local);
+}
 function effectiveOpen(s){
-  if(Array.isArray(s.closedDates) && s.closedDates.includes(new Date().toISOString().slice(0,10))) return false;
+  if(isClosedDateToday(s.closedDates)) return false;
   if(s.isOpen===false){
     if(s.closeUntil){ if(Date.now()<s.closeUntil) return false; } else return false;
   }

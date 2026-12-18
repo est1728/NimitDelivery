@@ -4,6 +4,7 @@
 import admin from 'firebase-admin';
 import { priceOrders, checkZone, OrderError } from './_pricing.js';
 import { notifyNewOrders } from './_push.js';
+import { shopOpenNow } from './_shopopen.js';
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -60,6 +61,12 @@ export default async function handler(req, res) {
       const menus = {}; menuSnap.forEach(d => { menus[d.id] = { id: d.id, ...d.data() }; });
       shops[ids[i]] = { meta: s.data(), menus };
     }));
+
+    // ร้านปิดอยู่ = สั่งไม่ได้ แม้หน้าเว็บ/แอปของลูกค้าจะยังแสดงร้านอยู่ (หน้าค้าง) ใช้ค่าสดจากฐานข้อมูลเสมอ
+    for (const id of ids) {
+      const sh = shops[id];
+      if (sh && !shopOpenNow(sh.meta)) throw new OrderError('shop_closed', 'ร้าน ' + (sh.meta.name || '') + ' ปิดอยู่ในขณะนี้ ไม่สามารถสั่งได้');
+    }
 
     // โซนบริการ (บล็อกเฉพาะเมื่อเช็คแล้วอยู่นอกทุกเขตจริงๆ เหมือนเดิม)
     const zones = []; zoneSnap.forEach(d => zones.push({ id: d.id, ...d.data() }));
