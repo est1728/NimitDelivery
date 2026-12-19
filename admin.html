@@ -405,6 +405,11 @@ document.addEventListener('DOMContentLoaded', window._updateInstallBtn);
       <div class="sidebar-item-text"><div class="sidebar-item-title">จัดการคูปอง</div><div class="sidebar-item-sub">คูปองส่วนลด/ส่งฟรี ให้ลูกค้าเก็บและใช้ตอนชำระเงิน</div></div>
       <div class="sidebar-arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></div>
     </button>
+    <button class="sidebar-item" onclick="window.closeSidebar();window.openProxyMgr()">
+      <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      <div class="sidebar-item-text"><div class="sidebar-item-title">ฝากซื้อ</div><div class="sidebar-item-sub">รายชื่อร้านของเขต + การ์ดฝากซื้อใต้รายการร้าน</div></div>
+      <div class="sidebar-arrow"><svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg></div>
+    </button>
     <button class="sidebar-item" onclick="location.href='categories-admin.html'">
       <svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
       <div class="sidebar-item-text"><div class="sidebar-item-title">จัดการปุ่มหมวดหมู่</div><div class="sidebar-item-sub">ปุ่มหน้าร้าน + ติดแท็กเมนู</div></div>
@@ -2776,6 +2781,52 @@ window.onCouponTypeChange=function(){
 window.onCouponScopeChange=function(){
   document.getElementById('cpShopRow').style.display = document.getElementById('cpScope').value==='shop' ? 'grid' : 'none';
 };
+/* ===== ฝากซื้อ: ตั้งค่าต่อเขต proxyZones/{franchiseId} {enabled, showCard, stores:[{id,name}]} ===== */
+let PX={fid:'',enabled:true,sendEnabled:true,showCard:false,stores:[]};
+window.openProxyMgr=async function(){
+  $('proxyMgrSheet').style.display='flex';
+  if(!Object.keys(franchisesCache).length){ try{ await loadFranchisesForShops(); }catch(e){} }
+  const my=window.__adminFranchiseId||'';
+  const list=Object.values(franchisesCache).filter(f=>!my||f.id===my);
+  const sel=$('pxZoneSel');
+  sel.innerHTML=list.length?list.map(f=>`<option value="${f.id}">${esc(f.name||'แฟรนไชส์')}${f.province?' — '+esc(f.province):''}</option>`).join(''):'<option value="">ยังไม่มีเขต</option>';
+  if(my){ sel.value=my; sel.style.display='none'; } else sel.style.display='block';
+  window.pxLoad();
+};
+function pxPaint(){
+  $('pxEnabledTgl').className='toggle'+(PX.enabled?' on':'');
+  $('pxCardTgl').className='toggle'+(PX.showCard?' on':'');
+  $('pxSendTgl').className='toggle'+(PX.sendEnabled?' on':'');
+  $('pxStores').innerHTML=PX.stores.length?PX.stores.map((s,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:6px"><span style="flex:1;font-size:14px">${esc(s.name)}</span><button onclick="window.pxDel(${i})" style="border:none;background:#fee2e2;color:#dc2626;border-radius:8px;width:30px;height:30px;font-size:16px;cursor:pointer">&times;</button></div>`).join(''):'<div style="color:#94a3b8;font-size:13px">ยังไม่มีร้าน ลูกค้ายังพิมพ์ชื่อร้านเองได้ถ้าผู้พัฒนาเปิดไว้</div>';
+}
+window.pxLoad=async function(){
+  PX={fid:$('pxZoneSel').value||'',enabled:true,sendEnabled:true,showCard:false,stores:[]};
+  $('pxBody').style.display=PX.fid?'block':'none';
+  if(!PX.fid) return;
+  try{
+    const [rs,zs]=await Promise.all([getDoc(doc(db,'settings','proxy')),getDoc(doc(db,'proxyZones',PX.fid))]);
+    const r=rs.exists()?rs.data():{};
+    $('pxRate').innerHTML='เรทของระบบ (ผู้พัฒนาตั้ง): ฝากซื้อ <b>฿'+(r.baseFee??30)+'</b> สำหรับ 1 ร้าน บวก <b>฿'+(r.extraStoreFee??20)+'</b> ต่อร้านถัดไป (สูงสุด '+(r.maxStores??3)+' ร้าน) · ฝากส่ง เริ่ม <b>฿'+(r.sendBaseFee??30)+'</b> ฟรี '+(r.sendFreeKm??3)+' กม.แรก แล้ว ฿'+(r.sendPerKm??8)+'/กม.'+(r.enabled===false?' <b style="color:#dc2626">(ผู้พัฒนาปิดบริการทั้งระบบอยู่)</b>':'');
+    if(zs.exists()){ const d=zs.data(); PX.enabled=d.enabled!==false; PX.sendEnabled=d.sendEnabled!==false; PX.showCard=d.showCard===true; PX.stores=Array.isArray(d.stores)?d.stores.filter(x=>x&&x.id&&x.name):[]; }
+  }catch(e){ $('pxRate').textContent='โหลดไม่สำเร็จ: '+e.message; }
+  pxPaint();
+};
+window.pxToggle=function(k){ PX[k]=!PX[k]; pxPaint(); };
+window.pxAddStore=function(){
+  const v=$('pxNewStore').value.replace(/\s+/g,' ').trim(); if(!v) return;
+  if(PX.stores.some(s=>s.name.toLowerCase()===v.toLowerCase())){ window.toast('มีร้านนี้อยู่แล้ว','er'); return; }
+  PX.stores.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:v.slice(0,80)}); $('pxNewStore').value=''; pxPaint();
+};
+window.pxDel=function(i){ PX.stores.splice(i,1); pxPaint(); };
+window.pxSave=async function(){
+  if(!PX.fid) return;
+  const b=$('pxSaveBtn'); b.disabled=true;
+  try{
+    await setDoc(doc(db,'proxyZones',PX.fid),{franchiseId:PX.fid,enabled:PX.enabled,sendEnabled:PX.sendEnabled,showCard:PX.showCard,stores:PX.stores,updatedAt:serverTimestamp()},{merge:true});
+    window.toast('บันทึกฝากซื้อของเขตแล้ว','ok');
+  }catch(e){ window.toast('บันทึกไม่สำเร็จ: '+e.message,'er'); }
+  b.disabled=false;
+};
 window.openCouponCreate=function(){
   document.getElementById('couponCreateSheet').style.display='flex';
   document.getElementById('cpTitle').value='';
@@ -3313,6 +3364,36 @@ if(localStorage.getItem('fcmTokenSaved_admin')==='1'){
       <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:10px">คูปองที่มีอยู่</div>
       <div id="couponList"><div style="color:#94a3b8;font-size:13px">กด "จัดการคูปอง" เพื่อโหลดรายการ</div></div>
     </div>
+  </div>
+</div>
+
+<!-- PROXY (ฝากซื้อ) MANAGER -->
+<div id="proxyMgrSheet" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:200;align-items:flex-end;">
+  <div style="background:#fff;border-radius:24px 24px 0 0;width:100%;padding:20px 20px 44px;max-height:90vh;overflow-y:auto">
+    <div style="width:36px;height:4px;border-radius:2px;background:#e2e8f0;margin:0 auto 14px"></div>
+    <div style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:4px">ฝากซื้อ</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:14px">ตั้งค่าของเขตนี้ ราคาล็อกตามเรทของผู้พัฒนา ปรับได้เฉพาะรายออเดอร์ที่หน้าออเดอร์</div>
+    <select id="pxZoneSel" onchange="window.pxLoad()" style="width:100%;height:46px;border:1.5px solid #e2e8f0;border-radius:14px;padding:0 12px;font-size:14px;margin-bottom:14px;background:#fff"></select>
+    <div id="pxBody">
+      <div style="background:#f1f5f9;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#334155" id="pxRate">กำลังโหลดเรท...</div>
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f5">
+        <div style="flex:1"><div style="font-size:14px;font-weight:700;color:#0f172a">เปิดรับฝากซื้อในเขตนี้</div><div style="font-size:12px;color:#64748b">ปิดแล้วลูกค้าในเขตสั่งฝากซื้อไม่ได้</div></div>
+        <button class="toggle" id="pxEnabledTgl" onclick="window.pxToggle('enabled')" style="width:44px;height:24px"></button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f5">
+        <div style="flex:1"><div style="font-size:14px;font-weight:700;color:#0f172a">เปิดรับฝากส่ง (ส่งของ)</div><div style="font-size:12px;color:#64748b">ปิดแล้วเขตนี้ยังฝากซื้อได้ แต่ฝากส่งไม่ได้</div></div>
+        <button class="toggle" id="pxSendTgl" onclick="window.pxToggle('sendEnabled')" style="width:44px;height:24px"></button>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f2f5">
+        <div style="flex:1"><div style="font-size:14px;font-weight:700;color:#0f172a">แสดงการ์ดฝากซื้อ/ฝากส่งใต้รายการร้าน</div><div style="font-size:12px;color:#64748b">การ์ดที่พาลูกค้าเข้าหน้าฝากซื้อ แสดงเฉพาะลูกค้าในเขตนี้</div></div>
+        <button class="toggle" id="pxCardTgl" onclick="window.pxToggle('showCard')" style="width:44px;height:24px"></button>
+      </div>
+      <div style="font-size:13px;font-weight:700;color:#0f172a;margin:16px 0 8px">รายชื่อร้านที่ให้ลูกค้าเลือก</div>
+      <div style="display:flex;gap:8px;margin-bottom:10px"><input id="pxNewStore" maxlength="80" placeholder="ชื่อร้าน เช่น ตลาดสดแม่จัน" style="flex:1;height:44px;border:1.5px solid #e2e8f0;border-radius:12px;padding:0 12px;font-size:14px;outline:none"><button onclick="window.pxAddStore()" style="height:44px;padding:0 16px;border:none;border-radius:12px;background:#1565C0;color:#fff;font-weight:800;cursor:pointer">เพิ่ม</button></div>
+      <div id="pxStores"></div>
+      <button id="pxSaveBtn" onclick="window.pxSave()" style="width:100%;height:50px;border:none;border-radius:16px;background:linear-gradient(135deg,#083570,#1565C0);color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-top:16px">บันทึก</button>
+    </div>
+    <button onclick="document.getElementById('proxyMgrSheet').style.display='none'" style="width:100%;height:42px;border:none;background:none;color:#64748b;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px">ปิด</button>
   </div>
 </div>
 

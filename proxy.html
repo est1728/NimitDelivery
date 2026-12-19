@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ฝากซื้อ - Nimit Delivery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--b9:#071B3D;--b7:#0E3B8C;--b6:#1550B8;--b5:#2E6FE0;--b1:#E7EFFC;--b0:#F4F8FE;
+  --g6:#12996B;--g1:#DFF4EC;--a6:#D98F1E;--a1:#FDEEDA;--r5:#E5484D;--r1:#FCE7E8;
+  --ink:#101828;--ink7:#3A4256;--ink5:#667085;--line:#E7EAF2;--bg:#F5F7FC;--w:#fff}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'IBM Plex Sans Thai','Prompt',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:128px;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit}
+.tb{background:linear-gradient(135deg,var(--b7),var(--b5));color:#fff;padding:max(14px,env(safe-area-inset-top)) 16px 64px;position:relative;overflow:hidden}
+.tb::after{content:"";position:absolute;right:-40px;top:-50px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.08)}
+.tb-r{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.back{width:38px;height:38px;border:none;border-radius:12px;background:rgba(255,255,255,.18);cursor:pointer;display:grid;place-items:center}
+.back svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.tb h1{font:700 18px 'Prompt',sans-serif}
+.hero{display:flex;align-items:flex-end;gap:10px;margin-top:14px;position:relative;z-index:1}
+.hero .tx{flex:1}
+.hero .tx b{display:block;font:700 22px/1.25 'Prompt',sans-serif}
+.hero .tx span{display:block;font-size:13px;opacity:.9;margin-top:6px;line-height:1.5}
+.hero img{width:92px;height:92px;object-fit:contain;margin:-6px 0 -22px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.wrap{max-width:640px;margin:-44px auto 0;padding:0 14px;position:relative;z-index:2}
+.card{background:var(--w);border:1px solid var(--line);border-radius:20px;box-shadow:0 4px 18px rgba(15,23,42,.06);padding:16px;margin-bottom:12px}
+.steps{display:flex;gap:6px}
+.step{flex:1;text-align:center;font-size:11.5px;color:var(--ink7);line-height:1.35}
+.step i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--b1);margin:0 auto 6px}
+.step svg{width:19px;height:19px;fill:var(--b6)}
+.h{display:flex;align-items:center;gap:8px;font:600 15px 'Prompt',sans-serif;color:var(--b9);margin-bottom:4px}
+.h .no{width:22px;height:22px;border-radius:50%;background:var(--b6);color:#fff;font:700 12px 'Prompt',sans-serif;display:grid;place-items:center}
+.h .cnt{margin-left:auto;font:600 12px 'Prompt',sans-serif;color:var(--ink5)}
+.sub{font-size:12px;color:var(--ink5);margin-bottom:12px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--w);border-radius:14px;padding:9px 13px;font:500 13.5px 'IBM Plex Sans Thai',sans-serif;color:var(--ink7);cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+.chip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:none}
+.chip.on{background:var(--b1);border-color:var(--b5);color:var(--b7);font-weight:600}
+.chip.on svg{display:block}
+.chip.dis{opacity:.45}
+.chip.cu{border-style:dashed}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.in{width:100%;height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font-size:14px;outline:none;background:#fff;color:var(--ink)}
+.in:focus,.ta:focus{border-color:var(--b5)}
+.ta{width:100%;min-height:74px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;outline:none;resize:vertical}
+.btn2{flex:0 0 auto;height:46px;padding:0 16px;border:none;border-radius:14px;background:var(--b6);color:#fff;font:600 14px 'Prompt',sans-serif;cursor:pointer}
+.btn2:disabled{opacity:.5}
+.feebox{display:flex;align-items:center;gap:10px;background:var(--b0);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:12.5px;color:var(--ink7)}
+.feebox b{font:700 16px 'Prompt',sans-serif;color:var(--b6);margin-left:auto}
+.line{border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#fff}
+.line .r1{display:flex;gap:8px;align-items:center}
+.qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;height:46px;flex:0 0 auto}
+.qty button{width:34px;height:100%;border:none;background:none;font-size:19px;color:var(--b6);cursor:pointer}
+.qty span{min-width:22px;text-align:center;font:600 14px 'Prompt',sans-serif}
+.line .r2{display:flex;gap:8px;margin-top:8px}
+.line select{height:40px;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;font-size:13px;background:#fff;max-width:46%}
+.line .del{flex:0 0 40px;height:40px;border:none;border-radius:12px;background:var(--r1);color:var(--r5);cursor:pointer;display:grid;place-items:center}
+.line .del svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
+.addline{width:100%;height:46px;border:1.5px dashed var(--b5);border-radius:14px;background:var(--b0);color:var(--b6);font:600 14px 'Prompt',sans-serif;cursor:pointer}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font:500 12.5px 'IBM Plex Sans Thai',sans-serif;color:var(--ink7);cursor:pointer}
+.seg button.on{background:var(--b1);border-color:var(--b5);color:var(--b7);font-weight:600}
+.lbl{font-size:12px;font-weight:600;color:var(--ink7);margin:14px 0 6px}
+.addr{display:flex;gap:11px;align-items:flex-start}
+.addr .pin{flex:0 0 38px;height:38px;border-radius:12px;background:var(--b1);display:grid;place-items:center}
+.addr .pin svg{width:19px;height:19px;fill:var(--b6)}
+.addr b{font:600 14px 'Prompt',sans-serif;display:block}
+.addr small{display:block;font-size:12px;color:var(--ink5);margin-top:2px;line-height:1.45}
+.addr a{margin-left:auto;font:600 12.5px 'Prompt',sans-serif;color:var(--b6);text-decoration:none;white-space:nowrap}
+.warn{background:var(--a1);color:#8a5a0c;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.5;margin-bottom:12px;display:none}
+.warn.show{display:block}
+.warn.bad{background:var(--r1);color:#b3262b}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px max(12px,env(safe-area-inset-bottom));z-index:30}
+.bar-in{max-width:640px;margin:0 auto}
+.sum{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:var(--ink5)}
+.sum b{margin-left:auto;font:700 19px 'Prompt',sans-serif;color:var(--b9)}
+.go{width:100%;height:50px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--b7),var(--b5));color:#fff;font:700 16px 'Prompt',sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(21,80,184,.3)}
+.go:disabled{background:#c5cbd8;box-shadow:none}
+.tabs{display:flex;background:var(--w);border:1px solid var(--line);border-radius:18px;padding:5px;margin-bottom:12px;box-shadow:0 4px 18px rgba(15,23,42,.06)}
+.tabs button{flex:1;border:none;background:none;border-radius:14px;padding:11px 6px;font:600 14.5px 'Prompt',sans-serif;color:var(--ink5);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
+.tabs button svg{width:18px;height:18px;fill:currentColor}
+.tabs button.on{background:linear-gradient(135deg,var(--b7),var(--b5));color:#fff;box-shadow:0 4px 12px rgba(21,80,184,.28)}
+.apick{display:flex;flex-direction:column;gap:8px}
+.ap{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer;background:#fff;text-align:left;width:100%}
+.ap .rd{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid #c5cbd8;margin-top:2px;display:grid;place-items:center}
+.ap.on{border-color:var(--b5);background:var(--b0)}
+.ap.on .rd{border-color:var(--b6)}
+.ap.on .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--b6)}
+.ap.dis{opacity:.4;pointer-events:none}
+.ap b{font:600 13.5px 'Prompt',sans-serif;display:block}
+.ap small{display:block;font-size:12px;color:var(--ink5);margin-top:2px;line-height:1.4}
+.addlink{display:block;text-align:center;margin-top:10px;font:600 13px 'Prompt',sans-serif;color:var(--b6);text-decoration:none}
+.route{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--b0);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--ink7)}
+.route svg{width:18px;height:18px;fill:var(--b6);flex:0 0 18px}
+.sizes{display:flex;gap:8px}
+.sizes button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px;cursor:pointer;color:var(--ink7);font:500 12px 'IBM Plex Sans Thai',sans-serif;line-height:1.35}
+.sizes button b{display:block;font:700 15px 'Prompt',sans-serif;color:var(--b9)}
+.sizes button.on{border-color:var(--b5);background:var(--b1)}
+.off{text-align:center;padding:34px 16px}
+.off img{width:120px;margin-bottom:10px}
+.off b{display:block;font:600 16px 'Prompt',sans-serif;color:var(--b9)}
+.off span{font-size:13px;color:var(--ink5);display:block;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="tb">
+  <div class="tb-r"><button class="back" onclick="history.length>1?history.back():location.href='shops.html'" aria-label="กลับ"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="ttl">ฝากซื้อ</h1></div>
+  <div class="hero"><div class="tx"><b>อยากได้อะไร<br>ให้เราซื้อให้</b><span id="heroSub">เลือกร้านที่อยากให้ไปซื้อ แล้วบอกรายการได้เลย</span></div><img src="mascot/moto.webp" alt="" onerror="this.style.display='none'"></div>
+</div>
+
+<div class="wrap" id="app">
+  <div class="tabs" id="modeTabs"><button type="button" data-m="buy" class="on"><svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0020 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>ฝากซื้อ</button><button type="button" data-m="send"><svg viewBox="0 0 24 24"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>ฝากส่ง</button></div>
+  <div class="warn" id="warn"></div>
+  <div id="buyPane">
+  <div class="card">
+    <div class="steps">
+      <div class="step"><i><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg></i>เลือกร้าน<br>ที่จะไปซื้อ</div>
+      <div class="step"><i><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-9 14l-4-4 1.4-1.4L10 14.2l6.6-6.6L18 9l-8 8z"/></svg></i>บอกรายการ<br>ที่ต้องการ</div>
+      <div class="step"><i><svg viewBox="0 0 24 24"><path d="M19 7c0-1.1-.9-2-2-2h-3v2h3v2.65L13.52 14H10V9H6c-2.21 0-4 1.79-4 4v3h2c0 1.66 1.34 3 3 3s3-1.34 3-3h4.48L19 10.35V7zM7 17c-.55 0-1-.45-1-1h2c0 .55-.45 1-1 1zm13 0a3 3 0 100-6 3 3 0 000 6z"/></svg></i>ไรเดอร์ซื้อ<br>แล้วส่งถึงบ้าน</div>
+    </div>
+  </div>
+
+  <div class="card" id="cStores">
+    <div class="h"><span class="no">1</span>เลือกร้านที่ให้ไปซื้อ<span class="cnt" id="storeCnt"></span></div>
+    <div class="sub" id="storeSub">แตะเพื่อเลือก</div>
+    <div class="chips" id="chips"></div>
+    <div class="addrow" id="customRow"><input class="in" id="customIn" maxlength="80" placeholder="ร้านอื่นที่ไม่มีในรายการ พิมพ์ชื่อร้านได้เลย"><button class="btn2" id="customBtn" type="button">เพิ่ม</button></div>
+    <div class="feebox"><span id="feeNote">ค่าฝากซื้อ</span><b id="feeVal">฿0</b></div>
+  </div>
+
+  <div class="card" id="cLines">
+    <div class="h"><span class="no">2</span>รายการที่ฝากซื้อ<span class="cnt" id="lineCnt"></span></div>
+    <div class="sub">เขียนเป็นข้อความอิสระ เช่น "ข้าวสาร 5 กก." "ยาพาราเม็ด 1 แผง"</div>
+    <div id="lines"></div>
+    <button class="addline" id="addLine" type="button">+ เพิ่มรายการ</button>
+  </div>
+
+  <div class="card">
+    <div class="h"><span class="no">3</span>รายละเอียดเพิ่มเติม</div>
+    <div class="lbl" style="margin-top:8px">ถ้าของหมดหรือไม่มีขาย</div>
+    <div class="seg" id="ifOut"><button data-v="call" class="on" type="button">โทรถามก่อน</button><button data-v="skip" type="button">ข้ามรายการนั้น</button><button data-v="wait" type="button">ให้ไปร้านอื่น</button></div>
+    <div class="lbl">งบค่าสินค้าโดยประมาณ (ไม่บังคับ)</div>
+    <input class="in" id="budget" type="number" inputmode="numeric" placeholder="เช่น 300 บาท ไรเดอร์จะได้ไม่ซื้อเกิน">
+    <div class="lbl">หมายเหตุถึงไรเดอร์</div>
+    <textarea class="ta" id="note" maxlength="300" placeholder="เช่น ร้านอยู่ติดปั๊ม ขอใบเสร็จด้วย"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="h" style="margin-bottom:10px"><span class="no">4</span>ส่งที่ไหน</div>
+    <div class="addr" id="addrBox"></div>
+  </div>
+  </div>
+
+  <div id="sendPane" style="display:none">
+  <div class="card">
+    <div class="steps">
+      <div class="step"><i><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg></i>บอกจุดรับ<br>และจุดส่ง</div>
+      <div class="step"><i><svg viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10-2h4v2h-4V4z"/></svg></i>ระบุสิ่งของ<br>และขนาด</div>
+      <div class="step"><i><svg viewBox="0 0 24 24"><path d="M19 7c0-1.1-.9-2-2-2h-3v2h3v2.65L13.52 14H10V9H6c-2.21 0-4 1.79-4 4v3h2c0 1.66 1.34 3 3 3s3-1.34 3-3h4.48L19 10.35V7zM7 17c-.55 0-1-.45-1-1h2c0 .55-.45 1-1 1zm13 0a3 3 0 100-6 3 3 0 000 6z"/></svg></i>ไรเดอร์รับ<br>แล้วไปส่งให้</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="h"><span class="no">1</span>รับของที่ไหน</div>
+    <div class="sub">เลือกจากที่อยู่ที่บันทึกไว้ (ผู้ส่งที่ไรเดอร์จะไปรับของ)</div>
+    <div class="apick" id="pickList"></div>
+  </div>
+  <div class="card">
+    <div class="h"><span class="no">2</span>ส่งไปที่ไหน</div>
+    <div class="sub">เลือกที่อยู่ผู้รับ ถ้ายังไม่มีให้เพิ่มที่อยู่ใหม่ (ใส่ชื่อและเบอร์ของผู้รับ)</div>
+    <div class="apick" id="dropList"></div>
+    <a class="addlink" href="address.html">+ เพิ่มที่อยู่ใหม่</a>
+    <div class="route" id="routeBox" style="display:none"></div>
+  </div>
+  <div class="card">
+    <div class="h"><span class="no">3</span>ส่งอะไร</div>
+    <div class="chips" id="kinds" style="margin:10px 0 12px"></div>
+    <input class="in" id="sdesc" maxlength="200" placeholder="เช่น เอกสารสมัครงาน, กล่องขนม, ชุดนักเรียน">
+    <div class="lbl">ขนาดพัสดุ</div>
+    <div class="sizes" id="sizes"></div>
+    <div class="lbl">หมายเหตุถึงไรเดอร์</div>
+    <textarea class="ta" id="snote" maxlength="300" placeholder="เช่น ฝากไว้กับ รปภ. หน้าหอ โทรก่อนถึง 5 นาที"></textarea>
+  </div>
+  </div>
+</div>
+
+<div class="bar" id="bar"><div class="bar-in">
+  <div class="sum"><span id="sumTxt">ค่าฝากซื้อ</span><b id="sumVal">฿0</b></div>
+  <div id="barNote" style="font-size:11.5px;color:var(--ink5);margin:-4px 0 8px">ค่าสินค้าจ่ายตามจริงให้ไรเดอร์เมื่อรับของ (เงินสด) ไรเดอร์จะแจ้งยอดก่อน</div>
+  <button class="go" id="go" type="button" disabled>ยืนยันฝากซื้อ</button>
+</div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeFirestore, getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const gf=a=>{try{return initializeFirestore(a,{experimentalAutoDetectLongPolling:true})}catch(e){return getFirestore(a)}};
+const app=initializeApp({apiKey:"AIzaSyCnBUk0ZKFcwMK0NyYkheux1xPt9bLYhr4",authDomain:"nimit-delivery.firebaseapp.com",projectId:"nimit-delivery",storageBucket:"nimit-delivery.firebasestorage.app",messagingSenderId:"233476256130",appId:"1:233476256130:web:62ba8f64ad0bf2f92c9f9b"});
+const db=gf(app);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CHECK='<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+
+let RATE={baseFee:30,extraStoreFee:20,maxStores:3,maxLines:20,allowCustom:true,enabled:true,sendEnabled:true,sendBaseFee:30,sendFreeKm:3,sendPerKm:8,sendMidFee:10,sendBigFee:30,sendMaxKm:15};
+let PRESET=[], zoneId=null, zoneState='loading'; // loading | ok | out | none
+let picked=new Set(), customs=[], lines=[{name:'',qty:1,note:'',store:0}], ifOut='call';
+let addr=null;
+let mode='buy', ADDRS=[], ZONES=[], pickIdx=0, dropIdx=-1, kind='parcel', size='s', sendCfg={};
+const KINDS=[['doc','เอกสาร'],['food','อาหาร/ของสด'],['parcel','พัสดุ/สิ่งของ'],['other','อื่นๆ']];
+const SIZEDEF=[['s','เล็ก','ถือมือเดียว'],['m','กลาง','กล่องรองเท้า'],['l','ใหญ่','สองมือ']];
+const kmBetween=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return R*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));};
+const hasPin=a=>a&&a.lat!=null&&a.lng!=null&&isFinite(+a.lat)&&isFinite(+a.lng);
+function zoneOf(a){ if(!hasPin(a)) return {st:'none'}; if(!ZONES.length) return {st:'none'}; const pt={lat:+a.lat,lng:+a.lng}; for(const z of ZONES){ if(pointInPolygon(pt,z.zone)) return {st:'ok',fid:z.fid}; } return {st:'out'}; }
+const sendFeeCalc=(km,sz)=>RATE.sendBaseFee+Math.ceil(Math.max(0,km-RATE.sendFreeKm))*RATE.sendPerKm+(sz==='l'?RATE.sendBigFee:sz==='m'?RATE.sendMidFee:0);
+
+function pointInPolygon(pt,poly){ if(!poly||poly.length<3) return false; let ins=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const xi=poly[i].lng,yi=poly[i].lat,xj=poly[j].lng,yj=poly[j].lat;
+    if(((yi>pt.lat)!==(yj>pt.lat))&&(pt.lng<(xj-xi)*(pt.lat-yi)/(yj-yi)+xi)) ins=!ins; } return ins; }
+
+function readAddr(){
+  try{ const l=JSON.parse(localStorage.getItem('addresses')||'[]'); const i=parseInt(localStorage.getItem('defaultAddress')||'0'); ADDRS=l; addr=l[i]||l[0]||null; pickIdx=l[i]?i:0; if(dropIdx<0||dropIdx===pickIdx||!l[dropIdx]) dropIdx=l.findIndex((_,k)=>k!==pickIdx); }catch(e){ addr=null; ADDRS=[]; }
+  const b=$('addrBox');
+  if(!addr){ b.innerHTML='<div class="pin"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7z"/></svg></div><div><b>ยังไม่มีที่อยู่จัดส่ง</b><small>เพิ่มที่อยู่ก่อนจึงจะฝากซื้อได้</small></div><a href="address.html">เพิ่ม</a>'; return; }
+  b.innerHTML='<div class="pin"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg></div><div style="flex:1;min-width:0"><b>'+esc(addr.name||'ที่อยู่ของฉัน')+(addr.phone?' · '+esc(addr.phone):'')+'</b><small>'+esc(addr.address||'')+'</small></div><a href="address.html">เปลี่ยน</a>';
+}
+
+async function loadAll(){
+  readAddr();
+  const T=7000;
+  try{ const s=await withTimeout(getDoc(doc(db,'settings','proxy')),T); if(s.exists()){ const d=s.data();
+    RATE={enabled:d.enabled!==false,baseFee:Math.max(0,Math.round(+d.baseFee>=0?+d.baseFee:30)),extraStoreFee:Math.max(0,Math.round(+d.extraStoreFee>=0?+d.extraStoreFee:20)),maxStores:Math.min(10,Math.max(1,Math.floor(+d.maxStores)||3)),maxLines:Math.min(50,Math.max(1,Math.floor(+d.maxLines)||20)),allowCustom:d.allowCustom!==false,
+    sendEnabled:d.sendEnabled!==false,sendBaseFee:Math.max(0,Math.round(+d.sendBaseFee>=0?+d.sendBaseFee:30)),sendFreeKm:Math.max(0,+d.sendFreeKm>=0?+d.sendFreeKm:3),sendPerKm:Math.max(0,Math.round(+d.sendPerKm>=0?+d.sendPerKm:8)),sendMidFee:Math.max(0,Math.round(+d.sendMidFee>=0?+d.sendMidFee:10)),sendBigFee:Math.max(0,Math.round(+d.sendBigFee>=0?+d.sendBigFee:30)),sendMaxKm:Math.max(1,+d.sendMaxKm>0?+d.sendMaxKm:15)}; } }catch(e){}
+  if(addr&&addr.lat!=null&&addr.lng!=null){
+    try{
+      const zs=await withTimeout(getDocs(collection(db,'franchiseZones')),T); const pt={lat:+addr.lat,lng:+addr.lng}; let any=false;
+      zs.forEach(d=>{ const f=d.data(); if(!f.zone||f.zone.length<3) return; any=true; ZONES.push({fid:f.franchiseId||d.id,zone:f.zone}); if(!zoneId&&pointInPolygon(pt,f.zone)) zoneId=f.franchiseId||d.id; });
+      zoneState=zoneId?'ok':(any?'out':'none');
+    }catch(e){ zoneState='none'; }
+  } else {
+    zoneState='none';
+    try{ const zs=await withTimeout(getDocs(collection(db,'franchiseZones')),T); zs.forEach(d=>{ const f=d.data(); if(f.zone&&f.zone.length>=3) ZONES.push({fid:f.franchiseId||d.id,zone:f.zone}); }); }catch(e){}
+  }
+  if(zoneId){
+    try{ const z=await withTimeout(getDoc(doc(db,'proxyZones',zoneId)),T); if(z.exists()){ const d=z.data(); if(d.enabled===false) zoneState='zoneoff'; PRESET=(Array.isArray(d.stores)?d.stores:[]).filter(x=>x&&x.id&&x.name); } }catch(e){}
+  }
+  render();
+}
+
+const names=()=>[...PRESET.filter(s=>picked.has(s.id)).map(s=>({id:s.id,name:s.name,custom:false})),...customs.map(n=>({name:n,custom:true}))];
+const feeFor=n=>RATE.baseFee+Math.max(0,n-1)*RATE.extraStoreFee;
+
+function render(){
+  const w=$('warn'); w.className='warn'; w.textContent='';
+  $('buyPane').style.display=mode==='buy'?'block':'none'; $('sendPane').style.display=mode==='send'?'block':'none';
+  $('modeTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+  $('ttl').textContent=mode==='buy'?'ฝากซื้อ':'ฝากส่ง';
+  $('heroSub').textContent=mode==='buy'?'เลือกร้านที่อยากให้ไปซื้อ แล้วบอกรายการได้เลย':'ส่งเอกสารหรือของไปให้ใครก็ได้ ไรเดอร์ไปรับถึงที่';
+  $('barNote').textContent=mode==='buy'?'ค่าสินค้าจ่ายตามจริงให้ไรเดอร์เมื่อรับของ (เงินสด) ไรเดอร์จะแจ้งยอดก่อน':'ค่าส่งคิดตามระยะทางจริงระหว่างสองจุด จ่ายเงินสดกับไรเดอร์';
+  $('go').textContent=mode==='buy'?'ยืนยันฝากซื้อ':'ยืนยันฝากส่ง';
+  const blocked={out:'ที่อยู่นี้อยู่นอกพื้นที่ให้บริการ ลองเปลี่ยนที่อยู่จัดส่ง',none:'ยังไม่พบหมุดที่อยู่ของคุณ กรุณาปักหมุดที่อยู่ก่อนฝากซื้อ',zoneoff:'เขตของคุณปิดรับฝากซื้อชั่วคราว'}[zoneState];
+  if(!RATE.enabled){ $('app').innerHTML='<div class="card off"><img src="mascot/lie.webp" alt="" onerror="this.style.display=\'none\'"><b>ขณะนี้ปิดรับฝากซื้อชั่วคราว</b><span>กลับมาใหม่ภายหลังนะ</span></div>'; $('bar').style.display='none'; return; }
+  if(mode==='send') return renderSend();
+  if(blocked){ w.className='warn show bad'; w.textContent=blocked; }
+  const chips=$('chips'), n=names().length, full=n>=RATE.maxStores;
+  chips.innerHTML=PRESET.map(s=>{ const on=picked.has(s.id); return '<button type="button" class="chip'+(on?' on':'')+(!on&&full?' dis':'')+'" data-id="'+esc(s.id)+'">'+CHECK+esc(s.name)+'</button>'; }).join('')
+    +customs.map((c,i)=>'<button type="button" class="chip cu on" data-cu="'+i+'">'+CHECK+esc(c)+' <span style="opacity:.6">&times;</span></button>').join('');
+  if(!PRESET.length&&!customs.length) chips.innerHTML=RATE.allowCustom?'':'<div class="sub">ยังไม่มีร้านในรายการของเขตนี้</div>';
+  $('storeCnt').textContent=n+'/'+RATE.maxStores+' ร้าน';
+  $('storeSub').textContent=PRESET.length?'แตะเพื่อเลือกร้านที่ต้องการให้ไปซื้อ (เลือกได้สูงสุด '+RATE.maxStores+' ร้าน)':'เขตของคุณยังไม่มีร้านในรายการ พิมพ์ชื่อร้านเองได้';
+  $('customRow').style.display=RATE.allowCustom?'flex':'none';
+  $('customBtn').disabled=full;
+  const fee=n?feeFor(n):0;
+  $('feeNote').textContent=!n?'เลือกร้านเพื่อดูค่าฝากซื้อ':(n>1?'ค่าฝากซื้อ '+n+' ร้าน (฿'+RATE.baseFee+' + ฿'+RATE.extraStoreFee+' x '+(n-1)+')':'ค่าฝากซื้อ 1 ร้าน');
+  $('feeVal').textContent='฿'+fee; $('sumVal').textContent='฿'+fee; $('sumTxt').textContent=n?'ค่าฝากซื้อ ('+n+' ร้าน)':'ค่าฝากซื้อ';
+  // lines
+  const opts=names().map((s,i)=>'<option value="'+i+'">'+esc(s.name)+'</option>').join('');
+  $('lines').innerHTML=lines.map((l,i)=>'<div class="line" data-i="'+i+'"><div class="r1"><input class="in" data-f="name" maxlength="120" placeholder="ชื่อสินค้า" value="'+esc(l.name)+'"><div class="qty"><button type="button" data-q="-1">&minus;</button><span>'+l.qty+'</span><button type="button" data-q="1">+</button></div></div><div class="r2"><input class="in" style="height:40px;font-size:13px" data-f="note" maxlength="200" placeholder="รายละเอียด เช่น ยี่ห้อ ขนาด" value="'+esc(l.note)+'">'+(n>1?'<select data-f="store">'+opts+'</select>':'')+(lines.length>1?'<button type="button" class="del" data-del aria-label="ลบ"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div></div>').join('');
+  $('lines').querySelectorAll('select[data-f=store]').forEach(sel=>{ const i=+sel.closest('.line').dataset.i; sel.value=String(Math.min(lines[i].store,n-1)); });
+  $('lineCnt').textContent=lines.filter(l=>l.name.trim()).length+' รายการ';
+  $('addLine').style.display=lines.length>=RATE.maxLines?'none':'block';
+  validate();
+}
+function validate(){
+  if(mode==='send'){ $('go').disabled=!sendReady().ok; return; }
+  const ok=zoneState==='ok'&&names().length>=1&&lines.some(l=>l.name.trim())&&!!addr;
+  $('go').disabled=!ok;
+}
+function sendReady(){
+  const P=ADDRS[pickIdx], D=ADDRS[dropIdx];
+  if(!RATE.sendEnabled) return {ok:false,msg:'ขณะนี้ปิดรับบริการฝากส่งชั่วคราว'};
+  if(ADDRS.length<2) return {ok:false,msg:'ฝากส่งต้องมีที่อยู่อย่างน้อย 2 แห่ง (จุดรับ และจุดส่ง) เพิ่มที่อยู่ของผู้รับก่อน',hint:true};
+  if(!P||!D||pickIdx===dropIdx) return {ok:false,msg:'เลือกจุดรับและจุดส่งให้ต่างกัน'};
+  if(!hasPin(P)||!hasPin(D)) return {ok:false,msg:'ที่อยู่ที่เลือกยังไม่ได้ปักหมุด กรุณาแก้ที่อยู่ให้มีหมุด'};
+  const zp=zoneOf(P), zd=zoneOf(D);
+  if(zp.st==='out'||zd.st==='out') return {ok:false,msg:'จุดรับหรือจุดส่งอยู่นอกพื้นที่ให้บริการ'};
+  if(zp.st!=='ok') return {ok:false,msg:'ไม่พบเขตบริการของจุดรับของ'};
+  if(sendCfg[zp.fid]===false) return {ok:false,msg:'เขตของจุดรับของปิดรับฝากส่งชั่วคราว'};
+  const km=kmBetween({lat:+P.lat,lng:+P.lng},{lat:+D.lat,lng:+D.lng});
+  if(km>RATE.sendMaxKm) return {ok:false,msg:'ระยะส่งไกลเกินไป (ส่งได้ไม่เกิน '+RATE.sendMaxKm+' กม.)',km};
+  if(!(P.phone&&D.phone)) return {ok:false,msg:'ที่อยู่ต้องมีเบอร์ติดต่อทั้งผู้ส่งและผู้รับ'};
+  if(!$('sdesc').value.trim()) return {ok:false,msg:'',km,quiet:true};
+  return {ok:true,km,fid:zp.fid};
+}
+async function ensureSendCfg(){
+  const zp=ADDRS[pickIdx]?zoneOf(ADDRS[pickIdx]):{st:'none'};
+  if(zp.st==='ok'&&sendCfg[zp.fid]===undefined){
+    try{ const z=await withTimeout(getDoc(doc(db,'proxyZones',zp.fid)),7000); const d=z.exists()?z.data():{}; sendCfg[zp.fid]=!(d.enabled===false||d.sendEnabled===false); }catch(e){ sendCfg[zp.fid]=true; }
+    render();
+  }
+}
+function addrCard(a,i,on,dis){ return '<button type="button" class="ap'+(on?' on':'')+(dis?' dis':'')+'" data-i="'+i+'"><span class="rd"></span><span style="flex:1;min-width:0"><b>'+esc(a.name||'ที่อยู่ '+(i+1))+(a.phone?' · '+esc(a.phone):'')+'</b><small>'+esc(a.address||'')+(hasPin(a)?'':' (ยังไม่ปักหมุด)')+'</small></span></button>'; }
+function renderSend(){
+  const r=sendReady(), w=$('warn');
+  $('pickList').innerHTML=ADDRS.length?ADDRS.map((a,i)=>addrCard(a,i,i===pickIdx,i===dropIdx)).join(''):'<div class="sub">ยังไม่มีที่อยู่ที่บันทึกไว้</div>';
+  $('dropList').innerHTML=ADDRS.length?ADDRS.map((a,i)=>addrCard(a,i,i===dropIdx,i===pickIdx)).join(''):'';
+  $('kinds').innerHTML=KINDS.map(k=>'<button type="button" class="chip'+(kind===k[0]?' on':'')+'" data-k="'+k[0]+'">'+CHECK+k[1]+'</button>').join('');
+  const km=r.km;
+  $('sizes').innerHTML=SIZEDEF.map(z=>'<button type="button" class="'+(size===z[0]?'on':'')+'" data-z="'+z[0]+'"><b>'+z[1]+'</b>'+z[2]+'<br><span style="color:var(--b6);font-weight:600">'+(z[0]==='s'?'ไม่บวกเพิ่ม':'+฿'+(z[0]==='m'?RATE.sendMidFee:RATE.sendBigFee))+'</span></button>').join('');
+  const fee=km!=null&&!(km>RATE.sendMaxKm)?sendFeeCalc(km,size):0;
+  const rb=$('routeBox');
+  if(km!=null){ rb.style.display='flex'; rb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg><span>ระยะทางประมาณ <b>'+(Math.round(km*10)/10)+' กม.</b> (ฟรี '+RATE.sendFreeKm+' กม.แรก แล้ว ฿'+RATE.sendPerKm+'/กม.)</span>'; } else rb.style.display='none';
+  $('sumVal').textContent='฿'+fee; $('sumTxt').textContent=km!=null?'ค่าส่ง (ฝากส่ง)':'ค่าส่ง'; $('go').disabled=!r.ok;
+  if(r.msg){ w.className='warn show'+(r.hint?'':' bad'); w.textContent=r.msg; } else { w.className='warn'; w.textContent=''; }
+}
+$('modeTabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||b.dataset.m===mode) return; mode=b.dataset.m; render(); if(mode==='send') ensureSendCfg(); window.scrollTo({top:0,behavior:'smooth'}); });
+$('pickList').addEventListener('click',e=>{ const c=e.target.closest('.ap'); if(!c) return; pickIdx=+c.dataset.i; render(); ensureSendCfg(); });
+$('dropList').addEventListener('click',e=>{ const c=e.target.closest('.ap'); if(!c) return; dropIdx=+c.dataset.i; render(); });
+$('kinds').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c) return; kind=c.dataset.k; renderSend(); });
+$('sizes').addEventListener('click',e=>{ const c=e.target.closest('button'); if(!c) return; size=c.dataset.z; renderSend(); });
+$('sdesc').addEventListener('input',()=>{ validate(); if(mode==='send') renderSend(); });
+
+$('chips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  if(c.dataset.cu!=null){ customs.splice(+c.dataset.cu,1); render(); return; }
+  const id=c.dataset.id; if(picked.has(id)) picked.delete(id); else { if(names().length>=RATE.maxStores) return; picked.add(id); }
+  render();
+});
+function addCustom(){
+  const v=$('customIn').value.replace(/\s+/g,' ').trim(); if(!v) return;
+  if(names().length>=RATE.maxStores) return;
+  if(names().some(s=>s.name.toLowerCase()===v.toLowerCase())){ $('customIn').value=''; return; }
+  customs.push(v.slice(0,80)); $('customIn').value=''; render();
+}
+$('customBtn').onclick=addCustom;
+$('customIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); addCustom(); } });
+$('addLine').onclick=()=>{ if(lines.length<RATE.maxLines){ lines.push({name:'',qty:1,note:'',store:0}); render(); const ins=$('lines').querySelectorAll('input[data-f=name]'); ins[ins.length-1]?.focus(); } };
+$('lines').addEventListener('input',e=>{ const f=e.target.dataset.f; if(!f||f==='store') return; lines[+e.target.closest('.line').dataset.i][f]=e.target.value; $('lineCnt').textContent=lines.filter(l=>l.name.trim()).length+' รายการ'; validate(); });
+$('lines').addEventListener('change',e=>{ if(e.target.dataset.f==='store') lines[+e.target.closest('.line').dataset.i].store=+e.target.value; });
+$('lines').addEventListener('click',e=>{
+  const row=e.target.closest('.line'); if(!row) return; const i=+row.dataset.i;
+  const q=e.target.closest('[data-q]'); if(q){ lines[i].qty=Math.min(99,Math.max(1,lines[i].qty+(+q.dataset.q))); render(); return; }
+  if(e.target.closest('[data-del]')){ lines.splice(i,1); render(); }
+});
+$('ifOut').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ifOut=b.dataset.v; $('ifOut').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
+
+$('go').onclick=async()=>{
+  const btn=$('go'); btn.disabled=true; btn.textContent='กำลังส่ง...';
+  const idleLabel=mode==='buy'?'ยืนยันฝากซื้อ':'ยืนยันฝากส่ง';
+  const cust=(()=>{ try{ return JSON.parse(localStorage.getItem('customerData')||'{}'); }catch(e){ return {}; } })();
+  const st=names();
+  try{
+    const acct=cust.phone||localStorage.getItem('customerPhone')||'';
+    const pk=a=>({name:a.name||'',phone:a.phone||'',address:a.address||'',lat:a.lat??null,lng:a.lng??null});
+    const body=mode==='send'?{mode:'send',custPhone:acct,pickup:pk(ADDRS[pickIdx]),dropoff:pk(ADDRS[dropIdx]),kind,size,desc:$('sdesc').value.trim(),note:$('snote').value.trim()}:{custPhone:acct,
+      address:{name:addr.name||'',phone:addr.phone||'',address:addr.address||'',lat:addr.lat??null,lng:addr.lng??null},
+      stores:st.map(s=>s.custom?{custom:true,name:s.name}:{id:s.id}),
+      items:lines.filter(l=>l.name.trim()).map(l=>({name:l.name.trim(),qty:l.qty,note:l.note.trim(),store:Math.min(l.store,st.length-1)})),
+      ifOut,budget:+$('budget').value||0,note:$('note').value.trim()};
+    const r=await fetch('/api/place-proxy-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({ok:false,message:'ระบบขัดข้อง ลองใหม่อีกครั้ง'}));
+    if(!j.ok){ btn.textContent=idleLabel; validate(); const w=$('warn'); w.className='warn show bad'; w.textContent=j.message||'สั่งไม่สำเร็จ'; window.scrollTo({top:0,behavior:'smooth'}); return; }
+    localStorage.setItem('currentGroupId',j.groupId);
+    localStorage.setItem('currentOrderDocs',JSON.stringify(j.orders.map(o=>({docId:o.docId,orderId:o.orderId,shopName:o.shopName}))));
+    location.replace('track.html');
+  }catch(e){ btn.textContent=idleLabel; validate(); const w=$('warn'); w.className='warn show bad'; w.textContent='เกิดข้อผิดพลาด: '+e.message; }
+};
+render(); loadAll();
+</script>
+</body>
+</html>

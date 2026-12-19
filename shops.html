@@ -177,6 +177,14 @@ a{color:inherit;}
 .oc-m{height:58px;width:auto;flex-shrink:0;margin:-4px 0 -4px -2px;display:block;}
 .st-m{position:absolute;right:14px;top:14px;height:66px;width:auto;pointer-events:none;}
 .hasm .st-t,.hasm .st-s{padding-right:84px;}
+.pxc{display:flex;align-items:center;gap:10px;margin:14px 0;padding:14px 14px 14px 16px;border-radius:20px;background:linear-gradient(135deg,#0E3B8C,#2E6FE0);color:#fff;text-decoration:none;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(21,80,184,.28)}
+.pxc::after{content:"";position:absolute;right:-30px;top:-40px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08)}
+.pxc-t{flex:1;min-width:0;position:relative;z-index:1}
+.pxc-t b{display:block;font:700 16px 'Prompt',sans-serif}
+.pxc-t span{display:block;font-size:12px;opacity:.9;margin-top:3px;line-height:1.45}
+.pxc-t em{display:inline-block;margin-top:8px;font:600 11.5px 'Prompt',sans-serif;font-style:normal;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 10px}
+.pxc img{width:74px;height:74px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.pxc>svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1;opacity:.8}
 .closed-lbl{display:flex;align-items:center;gap:8px;}.closed-lbl img{height:46px;width:auto;margin:-8px 0 -8px -4px;}
 .emp{display:flex;align-items:center;gap:12px;margin:6px 16px 0;padding:12px 14px;background:#fff;border:1px solid var(--t3);border-radius:18px;}
 .emp img{height:78px;width:auto;flex-shrink:0;}.emp b{display:block;font-size:14px;color:var(--blue-900);}.emp small{display:block;font-size:12px;color:#64748B;margin-top:2px;}
@@ -1994,6 +2002,22 @@ function emptyShops(){
   else if(!SHOPS.length){ m='wow'; t='ยังไม่มีร้านในพื้นที่ของคุณ'; d='เรากำลังเพิ่มร้านใกล้คุณ'; }
   return `<div class="emp"><img data-m="${m}" src="${mc(m)}" onerror="mcErr(this)" alt=""><div><b>${t}</b><small>${d}</small></div></div>`;
 }
+/* ===== การ์ดฝากซื้อ/ฝากส่ง ใต้รายการร้าน (แอดมินเขตเปิด-ปิดได้ที่ proxyZones/{เขต}.showCard) ===== */
+async function loadProxyCard(zone){
+  window._proxyCard=null;
+  try{
+    if(!zone||!zone.inside||!zone.franchiseId) return;
+    const [zs,rs]=await Promise.all([getDoc(doc(db,'proxyZones',zone.franchiseId)),getDoc(doc(db,'settings','proxy'))]);
+    const z=zs.exists()?zs.data():{}, r=rs.exists()?rs.data():{};
+    if(z.showCard!==true||z.enabled===false||r.enabled===false) return;
+    const send=z.sendEnabled!==false&&r.sendEnabled!==false;
+    window._proxyCard={send,from:send?Math.min(r.baseFee??30,r.sendBaseFee??30):(r.baseFee??30)};
+  }catch(e){ window._proxyCard=null; }
+}
+function proxyCardHtml(){
+  const c=window._proxyCard; if(!c) return '';
+  return `<a class="pxc press" href="proxy.html"><div class="pxc-t"><b>${c.send?'ฝากซื้อ · ฝากส่ง':'ฝากซื้อ'}</b><span>${c.send?'ให้ไรเดอร์ไปซื้อของ หรือรับของไปส่งให้ถึงมือ':'ให้ไรเดอร์ไปซื้อของที่ร้านไหนก็ได้ให้คุณ'}</span><em>เริ่มต้น ฿${c.from}</em></div><img src="mascot/moto.webp" alt="" onerror="this.style.display='none'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a>`;
+}
 function renderShops(){
   window.rmReset&&window.rmReset();
   const filtered=applyFilters(SHOPS);
@@ -2002,6 +2026,7 @@ function renderShops(){
   document.getElementById('shopsEl').innerHTML=
     (filtered.length?'':emptyShops())
     +`<div class="shops-cont">${window.rmShopsHtml(open)}</div>`
+    +proxyCardHtml()
     +(closed.length?`<div class="closed-lbl"><img data-m="lie" src="${mc('lie')}" onerror="mcErr(this)" alt="">ร้านที่ปิดอยู่ตอนนี้</div><div class="shops-cont">${window.rmShopsHtml(closed)}</div>`:'');
   applyStagger('#shopsEl','.sc');
 }
@@ -2074,6 +2099,7 @@ async function loadShopsData(quiet,preSnap){
   try{
     const zone = (quiet && window._zoneCache!==undefined) ? window._zoneCache : await getCustomerFranchiseZone();
     window._zoneCache = zone;
+    if(!quiet||window._proxyCard===undefined) await loadProxyCard(zone);
     if(window.__gateZone) window.__gateZone(zone&&zone.inside?zone.franchiseId:null);
     try{ if(zone&&zone.inside&&zone.franchiseId){ const cd0=JSON.parse(localStorage.getItem('customerData')||'{}'); const ph0=cd0.phone||localStorage.getItem('customerPhone');
       if(ph0&&localStorage.getItem('cusFid:'+ph0)!==zone.franchiseId){ setDoc(doc(db,'customers',ph0),{franchiseId:zone.franchiseId},{merge:true}).then(()=>localStorage.setItem('cusFid:'+ph0,zone.franchiseId)).catch(()=>{}); } } }catch(e){}
