@@ -32,10 +32,12 @@ const normPhone = (s) => { const d = String(s || '').replace(/\D/g, ''); return 
 const genOrderId = () => 'NM-' + String(Math.floor(1000 + Math.random() * 9000));
 const genGroupId = () => 'GRP-' + Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
 const txt = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+// ข้อความหลายบรรทัด (รายการที่ฝากซื้อของแต่ละร้าน) เก็บการขึ้นบรรทัดไว้
+const txtML = (s, n) => String(s ?? '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
 const int = (v, d, lo, hi) => { const n = Math.floor(Number(v)); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 
 // เรทเริ่มต้น (ใช้เมื่อผู้พัฒนายังไม่ได้ตั้ง settings/proxy)
-export const PROXY_DEFAULTS = { enabled: true, baseFee: 30, extraStoreFee: 20, maxStores: 3, maxLines: 20, allowCustom: true,
+export const PROXY_DEFAULTS = { enabled: true, baseFee: 30, extraStoreFee: 20, maxStores: 3, allowCustom: true,
   sendEnabled: true, sendBaseFee: 30, sendFreeKm: 3, sendPerKm: 8, sendMidFee: 10, sendBigFee: 30, sendMaxKm: 15 };
 export function proxyRate(s) {
   const d = s || {};
@@ -44,7 +46,6 @@ export function proxyRate(s) {
     baseFee: Math.max(0, Math.round(Number(d.baseFee ?? PROXY_DEFAULTS.baseFee)) || 0),
     extraStoreFee: Math.max(0, Math.round(Number(d.extraStoreFee ?? PROXY_DEFAULTS.extraStoreFee)) || 0),
     maxStores: int(d.maxStores, PROXY_DEFAULTS.maxStores, 1, 10),
-    maxLines: int(d.maxLines, PROXY_DEFAULTS.maxLines, 1, 50),
     allowCustom: d.allowCustom !== false,
     sendEnabled: d.sendEnabled !== false,
     sendBaseFee: Math.max(0, Math.round(Number(d.sendBaseFee ?? PROXY_DEFAULTS.sendBaseFee)) || 0),
@@ -174,16 +175,15 @@ export default async function handler(req, res) {
     if (!stores.length) throw new OrderError('bad_request', 'กรุณาเลือกหรือพิมพ์ชื่อร้านอย่างน้อย 1 ร้าน');
     if (stores.length > rate.maxStores) throw new OrderError('bad_request', 'เลือกได้ไม่เกิน ' + rate.maxStores + ' ร้านต่อครั้ง');
 
-    // รายการที่ฝากซื้อ (ข้อความอิสระ)
+    // รายการที่ฝากซื้อ: 1 ร้าน = 1 ช่องข้อความอิสระ (ทุกร้านที่เลือกต้องมีรายการ เพราะคิดค่าบริการต่อร้าน)
     const lines = [];
-    for (const it of (Array.isArray(b.items) ? b.items : [])) {
-      const name = txt(it?.name, 120); if (!name) continue;
-      const qty = int(it?.qty, 1, 1, 99);
-      const storeIdx = int(it?.store, 0, 0, stores.length - 1);
-      lines.push({ name, qty, price: 0, note: txt(it?.note, 200), store: stores[storeIdx].name, options: [] });
+    const given = Array.isArray(b.items) ? b.items : [];
+    for (let i = 0; i < stores.length; i++) {
+      const it = given.find(x => int(x?.store, -1, -1, 99) === i);
+      const name = txtML(it?.name, 600);
+      if (!name) throw new OrderError('bad_request', 'กรุณาเขียนรายการที่ฝากซื้อของร้าน ' + stores[i].name);
+      lines.push({ name, qty: 1, price: 0, note: '', store: stores[i].name, options: [] });
     }
-    if (!lines.length) throw new OrderError('bad_request', 'กรุณาใส่รายการที่ต้องการฝากซื้ออย่างน้อย 1 อย่าง');
-    if (lines.length > rate.maxLines) throw new OrderError('bad_request', 'ใส่ได้ไม่เกิน ' + rate.maxLines + ' รายการ');
 
     // ราคา: ล็อกตามเรทผู้พัฒนา (ไม่รับราคาจากลูกค้า)
     const fee = proxyFee(rate, stores.length);

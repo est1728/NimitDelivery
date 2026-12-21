@@ -505,7 +505,7 @@ window.onerror = function(msg, url, line, col, error){
     <div class="stitle">ฝากซื้อ (เรทเริ่มต้นของทั้งระบบ)</div>
     <div class="hint" style="margin-bottom:10px">ราคาฝากซื้อล็อกตามเรทนี้ที่เดียว แอดมินเขตตั้งได้แค่รายชื่อร้านกับการแสดงการ์ด ส่วนราคาแอดมินปรับเป็นรายออเดอร์ได้ที่หน้าออเดอร์ (ระบบเก็บเรทเริ่มต้นไว้ตรวจย้อนหลัง)</div>
     <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">ค่าฝากซื้อ 1 ร้าน (฿)</div><input class="inp" id="dPxBase" type="number" placeholder="30"></div><div style="flex:1"><div class="lbl">บวกเพิ่มต่อร้านถัดไป (฿)</div><input class="inp" id="dPxExtra" type="number" placeholder="20"></div></div>
-    <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">เลือกได้สูงสุด (ร้าน)</div><input class="inp" id="dPxMaxStores" type="number" placeholder="3"></div><div style="flex:1"><div class="lbl">รายการสูงสุดต่อครั้ง</div><input class="inp" id="dPxMaxLines" type="number" placeholder="20"></div></div>
+    <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">เลือกได้สูงสุด (ร้าน)</div><input class="inp" id="dPxMaxStores" type="number" placeholder="3"></div></div>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px"><input type="checkbox" id="dPxCustom" checked> ให้ลูกค้าพิมพ์ชื่อร้านเองได้</label>
     <div style="font-size:13px;font-weight:700;margin:14px 0 8px">ฝากส่ง (ส่งของไปให้ผู้รับ)</div>
     <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">ค่าเริ่มต้น (฿)</div><input class="inp" id="dSdBase" type="number" placeholder="30"></div><div style="flex:1"><div class="lbl">ระยะฟรี (กม.)</div><input class="inp" id="dSdFree" type="number" placeholder="3"></div><div style="flex:1"><div class="lbl">กม.ละ (฿)</div><input class="inp" id="dSdKm" type="number" placeholder="8"></div></div>
@@ -1194,14 +1194,14 @@ window.addDDelTier=function(){ dDelTiers.push({min:0,max:5,fee:9}); renderDDelTi
 window.savePxSettings=async function(){
   try{
     var n=function(id,d){ var v=parseFloat(document.getElementById(id).value); return isFinite(v)&&v>=0?Math.round(v):d; };
-    await setDoc(doc(db,'settings','proxy'),{baseFee:n('dPxBase',30),extraStoreFee:n('dPxExtra',20),maxStores:Math.max(1,n('dPxMaxStores',3)),maxLines:Math.max(1,n('dPxMaxLines',20)),allowCustom:document.getElementById('dPxCustom').checked,enabled:document.getElementById('dPxOn').checked,sendEnabled:document.getElementById('dSdOn').checked,sendBaseFee:n('dSdBase',30),sendFreeKm:n('dSdFree',3),sendPerKm:n('dSdKm',8),sendMidFee:n('dSdMid',10),sendBigFee:n('dSdBig',30),sendMaxKm:Math.max(1,n('dSdMax',15)),updatedAt:serverTimestamp()},{merge:true});
+    await setDoc(doc(db,'settings','proxy'),{baseFee:n('dPxBase',30),extraStoreFee:n('dPxExtra',20),maxStores:Math.max(1,n('dPxMaxStores',3)),allowCustom:document.getElementById('dPxCustom').checked,enabled:document.getElementById('dPxOn').checked,sendEnabled:document.getElementById('dSdOn').checked,sendBaseFee:n('dSdBase',30),sendFreeKm:n('dSdFree',3),sendPerKm:n('dSdKm',8),sendMidFee:n('dSdMid',10),sendBigFee:n('dSdBig',30),sendMaxKm:Math.max(1,n('dSdMax',15)),updatedAt:serverTimestamp()},{merge:true});
     toast('บันทึกเรทฝากซื้อแล้ว','ok');
   }catch(e){ toast('บันทึกไม่สำเร็จ: '+e.message,'er'); }
 };
 (async function(){
   try{ var sn=await getDoc(doc(db,'settings','proxy')); var d=sn.exists()?sn.data():{};
     document.getElementById('dPxBase').value=d.baseFee??30; document.getElementById('dPxExtra').value=d.extraStoreFee??20;
-    document.getElementById('dPxMaxStores').value=d.maxStores??3; document.getElementById('dPxMaxLines').value=d.maxLines??20;
+    document.getElementById('dPxMaxStores').value=d.maxStores??3;
     document.getElementById('dPxCustom').checked=d.allowCustom!==false; document.getElementById('dSdOn').checked=d.sendEnabled!==false; document.getElementById('dSdBase').value=d.sendBaseFee??30; document.getElementById('dSdFree').value=d.sendFreeKm??3; document.getElementById('dSdKm').value=d.sendPerKm??8; document.getElementById('dSdMid').value=d.sendMidFee??10; document.getElementById('dSdBig').value=d.sendBigFee??30; document.getElementById('dSdMax').value=d.sendMaxKm??15; document.getElementById('dPxOn').checked=d.enabled!==false; }catch(e){}
 })();
 window.saveDelSettings=async function(){
