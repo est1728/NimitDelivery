@@ -40,6 +40,12 @@ export default async function handler(req, res) {
     if (!(await rateLimit(ip))) return res.status(429).json({ ok: false, error: 'rate', message: 'สั่งถี่เกินไป รอสักครู่แล้วลองใหม่' });
 
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    // แอปเวอร์ชันเก่ากว่าที่ผู้พัฒนากำหนด (settings/app.minBuild) สั่งไม่ได้ (เว็บไม่ส่ง appBuild จึงไม่ถูกบังคับ)
+    if (b.appBuild != null) {
+      const as = await db.doc('settings/app').get();
+      const min = Number(as.exists ? as.data().minBuild : 0) || 0;
+      if (!(Number(b.appBuild) >= min)) throw new OrderError('update_required', 'กรุณาอัปเดตแอปเป็นเวอร์ชันล่าสุดก่อนสั่งซื้อ');
+    }
     const a = b.address || {};
     const phone = normPhone(a.phone);
     if (phone.length < 9) throw new OrderError('bad_request', 'ไม่พบเบอร์ลูกค้า');

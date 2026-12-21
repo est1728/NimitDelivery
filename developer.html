@@ -502,6 +502,12 @@ window.onerror = function(msg, url, line, col, error){
     <button class="savbtn" onclick="saveDelSettings()">บันทึกค่าส่งและส่วนแบ่ง</button>
   </div>
   <div class="card">
+    <div class="stitle">บังคับอัปเดตแอป</div>
+    <div class="hint" style="margin-bottom:10px">ใส่เลขบิลด์ต่ำสุดที่ยังใช้ได้ (เลขบิลด์ = ตัวเลขในชื่อ tag เช่น build-261 คือ 261 ซึ่งแสดงเป็นเวอร์ชัน 1.26.1) แอปที่เลขต่ำกว่านี้จะขึ้นหน้าบังคับอัปเดต และสั่งออเดอร์ไม่ได้ ใส่ 0 = ไม่บังคับ</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">แอปลูกค้า (build ต่ำสุด)</div><input class="inp" id="dMinCust" type="number" placeholder="0"></div><div style="flex:1"><div class="lbl">แอปไรเดอร์ (build ต่ำสุด)</div><input class="inp" id="dMinRider" type="number" placeholder="0"></div></div>
+    <button class="savbtn" onclick="saveMinBuild()">บันทึก</button>
+  </div>
+  <div class="card">
     <div class="stitle">ฝากซื้อ (เรทเริ่มต้นของทั้งระบบ)</div>
     <div class="hint" style="margin-bottom:10px">ราคาฝากซื้อล็อกตามเรทนี้ที่เดียว แอดมินเขตตั้งได้แค่รายชื่อร้านกับการแสดงการ์ด ส่วนราคาแอดมินปรับเป็นรายออเดอร์ได้ที่หน้าออเดอร์ (ระบบเก็บเรทเริ่มต้นไว้ตรวจย้อนหลัง)</div>
     <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">ค่าฝากซื้อ 1 ร้าน (฿)</div><input class="inp" id="dPxBase" type="number" placeholder="30"></div><div style="flex:1"><div class="lbl">บวกเพิ่มต่อร้านถัดไป (฿)</div><input class="inp" id="dPxExtra" type="number" placeholder="20"></div></div>
@@ -1191,6 +1197,17 @@ function renderDDelTiers(){
 window.updDDelTier=function(i,f,v){ if(dDelTiers[i]) dDelTiers[i][f]=parseFloat(v)||0; };
 window.delDDelTier=function(i){ dDelTiers.splice(i,1); renderDDelTiers(); };
 window.addDDelTier=function(){ dDelTiers.push({min:0,max:5,fee:9}); renderDDelTiers(); };
+window.saveMinBuild=async function(){
+  try{
+    var n=function(id){ var v=parseInt(document.getElementById(id).value,10); return isFinite(v)&&v>0?v:0; };
+    await setDoc(doc(db,'settings','app'),{minBuild:n('dMinCust'),minBuildRider:n('dMinRider'),updatedAt:serverTimestamp()},{merge:true});
+    toast('บันทึกแล้ว','ok');
+  }catch(e){ toast('บันทึกไม่สำเร็จ: '+e.message,'er'); }
+};
+(async function(){
+  try{ var sn=await getDoc(doc(db,'settings','app')); var d=sn.exists()?sn.data():{};
+    document.getElementById('dMinCust').value=d.minBuild||0; document.getElementById('dMinRider').value=d.minBuildRider||0; }catch(e){}
+})();
 window.savePxSettings=async function(){
   try{
     var n=function(id,d){ var v=parseFloat(document.getElementById(id).value); return isFinite(v)&&v>=0?Math.round(v):d; };
