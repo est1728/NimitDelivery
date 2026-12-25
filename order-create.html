@@ -426,11 +426,17 @@ window.openMenuSheet=function(){
     var menus=[];snap.forEach(d=>{var m=d.data();if(m.available!==false)menus.push({id:d.id,...m});});
     if(!menus.length){body.innerHTML='<div class="lt">ร้านนี้ยังไม่มีเมนู</div>';return;}
     window._menus = {};
-    body.innerHTML=menus.map(m=>{
-      var dp=calcPrice(m.price||0, m.gp||0);
-      window._menus[m.id]={id:m.id,name:m.name,price:m.price||0,gp:m.gp||0,optionGroups:m.optionGroups||[]};
-      var qty=Object.keys(selItems).filter(k=>k===m.id||k.startsWith(m.id+'_')).reduce((s,k)=>s+(selItems[k]?.qty||0),0);
-      return `<div class="m-row">
+    menus.forEach(m=>{ window._menus[m.id]={id:m.id,name:m.name,price:m.price||0,gp:m.gp||0,optionGroups:m.optionGroups||[]}; });
+    body.innerHTML='<input class="srch" id="menuSrch" placeholder="ค้นหาเมนู..." autocomplete="off"><div id="menuRows"></div>';
+    var rowsEl=document.getElementById('menuRows');
+    function drawMenus(q){
+      q=(q||'').trim().toLowerCase();
+      var list=q?menus.filter(m=>String(m.name||'').toLowerCase().includes(q)||String(m.category||'').toLowerCase().includes(q)):menus;
+      if(!list.length){rowsEl.innerHTML='<div class="lt">ไม่พบเมนูที่ค้นหา</div>';return;}
+      rowsEl.innerHTML=list.map(m=>{
+        var dp=calcPrice(m.price||0, m.gp||0);
+        var qty=Object.keys(selItems).filter(k=>k===m.id||k.startsWith(m.id+'_')).reduce((s,k)=>s+(selItems[k]?.qty||0),0);
+        return `<div class="m-row">
         <div class="m-inf" onclick="window.openMenuPopup('${m.id}')" style="cursor:pointer;flex:1">
           <div class="m-nm">${esc(m.name)}</div>
           <div class="m-pr">฿${dp}</div>
@@ -441,7 +447,10 @@ window.openMenuSheet=function(){
           <button class="q-btn" onclick="window.openMenuPopup('${m.id}')">+</button>
         </div>
       </div>`;
-    }).join('');
+      }).join('');
+    }
+    drawMenus('');
+    document.getElementById('menuSrch').addEventListener('input',function(){drawMenus(this.value);});
   }).catch(e=>{body.innerHTML='<div class="lt">'+e.message+'</div>';});
 };
 // POPUP
