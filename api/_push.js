@@ -89,6 +89,8 @@ export async function deliver({ tokens, title, body, orderId, url, type, test })
     // data-only: ให้ service worker (sw.js) เป็นตัวแสดงแจ้งเตือนเพียงทางเดียว กันเด้งซ้ำ 2 อัน (เดิมมีทั้งบล็อก notification ของ FCM และ sw แสดงซ้ำ)
     data: { title: String(title), body: String(body), orderId: String(orderId || ''), type: String(type || ''), url: String(url || '/track.html') },
     webpush: { headers: { Urgency: 'high', TTL: '120' } },
+    // แอป Android (ไรเดอร์/แอดมิน) ต้องได้ข้อความทันทีแม้ปิดแอปอยู่ — ถ้าไม่ตั้ง high เครื่องที่เข้าโหมดประหยัดไฟจะได้ช้าหรือไม่ได้เลย
+    android: { priority: 'high', ttl: 120 * 1000 },
   };
 
   try {
@@ -169,7 +171,7 @@ export async function notifyNewOrders(db, list, send = deliver) {
       const pick = (l) => l.filter(t => { if (used.has(t)) return false; used.add(t); return true; });
       const shopT = shopSnap.exists ? pick(tkOf(shopSnap.data())) : [];
       const riderP = pick(riderT), adminP = pick(adminT);
-      const base = { title: 'มีออเดอร์ใหม่เข้ามา 🔔', body: o.orderId + ' จาก ' + (o.shopName || 'ร้านค้า'), orderId: o.orderId };
+      const base = { title: 'มีออเดอร์ใหม่เข้ามา 🔔', body: o.orderId + ' จาก ' + (o.shopName || 'ร้านค้า'), orderId: o.orderId, type: 'new_order' };
       await Promise.all([
         shopT.length ? send({ ...base, tokens: shopT, url: '/shop-admin.html?id=' + encodeURIComponent(o.shopId) }) : null,
         riderP.length ? send({ ...base, tokens: riderP, url: '/rider.html' }) : null,
