@@ -17,6 +17,14 @@
         }
       ],
       "destination": "/blocked.html"
+    },
+    {
+      "source": "/shop/:slug",
+      "destination": "/api/shop-page?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     }
   ],
   "headers": [

@@ -92,3 +92,5 @@ Disallow: /developer.html
 Disallow: /franchise-hq.html
 Disallow: /franchise-dashboard.html
 Disallow: /api/
+
+Sitemap: https://nimitdelivery.vercel.app/sitemap.xml
