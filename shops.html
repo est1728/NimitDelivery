@@ -1274,14 +1274,13 @@ try{getDoc(doc(db,'settings','sideMenu')).then(function(sn){window._smCfg=sn.exi
       {n:'โซเชียล',i:'social',go:()=>{location.href='nimit-social.html'}},
       {n:'ที่อยู่จัดส่ง',i:'pin',go:()=>{location.href='login.html?mode=address&next=shops.html'}},
       {n:'การแจ้งเตือน',i:'bell',b:badge('notifBdg'),go:()=>{location.href='notifications.html'}},
-      {n:'ดาวน์โหลดแอป',i:'dl',go:()=>{location.href='download.html'}},
-      {n:standalone?'ติดตั้งแล้ว':'ติดตั้งแอป',i:'phone',off:!!standalone,go:()=>{installApp()}},
+      {n:'ติดตั้งแอป',i:'phone',hide:!!standalone,go:()=>{location.href='download.html'}},
       {n:'ออกจากระบบ',i:'out',go:()=>{doLogout()}}
     ];
   }
   function build(){
     const L=G('dsList');L.innerHTML='';
-    items().forEach(it=>{
+    items().filter(it=>!it.hide).forEach(it=>{
       const b=document.createElement('button');b.type='button';
       if(it.who!==undefined){b.className='who';b.tabIndex=-1;b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg><span></span>';b.lastChild.textContent=it.who||'เมนูของฉัน';L.appendChild(b);return}
       b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+IC[it.i]+'"/></svg><span></span>'+(it.b?'<b>'+it.b+'</b>':'');
