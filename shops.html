@@ -1225,13 +1225,14 @@ window.addEventListener('scroll',()=>{
 })();
 
 /* ===================== SIDEBAR ===================== */
+try{getDoc(doc(db,'settings','sideMenu')).then(function(sn){window._smCfg=sn.exists()?sn.data():{}}).catch(function(){})}catch(e){}
 (function(){
   const G=id=>document.getElementById(id),lerp=(a,b,t)=>a+(b-a)*t;
   const seg=(t,a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
   const lin=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
   const jelly=x=>x>=1?1:1-Math.exp(-7*x)*Math.cos(9*x);
   const set=(id,o)=>{const e=typeof id==='string'?G(id):id;for(const k in o)e.setAttribute(k,o[k])};
-  const W=240,CXF=156,AF=78,BF=122,START=W-12,EDGE=W+6;
+  let W=240,H=460,CY=230,CXF=156,AF=78,BF=122,START=W-12,EDGE=W+6,SC=1;
   const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   let t=0,target=0,last=0,running=false,isOpen=false;
   const IC={
@@ -1246,6 +1247,19 @@ window.addEventListener('scroll',()=>{
     phone:'M8 3h8v18H8zM11 18h2',
     out:'M9 4H5v16h4M16 8l4 4-4 4M20 12H9'
   };
+  // ขนาดกล่อง/สเกล ตั้งได้จากหน้าผู้พัฒนา (settings/sideMenu: w, h, scale%)
+  function layout(){
+    const c=window._smCfg||{};
+    const w=Math.min(260,Math.max(150,+c.w||190)),h=Math.min(440,Math.max(220,+c.h||300));
+    SC=Math.min(1.4,Math.max(.8,(+c.scale||100)/100));
+    AF=w/2;BF=h/2;W=2*AF+84;H=h+120;CY=H/2;CXF=W-6-AF;START=W-12;EDGE=W+6;
+    const side=G('dsSide');side.style.width=W+'px';side.style.height=H+'px';side.style.marginTop=(-H/2)+'px';
+    const sv=side.querySelector('svg.ds-g');sv.setAttribute('width',W);sv.setAttribute('height',H);sv.setAttribute('viewBox','0 0 '+W+' '+H);
+    const fl=G('dsGoo');fl.setAttribute('width',W+60);fl.setAttribute('height',H+40);
+    G('dsUp').setAttribute('cx',CXF);G('dsDown').setAttribute('cx',CXF);
+    const L=G('dsList');L.style.left=(CXF-AF)+'px';L.style.top=(CY-BF+6)+'px';L.style.width=(2*AF)+'px';L.style.height=(2*BF-12)+'px';
+    const ub=G('dsUpB'),db2=G('dsDownB');ub.style.left=db2.style.left=(CXF-40)+'px';ub.style.top=(CY-BF-28-22)+'px';db2.style.top=(CY+BF+28-22)+'px';
+  }
   function badge(id){const e=G(id);const n=e?parseInt(e.textContent,10)||0:0;return n>0?(n>99?'99+':String(n)):''}
   function items(){
     const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1292,24 +1306,24 @@ window.addEventListener('scroll',()=>{
     const time=now/1000;
     const pull=seg(t,0,.3),tall=lin(t,.46,.72),sq=seg(t,.68,.82),snap=jelly(lin(t,.68,1));
     const k=1-seg(t,.18,.38),z=60*(.4+.6*k),p=26*k+Math.sin(time*2.5)*2*k;
-    set('dsHill',{d:k?`M${EDGE} ${230-z}C${W} ${230-z/2} ${W-p} ${230-z*.45} ${W-p} 230C${W-p} ${230+z*.45} ${W} ${230+z/2} ${EDGE} ${230+z}Z`:''});
+    set('dsHill',{d:k?`M${EDGE} ${CY-z}C${W} ${CY-z/2} ${W-p} ${CY-z*.45} ${W-p} ${CY}C${W-p} ${CY+z*.45} ${W} ${CY+z/2} ${EDGE} ${CY+z}Z`:''});
     const cx=lerp(START,CXF,jelly(lin(t,0,.36)));
     const jig=Math.sin(lin(t,.22,.5)*Math.PI*3)*6*(1-lin(t,.22,.5));
     let a=lerp(lerp(12,42,pull),30,seg(tall,0,1))+jig;
-    let b=lerp(lerp(12,42,pull),130,seg(tall,0,1))-jig;
+    let b=lerp(lerp(12,42,pull),BF+8,seg(tall,0,1))-jig;
     a=lerp(a,AF,snap);b=lerp(b,BF,snap);
-    set('dsBody',{d:t>.01?blob(cx,230,a,b,lerp(2,40,sq),2.5*seg(t,.05,.2)*(1-sq),time):''});
+    set('dsBody',{d:t>.01?blob(cx,CY,a,b,lerp(2,40,sq),2.5*seg(t,.05,.2)*(1-sq),time):''});
     const split=seg(t,.56,.76),r=15*seg(t,.54,.62)*(1-seg(t,.77,.88));
-    set('dsUp',{cy:230-lerp(100,160,split),r});set('dsDown',{cy:230+lerp(100,160,split),r});
-    const c=jelly(lin(t,.8,1)),show=t>.8,w=18*c,h=7*c;
-    set('dsCu',{d:show?`M${CXF-w} ${80+h}L${CXF} ${80-h}L${CXF+w} ${80+h}`:''});
-    set('dsCd',{d:show?`M${CXF-w} ${380-h}L${CXF} ${380+h}L${CXF+w} ${380-h}`:''});
+    set('dsUp',{cy:CY-lerp(BF*.82,BF*1.31,split),r});set('dsDown',{cy:CY+lerp(BF*.82,BF*1.31,split),r});
+    const c=jelly(lin(t,.8,1)),show=t>.8,w=18*c,h=7*c,yu=CY-BF-28,yd=CY+BF+28;
+    set('dsCu',{d:show?`M${CXF-w} ${yu+h}L${CXF} ${yu-h}L${CXF+w} ${yu+h}`:''});
+    set('dsCd',{d:show?`M${CXF-w} ${yd-h}L${CXF} ${yd+h}L${CXF+w} ${yd-h}`:''});
     set('dsBlur',{stdDeviation:8*seg(t,.02,.14)*(1-sq)});
     if(t>.02&&sq<.98)set('dsSlime',{filter:'url(#dsGoo)'});else G('dsSlime').removeAttribute('filter');
     const rg=seg(t,.18,.34)*(1-seg(t,.6,.74));
-    set('dsRing',{opacity:rg,transform:`translate(${cx} 230) rotate(${time*90}) scale(${.6+.4*rg})`});
+    set('dsRing',{opacity:rg,transform:`translate(${cx} ${CY}) rotate(${time*90}) scale(${.6+.4*rg})`});
     const f=lin(t,.82,1),g=f*26;
-    set('dsFlash',{x:CXF-AF-g,y:108-g,width:AF*2+g*2,height:244+g*2,opacity:t>.82?1-f:0});
+    set('dsFlash',{x:CXF-AF-g,y:CY-BF-g,width:AF*2+g*2,height:BF*2+g*2,opacity:t>.82?1-f:0});
     G('dsOv').style.opacity=Math.min(1,t*1.6);
     for(const id of ['dsList','dsUpB','dsDownB']){G(id).style.opacity=seg(t,.9,1);G(id).classList.toggle('off',t<.9)}
   }
@@ -1332,11 +1346,11 @@ window.addEventListener('scroll',()=>{
         {duration:600+Math.random()*400,delay:Math.random()*250,fill:'backwards'}).onfinish=()=>e.remove();
     }
   }
-  const fit=()=>{G('dsSide').style.transform=`scale(${Math.min(1,innerHeight/470)})`};
+  const fit=()=>{G('dsSide').style.transform=`scale(${Math.min(SC,innerHeight/(H+10))})`};
   function go(v){
     target=v;
     if(v){
-      isOpen=true;build();fit();
+      isOpen=true;layout();build();fit();
       G('dsSide').style.display='block';G('dsOv').style.display='block';G('dsSide').setAttribute('aria-hidden','false');
       document.documentElement.classList.add('sb-lock');sparks();
     }else{

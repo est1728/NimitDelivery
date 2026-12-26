@@ -508,6 +508,12 @@ window.onerror = function(msg, url, line, col, error){
     <button class="savbtn" onclick="saveMinBuild()">บันทึก</button>
   </div>
   <div class="card">
+    <div class="stitle">เมนูข้าง (หน้าช้อป เว็บ+แอป)</div>
+    <div class="hint" style="margin-bottom:10px">ปรับขนาดกล่องเมนูหยดน้ำ ค่าเริ่มต้น กว้าง 190 สูง 300 สเกล 100% ลูกค้าเห็นค่าใหม่ตอนเปิดหน้าใหม่ (ถ้าจอเตี้ยกว่ากล่อง ระบบย่อให้พอดีอัตโนมัติ)</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">กว้าง (150-260)</div><input class="inp" id="dSmW" type="number" placeholder="190"></div><div style="flex:1"><div class="lbl">สูง (220-440)</div><input class="inp" id="dSmH" type="number" placeholder="300"></div><div style="flex:1"><div class="lbl">สเกล % (80-140)</div><input class="inp" id="dSmS" type="number" placeholder="100"></div></div>
+    <button class="savbtn" onclick="saveSideMenu()">บันทึก</button>
+  </div>
+  <div class="card">
     <div class="stitle">ฝากซื้อ (เรทเริ่มต้นของทั้งระบบ)</div>
     <div class="hint" style="margin-bottom:10px">ราคาฝากซื้อล็อกตามเรทนี้ที่เดียว แอดมินเขตตั้งได้แค่รายชื่อร้านกับการแสดงการ์ด ส่วนราคาแอดมินปรับเป็นรายออเดอร์ได้ที่หน้าออเดอร์ (ระบบเก็บเรทเริ่มต้นไว้ตรวจย้อนหลัง)</div>
     <div style="display:flex;gap:8px;margin-bottom:12px"><div style="flex:1"><div class="lbl">ค่าฝากซื้อ 1 ร้าน (฿)</div><input class="inp" id="dPxBase" type="number" placeholder="30"></div><div style="flex:1"><div class="lbl">บวกเพิ่มต่อร้านถัดไป (฿)</div><input class="inp" id="dPxExtra" type="number" placeholder="20"></div></div>
@@ -1197,6 +1203,19 @@ function renderDDelTiers(){
 window.updDDelTier=function(i,f,v){ if(dDelTiers[i]) dDelTiers[i][f]=parseFloat(v)||0; };
 window.delDDelTier=function(i){ dDelTiers.splice(i,1); renderDDelTiers(); };
 window.addDDelTier=function(){ dDelTiers.push({min:0,max:5,fee:9}); renderDDelTiers(); };
+window.saveSideMenu=async function(){
+  try{
+    var n=function(id,lo,hi,df){ var v=parseInt(document.getElementById(id).value,10); if(!isFinite(v)) return df; return Math.min(hi,Math.max(lo,v)); };
+    var d={w:n('dSmW',150,260,190),h:n('dSmH',220,440,300),scale:n('dSmS',80,140,100),updatedAt:serverTimestamp()};
+    await setDoc(doc(db,'settings','sideMenu'),d,{merge:true});
+    document.getElementById('dSmW').value=d.w;document.getElementById('dSmH').value=d.h;document.getElementById('dSmS').value=d.scale;
+    toast('บันทึกแล้ว','ok');
+  }catch(e){ toast('บันทึกไม่สำเร็จ: '+e.message,'er'); }
+};
+(async function(){
+  try{ var sn=await getDoc(doc(db,'settings','sideMenu')); var d=sn.exists()?sn.data():{};
+    document.getElementById('dSmW').value=d.w||190;document.getElementById('dSmH').value=d.h||300;document.getElementById('dSmS').value=d.scale||100; }catch(e){}
+})();
 window.saveMinBuild=async function(){
   try{
     var n=function(id){ var v=parseInt(document.getElementById(id).value,10); return isFinite(v)&&v>0?v:0; };
