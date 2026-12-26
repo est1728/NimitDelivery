@@ -116,6 +116,27 @@ a{color:inherit;}
 .srch input::placeholder{color:var(--ink-300);}
 .srch-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:none;stroke:#94A0B8;stroke-width:2;stroke-linecap:round;pointer-events:none;}
 
+/* ===== SIDEBAR (หยดน้ำ → กล่องเมนู) — ปุ่มเปิดคือปุ่มเมนูเดิมที่หัวหน้า; .sidebar/.sb-overlay เดิมซ่อนไว้เป็นที่เก็บข้อความให้สคริปต์เก่า ===== */
+.sidebar,.sb-overlay{display:none!important}
+html.sb-lock,html.sb-lock body{overflow:hidden!important;overscroll-behavior:none}
+#dsOv{position:fixed;inset:0;z-index:500;background:rgba(7,27,61,.5);opacity:0;display:none;touch-action:none}
+#dsSide{position:fixed;right:0;top:50%;width:240px;height:460px;margin-top:-230px;transform-origin:right center;z-index:501;display:none}
+#dsSide svg.ds-g{overflow:visible;display:block}
+#dsSide button{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dsSide button:focus-visible{outline:2px solid #0C4AA6}
+#dsSide .abs{position:absolute}
+#dsSide .arrow{left:116px;width:80px;height:44px}
+#dsList{left:78px;top:114px;width:156px;height:232px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;color:#0A2E66;touch-action:pan-y}
+#dsList::-webkit-scrollbar{display:none}
+#dsList button{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 12px;text-align:left;font-family:inherit;font-size:13px;font-weight:600;position:relative}
+#dsList button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dsList button[aria-current=true]{background:#0C4AA6;color:#fff}
+#dsList button:disabled{opacity:.5}
+#dsList button.who{height:40px;font-size:11.5px;font-weight:500;color:#4A6A9E;cursor:default}
+#dsList button b{min-width:16px;height:16px;border-radius:9px;background:#DC2626;color:#fff;font-size:9.5px;line-height:16px;text-align:center;padding:0 4px;font-weight:700}
+#dsList svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ds-spark{position:fixed;width:10px;height:10px;background:#9CC4FF;pointer-events:none;z-index:502;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#dsSide .off{visibility:hidden}
 /* ===== SIDEBAR ===== */
 .sb-overlay{position:fixed;inset:0;background:rgba(7,27,61,.45);z-index:500;display:none;}
 .sb-overlay.show{display:block;animation:fadeIn .2s ease;}
@@ -901,6 +922,26 @@ html[data-theme="halloween"] .pin .srch,html[data-theme="loykrathong"] .pin .src
     </div>
   </div>
 
+  <!-- SIDEBAR หยดน้ำ (สร้างรายการด้วยสคริปต์ตอนเปิด) -->
+  <div id="dsOv" onclick="closeSidebar()"></div>
+  <div id="dsSide" role="dialog" aria-label="เมนู" aria-hidden="true">
+    <svg class="ds-g" width="240" height="460" viewBox="0 0 240 460" aria-hidden="true">
+      <defs><filter id="dsGoo" filterUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="500" color-interpolation-filters="sRGB">
+        <feGaussianBlur id="dsBlur" stdDeviation="8"/>
+        <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/>
+      </filter></defs>
+      <g id="dsRing" fill="none" stroke="#7FB0FF" opacity="0"><circle r="58" stroke-dasharray="2 9" stroke-width="4"/><circle r="70" stroke-dasharray="60 26"/></g>
+      <g style="filter:drop-shadow(0 0 10px rgba(79,142,255,.7))">
+        <g id="dsSlime" fill="#EAF2FF"><path id="dsHill"/><path id="dsBody"/><circle id="dsUp" cx="156"/><circle id="dsDown" cx="156"/></g>
+        <g fill="none" stroke="#EAF2FF" stroke-width="3" stroke-linecap="round"><path id="dsCu"/><path id="dsCd"/></g>
+      </g>
+      <rect id="dsFlash" fill="none" stroke="#fff" opacity="0"/>
+    </svg>
+    <button id="dsUpB" class="abs arrow off" style="top:58px" aria-label="เลื่อนขึ้น"></button>
+    <nav id="dsList" class="abs off"></nav>
+    <button id="dsDownB" class="abs arrow off" style="top:358px" aria-label="เลื่อนลง"></button>
+  </div>
+
   <!-- PANEL: rounded sheet over the header background -->
   <div class="panel" id="panel">
   <div class="lk-sky" aria-hidden="true"><i class="lk-st" style="left:12%;top:8%"></i><i class="lk-st" style="left:44%;top:3%;animation-delay:1s"></i><i class="lk-st" style="left:78%;top:10%;animation-delay:.5s"></i><i class="lk-lan s1"></i><i class="lk-lan s2"></i><i class="lk-lan s3"></i><i class="lk-lan s4"></i><i class="lk-lan s5"></i><i class="lk-lan s6"></i></div>
@@ -1184,8 +1225,135 @@ window.addEventListener('scroll',()=>{
 })();
 
 /* ===================== SIDEBAR ===================== */
-function openSidebar(){document.getElementById('sbOverlay').classList.add('show');document.getElementById('sidebar').classList.add('open');}
-function closeSidebar(){document.getElementById('sbOverlay').classList.remove('show');document.getElementById('sidebar').classList.remove('open');}
+(function(){
+  const G=id=>document.getElementById(id),lerp=(a,b,t)=>a+(b-a)*t;
+  const seg=(t,a,b)=>{const x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
+  const lin=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+  const jelly=x=>x>=1?1:1-Math.exp(-7*x)*Math.cos(9*x);
+  const set=(id,o)=>{const e=typeof id==='string'?G(id):id;for(const k in o)e.setAttribute(k,o[k])};
+  const W=240,CXF=156,AF=78,BF=122,START=W-12,EDGE=W+6;
+  const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let t=0,target=0,last=0,running=false,isOpen=false;
+  const IC={
+    home:'M3 11l9-8 9 8M6 9v11h12V9',
+    orders:'M12 7v5l3 2M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0',
+    cart:'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',
+    coupon:'M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 1 0-8V6H3zM14 6v12',
+    social:'M3 5h18v12H8l-5 4z',
+    pin:'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+    bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
+    dl:'M12 4v11M7 11l5 5 5-5M5 20h14',
+    phone:'M8 3h8v18H8zM11 18h2',
+    out:'M9 4H5v16h4M16 8l4 4-4 4M20 12H9'
+  };
+  function badge(id){const e=G(id);const n=e?parseInt(e.textContent,10)||0:0;return n>0?(n>99?'99+':String(n)):''}
+  function items(){
+    const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+    const who=(G('sbSub')&&G('sbSub').textContent)||'';
+    // เหมือนแถบล่างทุกปุ่ม + เมนูเดิมของหน้า (ที่อยู่ / แจ้งเตือน / ดาวน์โหลด / ติดตั้ง / ออกจากระบบ)
+    return [
+      {who:who},
+      {n:'หน้าหลัก',i:'home',cur:1,go:()=>{}},
+      {n:'ประวัติ',i:'orders',go:()=>{location.href='orders.html'}},
+      {n:'ตะกร้า',i:'cart',b:badge('cartBdg'),go:()=>{location.href='cart.html'}},
+      {n:'คูปอง',i:'coupon',go:()=>{location.href='coupon.html'}},
+      {n:'โซเชียล',i:'social',go:()=>{location.href='nimit-social.html'}},
+      {n:'ที่อยู่จัดส่ง',i:'pin',go:()=>{location.href='login.html?mode=address&next=shops.html'}},
+      {n:'การแจ้งเตือน',i:'bell',b:badge('notifBdg'),go:()=>{location.href='notifications.html'}},
+      {n:'ดาวน์โหลดแอป',i:'dl',go:()=>{location.href='download.html'}},
+      {n:standalone?'ติดตั้งแล้ว':'ติดตั้งแอป',i:'phone',off:!!standalone,go:()=>{installApp()}},
+      {n:'ออกจากระบบ',i:'out',go:()=>{doLogout()}}
+    ];
+  }
+  function build(){
+    const L=G('dsList');L.innerHTML='';
+    items().forEach(it=>{
+      const b=document.createElement('button');b.type='button';
+      if(it.who!==undefined){b.className='who';b.tabIndex=-1;b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg><span></span>';b.lastChild.textContent=it.who||'เมนูของฉัน';L.appendChild(b);return}
+      b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+IC[it.i]+'"/></svg><span></span>'+(it.b?'<b>'+it.b+'</b>':'');
+      b.querySelector('span').textContent=it.n;
+      if(it.cur)b.setAttribute('aria-current','true');
+      if(it.off)b.disabled=true;
+      b.onclick=()=>{closeSidebar();if(!it.cur)setTimeout(it.go,it.off?0:140)};
+      L.appendChild(b);
+    });
+    L.scrollTop=0;
+  }
+  function blob(cx,cy,a,b,n,wave,time){
+    let d='';
+    for(let i=0;i<72;i++){
+      const q=i/72*Math.PI*2,c=Math.cos(q),s=Math.sin(q);
+      const w=wave*(Math.sin(q*3+time*5)+.5*Math.sin(q*2-time*7));
+      d+=(i?'L':'M')+(cx+a*Math.sign(c)*Math.abs(c)**(2/n)+c*w).toFixed(1)+' '+(cy+b*Math.sign(s)*Math.abs(s)**(2/n)+s*w).toFixed(1);
+    }
+    return d+'Z';
+  }
+  function render(now){
+    const time=now/1000;
+    const pull=seg(t,0,.3),tall=lin(t,.46,.72),sq=seg(t,.68,.82),snap=jelly(lin(t,.68,1));
+    const k=1-seg(t,.18,.38),z=60*(.4+.6*k),p=26*k+Math.sin(time*2.5)*2*k;
+    set('dsHill',{d:k?`M${EDGE} ${230-z}C${W} ${230-z/2} ${W-p} ${230-z*.45} ${W-p} 230C${W-p} ${230+z*.45} ${W} ${230+z/2} ${EDGE} ${230+z}Z`:''});
+    const cx=lerp(START,CXF,jelly(lin(t,0,.36)));
+    const jig=Math.sin(lin(t,.22,.5)*Math.PI*3)*6*(1-lin(t,.22,.5));
+    let a=lerp(lerp(12,42,pull),30,seg(tall,0,1))+jig;
+    let b=lerp(lerp(12,42,pull),130,seg(tall,0,1))-jig;
+    a=lerp(a,AF,snap);b=lerp(b,BF,snap);
+    set('dsBody',{d:t>.01?blob(cx,230,a,b,lerp(2,40,sq),2.5*seg(t,.05,.2)*(1-sq),time):''});
+    const split=seg(t,.56,.76),r=15*seg(t,.54,.62)*(1-seg(t,.77,.88));
+    set('dsUp',{cy:230-lerp(100,160,split),r});set('dsDown',{cy:230+lerp(100,160,split),r});
+    const c=jelly(lin(t,.8,1)),show=t>.8,w=18*c,h=7*c;
+    set('dsCu',{d:show?`M${CXF-w} ${80+h}L${CXF} ${80-h}L${CXF+w} ${80+h}`:''});
+    set('dsCd',{d:show?`M${CXF-w} ${380-h}L${CXF} ${380+h}L${CXF+w} ${380-h}`:''});
+    set('dsBlur',{stdDeviation:8*seg(t,.02,.14)*(1-sq)});
+    if(t>.02&&sq<.98)set('dsSlime',{filter:'url(#dsGoo)'});else G('dsSlime').removeAttribute('filter');
+    const rg=seg(t,.18,.34)*(1-seg(t,.6,.74));
+    set('dsRing',{opacity:rg,transform:`translate(${cx} 230) rotate(${time*90}) scale(${.6+.4*rg})`});
+    const f=lin(t,.82,1),g=f*26;
+    set('dsFlash',{x:CXF-AF-g,y:108-g,width:AF*2+g*2,height:244+g*2,opacity:t>.82?1-f:0});
+    G('dsOv').style.opacity=Math.min(1,t*1.6);
+    for(const id of ['dsList','dsUpB','dsDownB']){G(id).style.opacity=seg(t,.9,1);G(id).classList.toggle('off',t<.9)}
+  }
+  function loop(now){
+    const dt=Math.min(40,now-(last||now));last=now;
+    const step=dt/(calm()?1:target?900:600);
+    t=target>t?Math.min(target,t+step):Math.max(target,t-step);
+    render(now);
+    if(t<=0&&target===0){running=false;last=0;G('dsSide').style.display='none';G('dsOv').style.display='none';return}
+    requestAnimationFrame(loop);
+  }
+  function sparks(){
+    if(calm())return;
+    const box=G('dsSide').getBoundingClientRect();
+    for(let i=0;i<24;i++){
+      const e=document.createElement('i');e.className='ds-spark';
+      e.style.left=box.right-box.width*.4+'px';e.style.top=box.top+box.height/2+'px';document.body.append(e);
+      const q=Math.random()*6.3,d=50+Math.random()*110;
+      e.animate([{transform:'scale(0)',opacity:1},{transform:`translate(${Math.cos(q)*d*.5}px,${Math.sin(q)*d}px) scale(1.2)`,opacity:1},{transform:`translate(${Math.cos(q+1.4)*d*.7}px,${Math.sin(q+1.4)*d*1.4}px) scale(0)`,opacity:0}],
+        {duration:600+Math.random()*400,delay:Math.random()*250,fill:'backwards'}).onfinish=()=>e.remove();
+    }
+  }
+  const fit=()=>{G('dsSide').style.transform=`scale(${Math.min(1,innerHeight/470)})`};
+  function go(v){
+    target=v;
+    if(v){
+      isOpen=true;build();fit();
+      G('dsSide').style.display='block';G('dsOv').style.display='block';G('dsSide').setAttribute('aria-hidden','false');
+      document.documentElement.classList.add('sb-lock');sparks();
+    }else{
+      isOpen=false;G('dsSide').setAttribute('aria-hidden','true');document.documentElement.classList.remove('sb-lock');
+    }
+    if(!running){running=true;requestAnimationFrame(loop)}
+  }
+  window.openSidebar=function(){if(!isOpen)go(1)};
+  window.closeSidebar=function(){if(isOpen)go(0)};
+  G('dsUpB').onclick=()=>G('dsList').scrollBy({top:-92,behavior:'smooth'});
+  G('dsDownB').onclick=()=>G('dsList').scrollBy({top:92,behavior:'smooth'});
+  // เมนูเปิดอยู่: พื้นหลังเลื่อนไม่ได้ (ล็อกทั้ง html + กันนิ้วลากบนฉากทึบ/ตัวเมนู ยกเว้นในรายการที่เลื่อนเองได้)
+  document.addEventListener('touchmove',e=>{if(isOpen&&!G('dsList').contains(e.target))e.preventDefault()},{passive:false});
+  document.addEventListener('wheel',e=>{if(isOpen&&!G('dsList').contains(e.target))e.preventDefault()},{passive:false});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen)go(0)});
+  addEventListener('resize',()=>{if(isOpen)fit()});
+})();
 function handleLoginChip(){
   const cd=JSON.parse(localStorage.getItem('customerData')||'{}');
   const phone = cd.phone || localStorage.getItem('customerPhone');
@@ -2165,7 +2333,7 @@ window.goAd=goAd;
 window.handleLoginChip=handleLoginChip;
 window.installApp=installApp;
 window.navBounce=navBounce;
-window.openSidebar=openSidebar;
+
 window.pick=pick;
 window.toast=toast;
 window.toggleFav=toggleFav;
