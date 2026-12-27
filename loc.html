@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ขอตำแหน่งเพื่อการจัดส่ง | Nimit Delivery</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;background:linear-gradient(160deg,#0c4aa6,#0a2f6e);color:#0f172a}
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:100%;max-width:360px;background:#fff;border-radius:24px;padding:26px 22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.35);text-align:center}
+.ic{width:64px;height:64px;border-radius:50%;background:#e8f0fe;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.ic svg{width:32px;height:32px;fill:#0c4aa6}
+.ic.ok{background:#dcfce7}.ic.ok svg{fill:#16a34a}
+.ic.er{background:#fee2e2}.ic.er svg{fill:#dc2626}
+h1{font-size:19px;margin:0 0 8px;font-weight:800}
+p{margin:0 0 18px;line-height:1.65;color:#475569;font-size:14.5px}
+.row{display:flex;gap:10px}
+button{flex:1;height:48px;border:none;border-radius:14px;font-size:15.5px;font-weight:800;cursor:pointer}
+.b1{background:#0c4aa6;color:#fff}.b2{background:#eef2f7;color:#334155}
+button:disabled{opacity:.6}
+.spin{width:26px;height:26px;border:3px solid #dbe5f5;border-top-color:#0c4aa6;border-radius:50%;animation:s 1s linear infinite;margin:0 auto 14px}
+@keyframes s{to{transform:rotate(360deg)}}
+.sm{font-size:12.5px;color:#64748b;margin-top:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="card" id="card"></div></div>
+<script>
+(function(){
+  var card=document.getElementById('card');
+  var PIN='<svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+  var OK='<svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+  var ERR='<svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+  var token=(location.pathname.match(/\/l\/([a-f0-9]{16})/)||[])[1]||new URLSearchParams(location.search).get('t')||'';
+  function api(body){
+    return fetch('/api/location-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return {ok:false,error:'server'};});})
+      .catch(function(){return {ok:false,error:'network'};});
+  }
+  function show(cls,icon,title,text,btns,small){
+    card.innerHTML='<div class="ic '+cls+'">'+icon+'</div><h1>'+title+'</h1><p>'+text+'</p>'+(btns||'')+(small?'<div class="sm">'+small+'</div>':'');
+  }
+  function busy(text){ card.innerHTML='<div class="spin"></div><h1>'+text+'</h1><p>กรุณารอสักครู่</p>'; }
+  function ask(){
+    show('',PIN,'ขออนุญาตใช้ตำแหน่งของคุณ','ร้านขออนุญาตขอตำแหน่งปัจจุบันของคุณ เพื่อให้ไรเดอร์นำอาหารมาส่งถึงจุดที่คุณอยู่ ตำแหน่งนี้ใช้เพื่อการจัดส่งออเดอร์นี้เท่านั้น',
+      '<div class="row"><button class="b2" id="no">ยกเลิก</button><button class="b1" id="yes">อนุญาต</button></div>');
+    document.getElementById('no').onclick=function(){
+      show('',PIN,'ยกเลิกแล้ว','ร้านยังไม่ได้รับตำแหน่งของคุณ ถ้าเปลี่ยนใจ กดปุ่มด้านล่างได้เลย','<div class="row"><button class="b1" id="again">ขออนุญาตอีกครั้ง</button></div>');
+      document.getElementById('again').onclick=ask;
+    };
+    document.getElementById('yes').onclick=getPos;
+  }
+  function fail(title,text){
+    show('er',ERR,title,text,'<div class="row"><button class="b1" id="retry">ลองอีกครั้ง</button></div>');
+    document.getElementById('retry').onclick=getPos;
+  }
+  function getPos(){
+    if(!navigator.geolocation){ show('er',ERR,'อุปกรณ์ไม่รองรับ','เบราว์เซอร์นี้ดึงตำแหน่งไม่ได้ ลองเปิดลิงก์ใน Chrome หรือ Safari หรือแจ้งที่อยู่กับร้านโดยตรง'); return; }
+    busy('กำลังดึงตำแหน่ง...');
+    navigator.geolocation.getCurrentPosition(function(p){
+      busy('กำลังส่งตำแหน่งให้ร้าน...');
+      api({action:'submit',token:token,lat:p.coords.latitude,lng:p.coords.longitude,accuracy:p.coords.accuracy}).then(function(r){
+        if(r&&r.ok){ show('ok',OK,'ขอตำแหน่งสำเร็จแล้ว','ร้านได้รับตำแหน่งของคุณแล้ว ไรเดอร์จะนำอาหารไปส่งตามจุดนี้ ปิดหน้านี้ได้เลย'); }
+        else if(r&&r.error==='expired'){ show('er',ERR,'ลิงก์หมดอายุ','กรุณาแจ้งร้านเพื่อขอลิงก์ใหม่'); }
+        else if(r&&r.error==='too_many_submits'){ show('er',ERR,'ส่งครบจำนวนครั้งแล้ว','กรุณาแจ้งร้านเพื่อขอลิงก์ใหม่'); }
+        else { fail('ส่งตำแหน่งไม่สำเร็จ','ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง'); }
+      });
+    },function(e){
+      if(e&&e.code===1) fail('ยังไม่ได้รับอนุญาต','กรุณาเปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์นี้ในการตั้งค่าเครื่อง แล้วกดลองอีกครั้ง');
+      else if(e&&e.code===3) fail('ดึงตำแหน่งนานเกินไป','ลองออกไปที่โล่งหรือเปิด GPS แล้วกดลองอีกครั้ง');
+      else fail('ดึงตำแหน่งไม่ได้','เปิด GPS ของเครื่องแล้วกดลองอีกครั้ง');
+    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  }
+  if(!/^[a-f0-9]{16}$/.test(token)){ show('er',ERR,'ลิงก์ไม่ถูกต้อง','กรุณาแจ้งร้านเพื่อขอลิงก์ใหม่'); return; }
+  busy('กำลังตรวจสอบลิงก์...');
+  api({action:'info',token:token}).then(function(r){
+    if(r&&r.ok) ask();
+    else if(r&&r.error==='expired') show('er',ERR,'ลิงก์หมดอายุ','กรุณาแจ้งร้านเพื่อขอลิงก์ใหม่');
+    else if(r&&r.error==='network') show('er',ERR,'เชื่อมต่อไม่ได้','ตรวจสอบอินเทอร์เน็ตแล้วเปิดลิงก์อีกครั้ง');
+    else show('er',ERR,'ลิงก์ไม่ถูกต้อง','กรุณาแจ้งร้านเพื่อขอลิงก์ใหม่');
+  });
+})();
+</script>
+</body>
+</html>

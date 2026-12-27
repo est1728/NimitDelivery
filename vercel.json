@@ -25,6 +25,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
+    },
+    {
+      "source": "/l/:token",
+      "destination": "/loc.html"
     }
   ],
   "headers": [

@@ -716,6 +716,7 @@ document.addEventListener('DOMContentLoaded', window._updateInstallBtn);
     <div class="dr"><span class="drl">ชื่อ</span><span class="drv" id="dtCusName">-</span></div>
     <div class="dr"><span class="drl">โทร</span><span class="drv" id="dtCusPhone">-</span></div>
     <div class="dr"><span class="drl">ที่จัดส่ง</span><span class="drv" id="dtCusAddr">-</span></div>
+    <div class="dr" id="dtCusLocRow" style="display:none"><span class="drl" style="color:var(--green)">พิกัดที่ลูกค้าส่ง</span><span class="drv" id="dtCusLoc" style="text-align:right;max-width:62%">-</span></div>
     <div class="dr"><span class="drl" style="color:var(--green)">สั่งสำเร็จ</span><span class="drv" id="dtCusDone" style="color:var(--green)">-</span></div>
     <div class="dr"><span class="drl" style="color:#dc2626">ยกเลิก</span><span class="drv" id="dtCusCancel" style="color:#dc2626">-</span></div>
 
@@ -723,6 +724,7 @@ document.addEventListener('DOMContentLoaded', window._updateInstallBtn);
       <button class="act-btn" id="callCusBtn"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>โทร</button>
       <button class="act-btn gn" id="chatCusBtn"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>แชท</button>
       <button class="act-btn" id="navCusBtn"><svg viewBox="0 0 24 24"><path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42z"/></svg>นำทาง</button>
+      <button class="act-btn" id="reqLocBtn"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>ขอตำแหน่ง</button>
     </div>
   </div>
 
@@ -801,6 +803,23 @@ document.addEventListener('DOMContentLoaded', window._updateInstallBtn);
   </div>
 </div>
 
+<div class="mov" id="locReqMov">
+  <div class="mb">
+    <div class="mh"><div class="mt">ขอตำแหน่งลูกค้า</div><button class="mc" data-close="locReqMov"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+    <div class="mbd">
+      <div style="font-size:12.5px;color:var(--s);line-height:1.6;margin-bottom:10px">ส่งลิงก์ทาง SMS ให้ลูกค้ากดอนุญาตตำแหน่ง เมื่อลูกค้ากดแล้วพิกัดจะขึ้นในออเดอร์นี้ทันที และไรเดอร์นำทางไปจุดนั้นได้เลย</div>
+      <div class="mf"><div class="ml">ส่งไปที่เบอร์</div><input class="mi" id="locReqPhone" type="tel" placeholder="08xxxxxxxx"></div>
+      <div id="locReqOut" style="display:none">
+        <div class="ml">ข้อความที่จะส่ง</div>
+        <textarea class="mta" id="locReqMsg" readonly style="min-height:96px"></textarea>
+      </div>
+      <div id="locReqErr" style="min-height:18px;font-size:12.5px;font-weight:700;color:#dc2626;margin:6px 0"></div>
+      <button class="msb" id="locReqGoBtn">สร้างลิงก์และเปิด SMS</button>
+      <button class="mxb" id="locReqCopyBtn" style="display:none">คัดลอกข้อความ</button>
+      <button class="mxb" data-close="locReqMov">ปิด</button>
+    </div>
+  </div>
+</div>
 <div class="mov" id="editCusMov">
   <div class="mb">
     <div class="mh"><div class="mt">แก้ไขข้อมูลลูกค้า</div><button class="mc" data-close="editCusMov"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
@@ -1321,6 +1340,56 @@ function openDetail(docId){
     if(bdg){bdg.textContent=unread;bdg.style.display=unread>0?'flex':'none';}
   });
 }
+// ===== ขอตำแหน่งลูกค้าทาง SMS (ออเดอร์ที่ลูกค้าโทรสั่ง) =====
+function renderCusLoc(o){
+  const L=o.customerLoc, row=$('dtCusLocRow');
+  if(!L||!isFinite(Number(L.lat))||!isFinite(Number(L.lng))){ row.style.display='none'; return; }
+  const ms=L.at&&L.at.toMillis?L.at.toMillis():0, ago=ms?Math.max(0,Math.round((Date.now()-ms)/60000)):null;
+  const acc=L.acc!=null?' · ±'+L.acc+' ม.':'', when=ago==null?'':' · '+(ago<1?'เมื่อสักครู่':ago<60?ago+' นาทีที่แล้ว':Math.round(ago/60)+' ชม.ที่แล้ว');
+  const lat=Number(L.lat).toFixed(5), lng=Number(L.lng).toFixed(5);
+  row.style.display='';
+  $('dtCusLoc').innerHTML=lat+', '+lng+acc+when+' · <a href="https://maps.google.com?q='+lat+','+lng+'" target="_blank" rel="noopener" style="color:var(--p);font-weight:700">เปิดแผนที่</a>'+((L.acc!=null&&L.acc>100)?'<div style="color:#b45309;font-size:11.5px">ความแม่นยำต่ำ ลองขอใหม่ให้ลูกค้าออกที่โล่ง</div>':'');
+}
+let locReqOrder=null, locReqText='', locReqPhone='';
+function openLocReq(o){
+  if(!curDocId){ window.toast('ไม่มีออเดอร์','in'); return; }
+  locReqOrder=o; locReqText='';
+  $('locReqPhone').value=o.customer?.phone||'';
+  $('locReqOut').style.display='none'; $('locReqCopyBtn').style.display='none'; $('locReqErr').textContent='';
+  $('locReqGoBtn').textContent='สร้างลิงก์และเปิด SMS'; $('locReqGoBtn').disabled=false;
+  $('locReqMov').classList.add('show');
+}
+function locSmsHref(phone,text){
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  return 'sms:'+phone+(ios?'&':'?')+'body='+encodeURIComponent(text);
+}
+async function locReqGo(){
+  const phone=$('locReqPhone').value.replace(/[^0-9+]/g,''), err=$('locReqErr'), btn=$('locReqGoBtn');
+  if(!/^\+?[0-9]{9,13}$/.test(phone)){ err.textContent='กรุณากรอกเบอร์โทรให้ถูกต้อง'; return; }
+  err.textContent=''; btn.disabled=true;
+  // สร้างลิงก์ใหม่เฉพาะครั้งแรก/เปลี่ยนเบอร์ ถ้ากดซ้ำใช้ข้อความเดิม (ลิงก์เดียวกัน) เปิด SMS อีกครั้ง
+  if(!locReqText){
+    btn.textContent='กำลังสร้างลิงก์...';
+    let r=null;
+    try{ r=await (await fetch('/api/location-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',orderId:curDocId})})).json(); }catch(e){}
+    if(!r||!r.ok){
+      btn.disabled=false; btn.textContent='สร้างลิงก์และเปิด SMS';
+      err.textContent=r&&r.error==='order_finished'?'ออเดอร์นี้จบงานแล้ว':r&&r.error==='too_many'?'สร้างลิงก์ถี่เกินไป รอสักครู่':'สร้างลิงก์ไม่สำเร็จ ลองอีกครั้ง';
+      return;
+    }
+    const no=locReqOrder?.orderId||'';
+    locReqText='Nimit Delivery ขอตำแหน่งของคุณเพื่อจัดส่งออเดอร์'+(no?' '+no:'')+' กรุณากดลิงก์แล้วกดอนุญาต: '+r.url;
+  }
+  $('locReqMsg').value=locReqText; $('locReqOut').style.display=''; $('locReqCopyBtn').style.display='';
+  btn.disabled=false; btn.textContent='เปิด SMS อีกครั้ง';
+  location.href=locSmsHref(phone,locReqText);
+}
+async function locReqCopy(){
+  try{ await navigator.clipboard.writeText(locReqText); window.toast('คัดลอกข้อความแล้ว','ok'); }
+  catch(e){ const t=$('locReqMsg'); t.select(); try{ document.execCommand('copy'); window.toast('คัดลอกข้อความแล้ว','ok'); }catch(e2){ window.toast('คัดลอกไม่ได้ กดค้างที่ข้อความเพื่อคัดลอก','er'); } }
+}
+$('locReqGoBtn').onclick=locReqGo; $('locReqCopyBtn').onclick=locReqCopy;
+$('locReqPhone').addEventListener('input',()=>{ locReqText=''; }); // เปลี่ยนเบอร์ = สร้างข้อความ/ลิงก์ใหม่
 function closeDetail(){$('detailPage').classList.remove('show');if(detUnsub){detUnsub();detUnsub=null;}curDocId=null;curOrder=null;}
 function renderDetail(o){
   const t=o.createdAt?.toDate?o.createdAt.toDate().toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
@@ -1386,6 +1455,8 @@ function renderDetail(o){
   $('callShopBtn').onclick=()=>{ if(o.shopPhone)location.href='tel:'+o.shopPhone; else window.toast('ไม่มีเบอร์ร้าน','in'); };
   $('navShopBtn').onclick=()=>{ if(o.shopLat&&o.shopLng)window.open('https://maps.google.com?q='+o.shopLat+','+o.shopLng,'_blank'); else window.toast('ไม่มีพิกัดร้าน','in'); };
   $('callCusBtn').onclick=()=>{ if(o.customer?.phone)location.href='tel:'+o.customer.phone; else window.toast('ไม่มีเบอร์ลูกค้า','in'); };
+  $('reqLocBtn').onclick=()=>openLocReq(o);
+  renderCusLoc(o);
   $('chatCusBtn').onclick=()=>{ if(curDocId)location.href='chat.html?orderId='+curDocId+'&role=admin'; else window.toast('ไม่มีออเดอร์','in'); };
   $('navCusBtn').onclick=()=>{ if(o.customer?.lat&&o.customer?.lng)window.open('https://maps.google.com?q='+o.customer.lat+','+o.customer.lng,'_blank'); else if(o.customer?.address)window.open('https://maps.google.com?q='+encodeURIComponent(o.customer.address),'_blank'); else window.toast('ไม่มีพิกัดลูกค้า','in'); };
 
