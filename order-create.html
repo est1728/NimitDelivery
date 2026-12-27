@@ -450,6 +450,12 @@ window.openMenuSheet=function(){
       }).join('');
     }
     drawMenus('');
+    // ตรึงความสูงกล่องรายการไว้ตามรายการเต็มตอนยังไม่ค้นหา (ไม่เกิน 52% ของจอ) พิมพ์ค้นหาแล้วกล่องไม่ยุบ/ขยาย เลื่อนดูภายในกล่องแทน
+    (function(){
+      var h=rowsEl.offsetHeight, cap=Math.round(window.innerHeight*0.52);
+      rowsEl.style.height=(h>0?Math.min(h,cap):cap)+'px';
+      rowsEl.style.overflowY='auto'; rowsEl.style.overscrollBehavior='contain';
+    })();
     document.getElementById('menuSrch').addEventListener('input',function(){drawMenus(this.value);});
   }).catch(e=>{body.innerHTML='<div class="lt">'+e.message+'</div>';});
 };
