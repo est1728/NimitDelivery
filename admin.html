@@ -976,7 +976,7 @@ window.confirmCrop=function(){
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, query, where, onSnapshot, doc, getDocs, updateDoc, setDoc, addDoc, deleteDoc, getDoc, serverTimestamp, orderBy, limit, increment, deleteField } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, collection, query, where, onSnapshot, doc, getDocs, updateDoc, setDoc, addDoc, deleteDoc, getDoc, serverTimestamp, orderBy, limit, increment, deleteField, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendSignInLinkToEmail, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 window.previewAdFile=function(input,type){
@@ -1807,14 +1807,46 @@ function fillShopFranchiseSelect(curIds){
     <span>${esc(f.name||'แฟรนไชส์')}${f.province?' — '+esc(f.province):''}</span>
   </label>`).join('');
 }
-async function openAddShop(){editShopId=null;$('shopMovT').textContent='เพิ่มร้านค้า';['sName','sSlug','sDesc','sPh'].forEach(id=>$(id).value='');fillShopFranchiseSelect([]);$('shopMov').classList.add('show');}
+// เลขร้านอัตโนมัติ: shop001, shop002, ... นับต่อจากเลขสูงสุดที่มีอยู่ (ดูทั้ง slug และ id ของร้านทุกร้าน)
+// ใช้ตัวนับ settings/shopSlugCounter ใน transaction กันแอดมินสองคนสร้างร้านพร้อมกันแล้วได้เลขซ้ำ
+const shopNumOf=v=>{const m=/^shop(\d+)$/i.exec(String(v||'').trim());return m?parseInt(m[1],10):0;};
+const shopSlugFmt=n=>'shop'+String(n).padStart(3,'0');
+async function maxShopNum(){
+  let max=0;
+  try{const snap=await getDocs(collection(db,'shops'));snap.forEach(d=>{const x=d.data()||{};max=Math.max(max,shopNumOf(x.slug),shopNumOf(d.id));});}
+  catch(e){shops.forEach(x=>{max=Math.max(max,shopNumOf(x.slug),shopNumOf(x.id));});}
+  return max;
+}
+async function reserveShopSlug(){
+  const seed=await maxShopNum();
+  try{
+    const ref=doc(db,'settings','shopSlugCounter');
+    const n=await runTransaction(db,async tx=>{
+      const c=await tx.get(ref);
+      const next=Math.max(c.exists()?(Number(c.data().last)||0):0,seed)+1;
+      tx.set(ref,{last:next,updatedAt:serverTimestamp()});
+      return next;
+    });
+    return shopSlugFmt(n);
+  }catch(e){return shopSlugFmt(seed+1);} // ตัวนับใช้ไม่ได้ ใช้เลขถัดจากสูงสุดแทน
+}
+async function openAddShop(){editShopId=null;$('shopMovT').textContent='เพิ่มร้านค้า';['sName','sSlug','sDesc','sPh'].forEach(id=>$(id).value='');$('sSlug').placeholder='เว้นว่าง = ตั้งเลขร้านให้อัตโนมัติ';fillShopFranchiseSelect([]);$('shopMov').classList.add('show');
+  maxShopNum().then(m=>{ if(!editShopId&&!$('sSlug').value) $('sSlug').placeholder='เว้นว่าง = '+shopSlugFmt(m+1)+' (อัตโนมัติ)'; }).catch(()=>{});
+}
 async function saveShop(){
   const name=$('sName').value.trim();if(!name){window.toast('กรุณากรอกชื่อร้าน','er');return;}
   const btn=$('saveShopBtn');
   if(btn.disabled) return; // กันกดซ้ำระหว่างกำลังบันทึกอยู่ (เคยทำให้สร้างร้านซ้ำ 2 รายการถ้ากดรัว)
   btn.disabled=true; btn.textContent='กำลังบันทึก...';
   const selectedIds=Array.from($('sFranchiseBox')?.querySelectorAll('input:checked')||[]).map(i=>i.value);
-  const data={name,slug:$('sSlug').value.trim(),desc:$('sDesc').value.trim(),phone:$('sPh').value.trim(),isOpen:true,updatedAt:serverTimestamp()};
+  let slugVal=$('sSlug').value.trim();
+  if(!editShopId){
+    if(!slugVal){ slugVal=await reserveShopSlug(); }
+    else if(shops.some(x=>String(x.slug||x.id).toLowerCase()===slugVal.toLowerCase())){
+      window.toast('Slug นี้มีร้านใช้แล้ว ลองเว้นว่างให้ระบบตั้งเลขให้','er'); btn.disabled=false; btn.textContent='บันทึก'; return;
+    }
+  }
+  const data={name,slug:slugVal,desc:$('sDesc').value.trim(),phone:$('sPh').value.trim(),isOpen:true,updatedAt:serverTimestamp()};
   // franchiseIds: array ของเขตที่ร้านนี้ผูกอยู่ (ผูกได้หลายเขตพร้อมกันถ้าตกลงกันนอกระบบ) ถ้าไม่เลือกเลย:
   //  - ตอนแก้ไขร้านเดิม (editShopId มีค่า) ใช้ deleteField() ลบ field ออกไปเลย เผื่อ HQ ต้องการถอดร้านออกจากทุกแฟรนไชส์
   //  - ตอนเพิ่มร้านใหม่ ห้ามใช้ deleteField() เด็ดขาด เพราะ Firestore จะ error ทันที ("FieldValue.delete() can only be used with update()")
