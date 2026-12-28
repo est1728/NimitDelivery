@@ -67,6 +67,15 @@ body{background:#e8ecf0;height:100dvh;display:flex;flex-direction:column;overflo
 .xbtn:active{background:var(--g);}
 .xbtn svg{width:20px;height:20px;fill:var(--s);}
 .gif-badge{font-size:11px;font-weight:800;color:var(--s);background:var(--g);border-radius:6px;padding:2px 5px;}
+/* STICKERS */
+.stk-msg img{width:128px;height:128px;object-fit:contain;display:block;cursor:pointer;}
+.stk-panel{display:none;position:fixed;left:0;right:0;z-index:48;background:#f1f5f9;border-top:1px solid #e2e8f0;padding:10px 10px 6px;max-height:42vh;overflow-y:auto;overscroll-behavior:contain;}
+.stk-panel.show{display:block;}
+.stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.stk-item{border:none;background:#fff;border-radius:12px;padding:4px;cursor:pointer;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;}
+.stk-item:active{background:#dbeafe;}
+.stk-item img{width:100%;height:100%;object-fit:contain;display:block;}
+.xbtn.on{background:#dbeafe;}
 /* RECORD PANEL */
 .rec-panel{display:none;position:fixed;left:0;right:0;z-index:48;background:#f1f5f9;border-top:1px solid #e2e8f0;padding:16px 20px 20px;align-items:center;gap:14px;}
 .rec-panel.show{display:flex;}
@@ -132,11 +141,14 @@ body{background:#e8ecf0;height:100dvh;display:flex;flex-direction:column;overflo
   <!-- จะ inject content ใน JS -->
 </div>
 
+<div class="stk-panel" id="stkPanel"><div class="stk-grid" id="stkGrid"></div></div>
+
 <div class="input-area">
   <div class="extra-btns">
     <button class="xbtn" id="cameraBtn"><svg viewBox="0 0 24 24"><path d="M12 15.2c-1.77 0-3.2-1.43-3.2-3.2S10.23 8.8 12 8.8s3.2 1.43 3.2 3.2-1.43 3.2-3.2 3.2zM20 4h-3.17L15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"/></svg></button>
     <button class="xbtn" id="imageBtn"><svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></button>
     
+    <button class="xbtn" id="stkBtn" style="display:none" aria-label="สติกเกอร์"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg></button>
     <button class="xbtn" id="micBtn"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6.91 6c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg></button>
   </div>
   <div class="input-row">
@@ -261,11 +273,16 @@ onSnapshot(
       row.className = 'msg-row '+(isMe?'me':'them');
       const timeStr = ts.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
       let content = '';
-      if(msg.type==='image'){
-        content = `<div class="bubble ${msg.sender==='admin'&&!isMe?'admin-bubble':''}"><img src="${msg.content}" onclick="window.viewImg('${msg.content}')" loading="lazy"></div>`;
+      const cu = safeSrc(msg.content);
+      if((msg.type==='image'||msg.type==='audio') && !cu){
+        content = `<div class="bubble">(ไฟล์ไม่ถูกต้อง)</div>`;
+      } else if(msg.type==='image' && msg.sticker && isStickerUrl(msg.content)){
+        content = `<div class="stk-msg"><img src="${msg.content}" alt="สติกเกอร์" onclick="window.viewImg('${msg.content}')" loading="lazy"></div>`;
+      } else if(msg.type==='image'){
+        content = `<div class="bubble ${msg.sender==='admin'&&!isMe?'admin-bubble':''}"><img src="${cu}" onclick="window.viewImg('${cu}')" loading="lazy"></div>`;
       } else if(msg.type==='audio'){
         const aid = 'aud_'+msg.id;
-        content = `<div class="bubble ${msg.sender==='admin'&&!isMe?'admin-bubble':''}"><div class="audio-player"><button class="audio-play" onclick="window.toggleAudio('${aid}','${msg.content}')"><svg viewBox="0 0 24 24" id="ic_${aid}"><path d="M8 5v14l11-7z"/></svg></button><div class="audio-bar" id="bar_${aid}"><div class="audio-prog" id="prog_${aid}"></div></div><span class="audio-dur" id="dur_${aid}">0:00</span></div><audio id="${aid}" src="${msg.content}" preload="none" ontimeupdate="updProg('${aid}')" onended="resetAudio('${aid}')"></audio></div>`;
+        content = `<div class="bubble ${msg.sender==='admin'&&!isMe?'admin-bubble':''}"><div class="audio-player"><button class="audio-play" onclick="window.toggleAudio('${aid}','${cu}')"><svg viewBox="0 0 24 24" id="ic_${aid}"><path d="M8 5v14l11-7z"/></svg></button><div class="audio-bar" id="bar_${aid}"><div class="audio-prog" id="prog_${aid}"></div></div><span class="audio-dur" id="dur_${aid}">0:00</span></div><audio id="${aid}" src="${cu}" preload="none" ontimeupdate="updProg('${aid}')" onended="resetAudio('${aid}')"></audio></div>`;
       } else {
         content = `<div class="bubble ${msg.sender==='admin'&&!isMe?'admin-bubble':''}">${escHtml(msg.content||'')}</div>`;
       }
@@ -287,6 +304,8 @@ onSnapshot(
 );
 
 function scrollBottom(){ msgsEl.scrollTop = msgsEl.scrollHeight; }
+// กันโค้ดแฝงใน content (กฎ Firestore เปิดเขียนได้): รับเฉพาะ data URL รูป/เสียง หรือ https ที่ไม่มีอักขระพิเศษ
+function safeSrc(u){ u=String(u||''); return (/^data:(image|audio)\/[\w.+-]+(;[\w=.+-]+)*;base64,[A-Za-z0-9+\/=]+$/.test(u)||/^https:\/\/[^\s"'<>\\]+$/.test(u))?u:''; }
 function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
 
 // Send text
@@ -302,17 +321,17 @@ window.sendMsg=async function(){
   if(text){ input.value=''; input.style.height='auto'; await sendMessage('text',text); }
 };
 
-async function sendMessage(type, content){
+async function sendMessage(type, content, extra){
   if(!orderId||orderId==='undefined'||orderId==='unknown'){
     alert('ไม่พบรหัสออเดอร์ กรุณาเข้าจากหน้าออเดอร์');return;
   }
   try{
     await addDoc(collection(db,'chats',orderId,'messages'),{
       sender:role, senderName:myName, type, content,
-      timestamp:serverTimestamp(), readBy:[role]
+      timestamp:serverTimestamp(), readBy:[role], ...(extra||{})
     });
     const metaRef=doc(db,'chats',orderId);
-    const upd={lastMessage:type==='text'?content:'['+type+']',lastTime:serverTimestamp()};
+    const upd={lastMessage:type==='text'?content:(extra&&extra.sticker?'[สติกเกอร์]':'['+type+']'),lastTime:serverTimestamp()};
     ['customer','rider','admin'].forEach(r=>{ if(r!==role) upd['unread_'+r]=increment(1); });
     await setDoc(metaRef,upd,{merge:true});
     scrollBottom();
@@ -576,6 +595,23 @@ window.viewImg=function(src){
   document.getElementById('imgViewSrc').src=src;
   document.getElementById('imgView').classList.add('show');
 };
+
+// Stickers (แอดมิน/ไรเดอร์ส่งได้, ทุกบทบาทเห็น) — ไฟล์อยู่ที่ /stickers/nimit-XX.webp
+const STK_BASE='https://nimitdelivery.vercel.app/stickers/';
+const STK_COUNT=32;
+const isStickerUrl=u=>typeof u==='string'&&/^https:\/\/nimitdelivery\.vercel\.app\/stickers\/nimit-\d\d\.webp$/.test(u);
+if(role==='admin'||role==='rider'){
+  const btn=document.getElementById('stkBtn'),panel=document.getElementById('stkPanel'),grid=document.getElementById('stkGrid');
+  btn.style.display='flex';
+  let html='';
+  for(let i=1;i<=STK_COUNT;i++){const u=STK_BASE+'nimit-'+String(i).padStart(2,'0')+'.webp';html+='<button class="stk-item" data-u="'+u+'"><img src="'+u+'" alt="" loading="lazy"></button>';}
+  grid.innerHTML=html;
+  const place=()=>{const h=document.querySelector('.input-area').getBoundingClientRect().height;panel.style.bottom=h+'px';};
+  const close=()=>{panel.classList.remove('show');btn.classList.remove('on');};
+  btn.onclick=()=>{const on=!panel.classList.contains('show');if(on){place();panel.classList.add('show');btn.classList.add('on');}else close();};
+  grid.addEventListener('click',async e=>{const b=e.target.closest('.stk-item');if(!b)return;close();await sendMessage('image',b.dataset.u,{sticker:true});});
+  window.addEventListener('resize',()=>{if(panel.classList.contains('show'))place();});
+}
 
 // Enter to send
 document.getElementById('msgInput').addEventListener('keydown',e=>{
