@@ -11,7 +11,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { token, tokens, title, body, orderId, url, type, test } = req.body || {};
+  const { token, tokens, title, body, orderId, url, type, test, orderDocId } = req.body || {};
   // สำคัญมาก: กรองค่าว่างและ token ซ้ำออกก่อนส่ง (deliver() ทำให้) เพื่อกันเครื่องเดียวได้รับข้อความซ้ำ
   const rawTokenList = Array.isArray(tokens) ? tokens.filter(Boolean) : (token ? [token] : []);
 
@@ -20,6 +20,6 @@ export default async function handler(req, res) {
     return;
   }
 
-  const out = await deliver({ tokens: rawTokenList, title, body, orderId, url, type, test });
+  const out = await deliver({ tokens: rawTokenList, title, body, orderId, url, type, test, orderDocId });
   res.status(200).json(out);
 }

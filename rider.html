@@ -1333,7 +1333,7 @@ window.confirmAction=async function(){
         if(!custToken) return;
         fetch('/api/send-order-notification',{
           method:'POST', headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({ token:custToken, title:customerMsg.title, body:customerMsg.body, orderId: currentOrder?.orderId||currentOrderDocId, url:'/track.html' })
+          body: JSON.stringify({ token:custToken, title:customerMsg.title, body:customerMsg.body, orderId: currentOrder?.orderId||currentOrderDocId, orderDocId: currentOrderDocId, url:'/track.html' })
         }).catch(()=>{});
       }).catch(()=>{});
     }

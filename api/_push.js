@@ -80,14 +80,15 @@ async function findAndroidShopTokens(tokenList){
 
 
 // ส่ง push ไปยัง token ที่ระบุ คืน {success,sent,failed,cleaned,shopData[,error]}
-export async function deliver({ tokens, title, body, orderId, url, type, test }) {
+export async function deliver({ tokens, title, body, orderId, url, type, test, orderDocId }) {
   const tokenList = [...new Set((Array.isArray(tokens) ? tokens : []).filter(Boolean))];
   if (!tokenList.length) return { success: true, sent: 0, failed: 0, cleaned: 0, shopData: 0 };
   const isNewOrder = type === 'new_order' || (!type && String(title).startsWith('มีออเดอร์ใหม่'));
   const isTest = test === '1' || test === 1 || test === true;
   const message = {
     // data-only: ให้ service worker (sw.js) เป็นตัวแสดงแจ้งเตือนเพียงทางเดียว กันเด้งซ้ำ 2 อัน (เดิมมีทั้งบล็อก notification ของ FCM และ sw แสดงซ้ำ)
-    data: { title: String(title), body: String(body), orderId: String(orderId || ''), type: String(type || ''), url: String(url || '/track.html') },
+    // orderDocId = id เอกสารออเดอร์ (แอปลูกค้าใช้เปิดหน้าติดตามเมื่อแตะแจ้งเตือน) รับเฉพาะรูปแบบ id จริง
+    data: { title: String(title), body: String(body), orderId: String(orderId || ''), type: String(type || ''), url: String(url || '/track.html'), orderDocId: /^[A-Za-z0-9]{10,40}$/.test(String(orderDocId || '')) ? String(orderDocId) : '' },
     webpush: { headers: { Urgency: 'high', TTL: '120' } },
     // แอป Android (ไรเดอร์/แอดมิน) ต้องได้ข้อความทันทีแม้ปิดแอปอยู่ — ถ้าไม่ตั้ง high เครื่องที่เข้าโหมดประหยัดไฟจะได้ช้าหรือไม่ได้เลย
     android: { priority: 'high', ttl: 120 * 1000 },

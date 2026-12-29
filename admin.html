@@ -1553,7 +1553,7 @@ async function sendPush(target, title, body, opts={}){
     if(!tokens.length) return;
     fetch('/api/send-order-notification',{
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ tokens, title, body, url: opts.url||'/' })
+      body: JSON.stringify({ tokens, title, body, url: opts.url||'/', orderDocId: opts.orderDocId||'' })
     }).catch(()=>{});
   }catch(e){}
 }
@@ -1610,7 +1610,7 @@ async function confirmAssign(){
       sendPush({uid:r.id,role:'rider'},'📦 ถูกมอบหมายงาน!','ออเดอร์ '+(asgOrder?.orderId||asgDocId),{url:'/rider.html'});
       // แจ้งลูกค้าเจ้าของออเดอร์นี้เท่านั้น (ไม่ใช่ลูกค้าทุกคน)
       if(asgOrder?.customer?.phone){
-        sendPush({uid:asgOrder.customer.phone,role:'customer'},'📦 ไรเดอร์รับงานแล้ว','ออเดอร์ '+(asgOrder?.orderId||asgDocId)+' · '+r.name,{url:'/track.html'});
+        sendPush({uid:asgOrder.customer.phone,role:'customer'},'📦 ไรเดอร์รับงานแล้ว','ออเดอร์ '+(asgOrder?.orderId||asgDocId)+' · '+r.name,{url:'/track.html',orderDocId:asgDocId});
       }
     }catch(e){}
   }catch(e){
