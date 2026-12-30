@@ -938,8 +938,10 @@ function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")
   var NOM='https://nominatim.openstreetmap.org',PT=250,base=null,temp=false,syncing=false,ready=false,rctl,rtm,me=null,home=null,keep=null;
   var map=L.map(el,{zoomControl:false,attributionControl:false}).setView([13.7563,100.5018],16);
   var dark=root.dataset.theme==='dark';
-  L.tileLayer(dark?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd'}).addTo(map);
-  L.control.attribution({prefix:false,position:'bottomleft'}).addAttribution('© OpenStreetMap © CARTO').addTo(map);
+  // แผนที่ OpenStreetMap (CARTO เปลี่ยนเป็นต้องมี API key แล้ว) โหมดมืดใช้ฟิลเตอร์กลับสี
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:19}).addTo(map);
+  if(dark){var tp=el.querySelector('.leaflet-tile-pane'); if(tp) tp.style.filter='invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)';}
+  L.control.attribution({prefix:false,position:'bottomleft'}).addAttribution('© OpenStreetMap').addTo(map);
   var tEl=document.getElementById('coToast'),pin=document.getElementById('coPin'),note=document.getElementById('tpNote'),tpName=document.getElementById('tpName'),rst=document.getElementById('rstBtn');
   function toast(m,ms){tEl.textContent=m;tEl.classList.add('show');clearTimeout(tEl._t);tEl._t=setTimeout(function(){tEl.classList.remove('show')},ms||2600);}
   // จุดใต้หมุด = กึ่งกลางส่วนแผนที่ที่มองเห็นเหนือแผง
@@ -993,15 +995,25 @@ function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")
     var btn=this;
     if(inApp&&isIOS){toast('เปิดผ่าน Safari เพื่อใช้ปักหมุดอัตโนมัติ หรือเลื่อนแผนที่ปักเอง',4500);return;}
     if(!navigator.geolocation){toast('อุปกรณ์นี้ไม่รองรับ GPS');return;}
-    btn.classList.add('busy');var done=false,to;
-    function fail(m){if(done)return;done=true;clearTimeout(to);btn.classList.remove('busy');toast(m,4200);}
-    to=setTimeout(function(){fail('ค้นหาตำแหน่งนานเกินไป ลองใหม่ หรือเลื่อนแผนที่ปักเอง');},9000);
-    navigator.geolocation.getCurrentPosition(function(p){
-      if(done)return;done=true;clearTimeout(to);btn.classList.remove('busy');
-      var ll=[p.coords.latitude,p.coords.longitude];
+    btn.classList.add('busy');var done=false,wid=null,best=null,to,accC=null;
+    function fin(){if(done)return;done=true;clearTimeout(to);if(wid!=null)navigator.geolocation.clearWatch(wid);btn.classList.remove('busy');}
+    function fail(m){if(done)return;fin();toast(m,4200);}
+    function show(p){
+      var ll=[p.coords.latitude,p.coords.longitude],acc=Math.round(p.coords.accuracy||0);
       if(me)me.setLatLng(ll); else me=L.marker(ll,{interactive:false,icon:L.divIcon({className:'',html:'<div class="medot"></div>',iconSize:[18,18]})}).addTo(map);
-      goTo(ll,18,{duration:.8});
-    },function(e){fail(e&&e.code===1?'ไม่ได้รับสิทธิ์ตำแหน่ง เปิดในตั้งค่าเครื่อง หรือเลื่อนแผนที่ปักเอง':'อ่านตำแหน่ง GPS ไม่ได้ ลองใหม่');},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
+      if(accC)accC.setLatLng(ll).setRadius(acc); else accC=L.circle(ll,{radius:acc,color:'#1550B8',weight:1,fillOpacity:.12,interactive:false}).addTo(map);
+      goTo(ll,acc>60?17:18,{duration:.6});
+      return acc;
+    }
+    // รอสัญญาณสูงสุด 12 วิ เก็บค่าที่แม่นที่สุด (การอ่านครั้งแรกมักคลาดเคลื่อนมาก) หยุดเมื่อคลาดเคลื่อน <= 25 ม.
+    to=setTimeout(function(){
+      if(best){var a=show(best);fin();toast(a>150?'GPS คลาดเคลื่อนประมาณ '+a+' ม. ตรวจหมุดแล้วเลื่อนให้ตรงบ้านก่อนสั่ง':'ปักตามตำแหน่งปัจจุบัน (คลาดเคลื่อน ~'+a+' ม.) เลื่อนหมุดปรับได้',5200);}
+      else fail('ค้นหาตำแหน่งนานเกินไป ลองใหม่ หรือเลื่อนแผนที่ปักเอง');
+    },12000);
+    wid=navigator.geolocation.watchPosition(function(p){
+      if(done)return; if(!best||p.coords.accuracy<best.coords.accuracy){best=p;show(p);}
+      if(p.coords.accuracy<=25){var a=Math.round(p.coords.accuracy);fin();toast('ปักตามตำแหน่งปัจจุบัน (แม่นยำ ~'+a+' ม.) เลื่อนหมุดปรับได้',3600);}
+    },function(e){fail(e&&e.code===1?'ไม่ได้รับสิทธิ์ตำแหน่ง เปิดในตั้งค่าเครื่อง หรือเลื่อนแผนที่ปักเอง':'อ่านตำแหน่ง GPS ไม่ได้ ลองใหม่');},{enableHighAccuracy:true,timeout:12000,maximumAge:0});
   };
   rst.onclick=function(){if(base)goTo([base.lat,base.lng],17,{duration:.6});};
   window.__coMapInv=fixSize;
