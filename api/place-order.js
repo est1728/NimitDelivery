@@ -50,6 +50,9 @@ export default async function handler(req, res) {
     const phone = normPhone(a.phone);
     if (phone.length < 9) throw new OrderError('bad_request', 'ไม่พบเบอร์ลูกค้า');
     const acct = normPhone(b.custPhone) || phone; // เบอร์บัญชีที่ล็อกอิน (ใช้กับคูปอง/บัตรสะสม) อาจต่างจากเบอร์ผู้รับ
+    // หมุดชั่วคราว (ลูกค้าปักหมุดเฉพาะออเดอร์นี้) + ข้อความถึงไรเดอร์ — ต่อท้ายที่อยู่ในออเดอร์ให้ไรเดอร์/แอดมินเห็นทุกหน้า และไม่ไปทับพิกัดที่บันทึกไว้ในโปรไฟล์
+    const tempPin = b.tempPin === true;
+    const riderNote = String(b.riderNote || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
     const addr = { name: String(a.name || '').slice(0, 100), phone, address: String(a.address || '').slice(0, 500), lat: a.lat ?? null, lng: a.lng ?? null };
     if (!Array.isArray(b.shops) || b.shops.length > 10) throw new OrderError('bad_request', 'ตะกร้าไม่ถูกต้อง');
 
@@ -123,7 +126,7 @@ export default async function handler(req, res) {
         const payload = JSON.parse(JSON.stringify({
           orderId, groupId, shopId: o.shopId, shopName: o.meta.name || o.meta.shopName || '', shopType: o.meta.shopType || 'normal',
           shopPhone: o.meta.phone || '', shopAddress: o.meta.address || '', shopLat: o.meta.lat || null, shopLng: o.meta.lng || null,
-          customer: { name: addr.name, phone, address: addr.address, lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null },
+          customer: { name: addr.name, phone, address: addr.address + (tempPin ? ' (ส่งตามหมุดที่ลูกค้าปักไว้บนแผนที่)' : '') + (riderNote ? ' | ถึงไรเดอร์: ' + riderNote : ''), lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null },
           items: o.items, subtotal: o.subtotal, baseCost: o.baseCost, deliveryFee: o.deliveryFee, grandTotal: o.grandTotal,
           totalDiff: o.totalDiff, walletCut: o.walletCut, riderEarn: o.riderEarn,
           ...(o.loyaltyRedeemed ? { loyaltyRedeemed: true, loyaltyDiscount: o.loyaltyDiscount } : {}),
@@ -131,6 +134,7 @@ export default async function handler(req, res) {
             couponType: couponApplied.type || '', couponValue: couponApplied.value || 0, couponFood: o.couponFood, couponDelivery: o.couponDelivery,
             couponScope: couponApplied.shopId ? 'shop' : 'all', couponInDiff: true } : {}),
           ...(o.promoDiscount ? { promoDiscount: o.promoDiscount, promoTitle: String(promo.title || 'โปรโมชัน').slice(0, 60) } : {}),
+          ...(riderNote ? { riderNote } : {}), ...(tempPin ? { tempPin: true } : {}),
           paymentMethod: 'cash', status: 'pending', franchiseId: zoneFid,
         }));
         t.set(ref, { ...payload, createdAt: FV.serverTimestamp() });
@@ -143,7 +147,8 @@ export default async function handler(req, res) {
         }
       }
       if (couponApplied) t.update(claimRef, { used: true, usedAt: FV.serverTimestamp() });
-      t.set(db.doc('customers/' + phone), { ...addr, lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null, ...(zoneFid ? { franchiseId: zoneFid } : {}), updatedAt: FV.serverTimestamp() }, { merge: true });
+      if (tempPin) t.set(db.doc('customers/' + phone), { name: addr.name, phone, updatedAt: FV.serverTimestamp() }, { merge: true });
+      else t.set(db.doc('customers/' + phone), { ...addr, lat: isFinite(lat) ? lat : null, lng: isFinite(lng) ? lng : null, ...(zoneFid ? { franchiseId: zoneFid } : {}), updatedAt: FV.serverTimestamp() }, { merge: true });
       return docs;
     });
     // ส่งแจ้งเตือนออเดอร์ใหม่จากเซิร์ฟเวอร์ทันทีที่ออเดอร์ถูกเขียน (ไม่ต้องรอให้หน้าเว็บส่งต่ออีกรอบ) รอไม่เกิน 3 วินาที

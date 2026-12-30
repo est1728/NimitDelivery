@@ -4,135 +4,313 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>สั่งซื้อ - Nimit Delivery</title>
+<meta name="theme-color" content="#0c4aa6">
+<script>(function(){try{var t=localStorage.getItem('nd_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{
-  --primary:#0c4aa6;--primary-dark:#083570;--primary-light:#e8f0fe;
-  --gray:#f5f6f8;--text:#0f172a;--subtext:#64748b;
-  --green:#16a34a;--green-light:#dcfce7;
-  --red:#dc2626;
-  --shadow-sm:0 1px 3px rgba(15,23,42,0.05);
-  --shadow-md:0 4px 14px rgba(15,23,42,0.07);
-}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Arial',sans-serif;-webkit-tap-highlight-color:transparent;}
-body{background:var(--gray);min-height:100vh;padding-bottom:120px;}
+:root{--primary:#0c4aa6;--primary-dark:#083570;--primary-light:#e8f0fe;--gray:#f1f4f9;--text:#0b1b3a;--subtext:#5b6b88;--green:#16a34a;--green-light:#dcfce7;--red:#dc2626;--card:#fff;--line:#e6ebf3;--sh:0 2px 12px rgba(11,27,58,.06)}
+:root[data-theme=dark]{--primary:#4c8dff;--primary-dark:#2f6df0;--primary-light:rgba(76,141,255,.15);--gray:#0a1226;--text:#e8eefc;--subtext:#8fa0c4;--green:#34d399;--green-light:rgba(52,211,153,.16);--card:#121c36;--line:#243256;--sh:0 2px 12px rgba(0,0,0,.35)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Prompt','Arial',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--gray);color:var(--text);min-height:100vh;padding-bottom:130px;transition:background .3s}
+.topbar{background:var(--card);padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 1px 0 var(--line)}
+.back-btn{width:40px;height:40px;border:none;border-radius:12px;background:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.back-btn svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.topbar-title{font-size:17px;font-weight:600;flex:1}
+.page{max-width:560px;margin:0 auto;padding:6px 14px 0}
+.section{background:var(--card);border-radius:18px;margin:12px 0;padding:16px;box-shadow:var(--sh)}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step{flex:none;width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
+.sec-t{flex:1;min-width:0}
+.sec-t b{display:block;font-size:16px;font-weight:600}
+.sec-t small{display:block;font-size:12.5px;color:var(--subtext);margin-top:1px}
+.change-btn{flex:none;font-size:13px;font-weight:500;color:var(--primary);background:var(--primary-light);border:none;border-radius:99px;padding:7px 14px;cursor:pointer}
+/* ที่อยู่ */
+.address-card{display:flex;align-items:flex-start;gap:12px;background:var(--gray);border-radius:14px;padding:12px 14px}
+.address-icon{width:38px;height:38px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.address-icon svg{width:18px;height:18px;fill:#fff}
+.address-info{flex:1;min-width:0}
+.address-name{font-size:15px;font-weight:600}
+.address-phone{font-size:13px;color:var(--subtext);margin-top:1px}
+.address-text{font-size:13.5px;margin-top:5px;line-height:1.55}
+.no-address{text-align:center;padding:14px 0 6px}
+.no-address-text{font-size:14px;color:var(--subtext);margin-bottom:12px}
+.add-address-btn{height:44px;padding:0 26px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-size:14px;font-weight:500;cursor:pointer}
+/* รายการสินค้า */
+.shop-block{margin-bottom:16px}.shop-block:last-child{margin-bottom:0}
+.shop-block-name{font-size:14px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:7px;color:var(--primary)}
+.shop-block-name svg{width:15px;height:15px;fill:var(--primary)}
+.order-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.order-item:last-child{border-bottom:none}
+.order-item-img{width:56px;height:56px;border-radius:12px;background:var(--gray);flex-shrink:0;overflow:hidden}
+.order-item-img img{width:100%;height:100%;object-fit:cover}
+.order-item-info{flex:1;min-width:0}
+.order-item-name{font-size:14.5px;font-weight:500}
+.order-item-opts{font-size:12.5px;color:var(--subtext);margin-top:2px}
+.order-item-price{font-size:14.5px;font-weight:600;white-space:nowrap}
+.order-item-qty{font-size:12.5px;color:var(--subtext)}
+/* คูปอง */
+.coupon-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border:1.5px dashed var(--primary);border-radius:14px;cursor:pointer;background:var(--primary-light)}
+.coupon-pick-row svg.chev{width:16px;height:16px;stroke:var(--subtext);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.coupon-pick-text{font-size:14px;font-weight:500;color:var(--primary)}
+.coupon-pick-text.picked{color:var(--text);font-weight:600}
+.cp-sheet-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);margin-bottom:8px;cursor:pointer}
+.cp-sheet-item.active{border-color:var(--primary);background:var(--primary-light)}
+.cp-sheet-item.disabled{opacity:.45;pointer-events:none}
+.cp-sheet-badge{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;text-align:center;line-height:1.1}
+.cp-sheet-info{flex:1;min-width:0}
+.cp-sheet-title{font-size:14px;font-weight:500}
+.cp-sheet-meta{font-size:12px;color:var(--subtext);margin-top:2px}
+/* ชำระเงิน */
+.payment-row{display:flex;align-items:center;gap:12px;background:var(--gray);border-radius:14px;padding:12px 14px}
+.payment-icon{width:40px;height:40px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;flex:none}
+.payment-icon svg{width:20px;height:20px;fill:var(--green)}
+.payment-text{flex:1;min-width:0}
+.payment-label{font-size:15px;font-weight:600}
+.payment-sub{font-size:12.5px;color:var(--subtext);margin-top:2px}
+.payment-badge{font-size:12px;font-weight:500;background:var(--green-light);color:var(--green);padding:4px 12px;border-radius:99px}
+/* สรุปราคา */
+.summary-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14.5px}
+.summary-label{color:var(--subtext)}
+.summary-val{font-weight:500}
+.summary-row.main{align-items:baseline;font-size:17px;font-weight:600;border-top:1.5px dashed var(--line);margin-top:8px;padding-top:14px;color:var(--text)}
+.summary-row.main span:last-child{font-size:22px;color:var(--primary)}
+/* แถบล่าง */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);box-shadow:0 -4px 18px rgba(11,27,58,.1);padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));z-index:200}
+.bar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bar-sum{flex:none;line-height:1.25}
+.bar-sum small{display:block;font-size:12px;color:var(--subtext)}
+.bar-sum b{display:block;font-size:22px;font-weight:600;color:var(--primary)}
+.bar-sum em{display:block;font-style:normal;font-size:11.5px;color:var(--subtext)}
+.order-btn{flex:1;height:54px;border:none;border-radius:15px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 6px 16px rgba(12,74,166,.28);transition:transform .15s}
+.order-btn:active{transform:scale(.98)}
+.order-btn:disabled{background:#cbd5e1;color:#64748b;box-shadow:none;cursor:not-allowed}
+/* sheets */
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:400;display:none}
+.sheet-overlay.show{display:block}
+.addr-sheet{position:fixed;bottom:0;left:0;right:0;background:var(--card);color:var(--text);border-radius:24px 24px 0 0;z-index:401;max-height:80vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s cubic-bezier(.22,.61,.36,1)}
+.addr-sheet.show{transform:translateY(0)}
+.sheet-handle{width:38px;height:4px;background:var(--line);border-radius:2px;margin:12px auto 0;flex-shrink:0}
+.sheet-head{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.sheet-title{font-size:16px;font-weight:600}
+.sheet-close{width:32px;height:32px;border:none;border-radius:50%;background:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sheet-close svg{width:14px;height:14px;fill:var(--subtext)}
+.sheet-body{flex:1;overflow-y:auto;padding:0 16px 20px}
+.addr-option{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:14px;border:1.5px solid var(--line);margin-bottom:8px;cursor:pointer;transition:all .15s}
+.addr-option.selected{border-color:var(--primary);background:var(--primary-light)}
+.addr-opt-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center}
+.addr-opt-radio.checked{border-color:var(--primary);background:var(--primary)}
+.addr-opt-radio.checked::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.addr-opt-name{font-size:14.5px;font-weight:600}
+.addr-opt-text{font-size:13px;color:var(--subtext);margin-top:3px;line-height:1.5}
+.add-addr-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1.5px dashed var(--line);cursor:pointer;color:var(--primary)}
+.add-addr-row svg{width:20px;height:20px;fill:var(--primary)}
+.add-addr-row span{font-size:14px;font-weight:500}
+.sheet-confirm-btn{width:calc(100% - 32px);height:50px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin:0 16px calc(18px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+/* นอกพื้นที่ให้บริการ */
+.zone-overlay{position:fixed;inset:0;background:rgba(11,27,58,.6);z-index:600;display:none;align-items:center;justify-content:center;padding:20px}
+.zone-overlay.show{display:flex}
+.zone-card{background:var(--card);border-radius:24px;max-width:360px;width:100%;padding:28px 24px 24px;text-align:center;animation:zoneIn .2s ease-out}
+@keyframes zoneIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.zone-ico{width:64px;height:64px;border-radius:50%;background:#fff7ed;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.zone-ico svg{width:30px;height:30px;stroke:#ea580c;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.zone-title{font-size:17px;font-weight:600;margin-bottom:8px}
+.zone-desc{font-size:13px;color:var(--subtext);line-height:1.7;margin-bottom:22px}
+.zone-btn-pri{width:100%;height:48px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;font-size:14.5px;font-weight:600;cursor:pointer;margin-bottom:10px}
+.zone-btn-sec{width:100%;height:44px;border:none;border-radius:14px;background:var(--gray);color:var(--subtext);font-size:13.5px;font-weight:500;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.topbar{background:linear-gradient(135deg,var(--primary),var(--primary-dark));padding:14px 16px;color:#fff;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
-.back-btn{width:38px;height:38px;border:none;border-radius:12px;background:rgba(255,255,255,0.18);cursor:pointer;display:flex;align-items:center;justify-content:center;}
-.back-btn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.5;}
-.topbar-title{font-size:17px;font-weight:800;flex:1;}
 
-.section{background:#fff;border-radius:16px;margin:12px 14px;padding:16px;box-shadow:var(--shadow-sm);}
-.section-title{font-size:13px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--gray);display:flex;align-items:center;justify-content:space-between;}
-.section-title-text{display:flex;align-items:center;gap:6px;}
-.section-title-text svg{width:14px;height:14px;fill:var(--primary);}
-.change-btn{font-size:13px;font-weight:700;color:var(--primary);background:none;border:none;cursor:pointer;}
+/* ===== โครงหน้า (แบบแผนที่ + แผงลาก) ===== */
+.mapwrap,.b-top,.pencil,.pay-pick,.cp-strip,.more-btn,.cp-note{display:none}
+.vB .topbar,.vB .coupon-pick-row,.vB .payment-row,.vB #secAddr .sec-head,.vB .change-btn,.vB .step{display:none}
+.vB .mapwrap{display:block}.vB .b-top{display:flex}.vB .pencil{display:grid}.vB .pay-pick{display:block}.vB .cp-strip{display:flex}
+.vB .more-btn:not([hidden]){display:flex}
+.cp-note.show{display:block}
+/* แผนที่ด้านบน */
+.mapwrap{position:fixed;top:0;left:0;right:0;height:290px;z-index:0;background:var(--primary-light)}
+#coMap{position:absolute;inset:0}
+.b-top{position:fixed;top:54px;left:12px;right:12px;z-index:50;align-items:center;gap:10px;pointer-events:none}
+.b-top .back-btn{pointer-events:auto;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.b-top .ttl{pointer-events:auto;background:var(--card);border-radius:99px;padding:9px 16px;font-size:14.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+/* แผงการ์ดทับแผนที่ */
+.vB .page{margin-top:250px;position:relative;z-index:1;background:var(--gray);border-radius:28px 28px 0 0;padding:16px 14px 0;box-shadow:0 -10px 30px rgba(11,27,58,.2)}
+.vB .page::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-6px auto 12px}
+.vB .section{margin:10px 0}
+.vB .sec-head{margin-bottom:10px}
+.vB .sec-t b{font-size:15px}
+/* การ์ดที่อยู่ (ยาว ไม่สูง) */
+.vB #secAddr{position:relative;padding:10px 60px 10px 12px;margin-top:0}
+.vB #secAddr .address-card{background:none;padding:2px 0;gap:10px;align-items:center}
+.vB #secAddr .address-icon{width:34px;height:34px}
+.vB #secAddr .address-name{font-size:14.5px}
+.vB #secAddr .address-phone{font-size:12.5px;margin-top:0}
+.vB #secAddr .address-text{font-size:13px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vB #secAddr .no-address{padding:4px 0}
+.pencil{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:var(--primary-light);color:var(--primary);place-items:center;cursor:pointer}
+.pencil:active{transform:translateY(-50%) scale(.92)}
+/* ตารางเมนู */
+.vB #itemsBlock.collapsed{max-height:236px;overflow:hidden;position:relative}
+.vB #itemsBlock.collapsed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(rgba(0,0,0,0),var(--card));pointer-events:none}
+.vB .shop-block{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vB .shop-block>*:not(.order-item){grid-column:1/-1}
+.vB .order-item{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;min-width:0}
+.vB .order-item>div:last-child{display:contents}
+.vB .order-item-img{width:100%;height:auto;aspect-ratio:1;border-radius:14px}
+.vB .order-item-info{order:1}
+.vB .order-item-name{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vB .order-item-opts{display:none}
+.vB .order-item-price{order:2;font-size:13px}
+.vB .order-item-qty{position:absolute;top:6px;right:6px;background:var(--primary);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600}
+.more-btn{width:100%;margin-top:8px;border:0;border-top:1px solid var(--line);background:none;color:var(--primary);font-size:13.5px;font-weight:500;padding:11px 0 2px;justify-content:center;align-items:center;gap:6px;cursor:pointer}
+.more-btn .mc{transition:transform .25s}.more-btn.open .mc{transform:rotate(180deg)}
+/* คูปองเลื่อนดู */
+.cp-strip{gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.cp-strip::-webkit-scrollbar{display:none}
+.cp-chip{flex:none;scroll-snap-align:start;width:228px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);text-align:left;cursor:pointer;color:var(--text);transition:border-color .2s,background .2s}
+.cp-chip.active{border-color:var(--green);background:var(--green-light)}
+.cp-chip.disabled{opacity:.5;cursor:not-allowed}
+.cp-chip .b{flex:none;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:grid;place-items:center;font-size:13px;font-weight:600;text-align:center;line-height:1.1}
+.cp-chip.active .b{background:var(--green)}
+.cp-chip .tx{min-width:0}
+.cp-chip .tx b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-chip .tx small{display:block;font-size:12px;color:var(--subtext);margin-top:1px}
+.cp-empty{font-size:13px;color:var(--subtext);padding:12px 14px;border:1.5px dashed var(--line);border-radius:14px;width:100%}
+/* เลือกวิธีชำระเงิน */
+.pay-pick{border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.pay-cur{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;background:var(--card);color:var(--text);text-align:left;cursor:pointer}
+.pi{flex:none;width:38px;height:38px;border-radius:50%;background:var(--green-light);color:var(--green);display:grid;place-items:center;font-weight:600;font-size:17px}
+.pt{flex:1;min-width:0}
+.pt b{display:block;font-size:14.5px;font-weight:600}
+.pt small{display:block;font-size:12.5px;color:var(--subtext);margin-top:1px}
+.pc{flex:none;transition:transform .25s;color:var(--subtext)}
+.pay-pick.open .pc{transform:rotate(180deg)}
+.pay-list{max-height:0;overflow:hidden;transition:max-height .3s ease;background:var(--gray)}
+.pay-pick.open .pay-list{max-height:220px}
+.pay-opt{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);text-align:left;cursor:pointer}
+.pay-opt .rd{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+.pay-opt.on .rd{border-color:var(--primary);background:var(--primary);box-shadow:inset 0 0 0 4px var(--card)}
+.pay-opt.off{opacity:.55;cursor:not-allowed}
+.pay-opt em{font-style:normal;font-size:11.5px;background:var(--line);color:var(--subtext);padding:3px 10px;border-radius:99px}
+/* กำกับคูปองในสรุป */
+.summary-row.main s{font-size:13px;font-weight:400;color:var(--subtext);margin-right:8px}
+.cp-note{margin-top:10px;background:var(--green-light);color:var(--green);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:500;line-height:1.45}
+.leaflet-container{font-family:inherit;background:var(--primary-light)}
 
-/* ADDRESS */
-.address-card{display:flex;align-items:flex-start;gap:12px;}
-.address-icon{width:40px;height:40px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.address-icon svg{width:20px;height:20px;fill:var(--primary);}
-.address-info{flex:1;}
-.address-name{font-size:15px;font-weight:800;color:var(--text);}
-.address-phone{font-size:13px;color:var(--subtext);margin-top:2px;}
-.address-text{font-size:13px;color:var(--text);margin-top:4px;line-height:1.5;}
-.no-address{text-align:center;padding:16px 0;}
-.no-address-text{font-size:14px;color:var(--subtext);margin-bottom:12px;}
-.add-address-btn{height:44px;padding:0 24px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;cursor:pointer;}
+/* ===== v3: แผงลากได้ + หมุดชั่วคราว + ช่องเขียนถึงไรเดอร์ ===== */
+:root{--pt:250px}
+.mapwrap{top:0;bottom:0;height:auto}
+.vB .page{margin-top:var(--pt);transition:margin-top .35s cubic-bezier(.22,.61,.36,1)}
+.vB .page::before{display:none}
+.p-handle{display:none}
+.vB .p-handle{display:block;position:relative;height:34px;margin:-16px -14px 0;cursor:grab;touch-action:none}
+.p-handle::before{content:"";position:absolute;left:50%;top:14px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}
+.pdrag .page,.pdrag .co-pin,.pdrag .map-btns{transition:none!important}
+.co-pin,.map-btns,.tp-note{display:none}
+.vB .co-pin{display:block;position:fixed;z-index:60;left:50%;top:calc(0px + var(--pt)/2);width:30px;height:38px;margin:-38px 0 0 -15px;pointer-events:none;transition:top .35s cubic-bezier(.22,.61,.36,1),transform .2s}
+.co-pin svg{width:100%;height:100%;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.co-pin path{fill:var(--primary)}
+.co-pin.lift{transform:translateY(-10px)}
+.vB .map-btns{display:flex;position:fixed;z-index:60;left:12px;right:12px;top:calc(0px + var(--pt) - 94px);justify-content:space-between;align-items:flex-end;pointer-events:none;transition:top .35s cubic-bezier(.22,.61,.36,1)}
+.map-btns>*{pointer-events:auto}
+.ap{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;cursor:pointer}
+.ap .ac{width:50px;height:50px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.28);transition:transform .15s}
+.ap:active .ac{transform:scale(.92)}
+.ap .al{font-size:11.5px;font-weight:500;color:var(--text);background:var(--card);padding:1px 9px;border-radius:99px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ap.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rst{display:none;border:0;border-radius:99px;background:var(--card);color:var(--primary);font-size:13px;font-weight:500;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.rst.show{display:block}
+.vB .tp-note.show{display:block;position:fixed;z-index:50;top:106px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--primary);color:#fff;border-radius:12px;padding:8px 14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tp-note b{display:block;font-size:12.5px;font-weight:600}
+.tp-note small{display:block;font-size:11.5px;opacity:.9;margin-top:1px}
+.tp-note small:empty{display:none}
+.homedot{width:16px;height:16px;border-radius:50%;background:var(--primary);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.medot{width:18px;height:18px;border-radius:50%;background:#2f7bff;border:3px solid #fff;box-shadow:0 0 0 0 rgba(47,123,255,.5);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 16px rgba(47,123,255,0)}100%{box-shadow:0 0 0 0 rgba(47,123,255,0)}}
+.co-toast{position:fixed;left:50%;top:150px;transform:translate(-50%,-20px);background:var(--text);color:var(--card);padding:9px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:900;max-width:88vw;text-align:center}
+.co-toast.show{opacity:1;transform:translate(-50%,0)}
+.rider-note{margin-top:14px}
+.rider-note label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.rider-note textarea{width:100%;border:1.5px solid var(--line);background:var(--gray);color:var(--text);border-radius:12px;padding:10px 12px;font-size:14px;resize:none;outline:0;transition:border-color .2s}
+.rider-note textarea:focus{border-color:var(--primary)}
 
-/* SHOP ITEMS */
-.shop-block{margin-bottom:14px;}
-.shop-block:last-child{margin-bottom:0;}
-.shop-block-name{font-size:14px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
-.shop-block-name svg{width:14px;height:14px;fill:var(--subtext);}
-.order-item{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f5f6f8;}
-.order-item:last-child{border-bottom:none;}
-.order-item-img{width:52px;height:52px;border-radius:10px;background:var(--gray);flex-shrink:0;overflow:hidden;}
-.order-item-img img{width:100%;height:100%;object-fit:cover;}
-.order-item-info{flex:1;}
-.order-item-name{font-size:14px;font-weight:700;color:var(--text);}
-.order-item-opts{font-size:12px;color:var(--subtext);margin-top:2px;}
-.order-item-price{font-size:14px;font-weight:800;color:var(--primary);white-space:nowrap;}
-.order-item-qty{font-size:12px;color:var(--subtext);}
+/* ===== รายการสั่งซื้อแบบใบเสร็จ ===== */
+.vB .shop-block{display:block}
+.vB #itemsBlock.collapsed{max-height:270px}
+.rc-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rc-item:last-child{border-bottom:none}
+.rc-main,.rc-opt,.rc-sum,.rc-shop,.rc-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.rc-main{font-weight:500}
+.rc-n{min-width:0}
+.rc-q{font-style:normal;color:var(--subtext);font-weight:400;font-size:13px;margin-left:4px}
+.rc-free{font-style:normal;color:var(--green);font-size:12.5px;font-weight:500;margin-left:4px}
+.rc-p,.rc-opt span:last-child,.rc-sum span:last-child,.rc-total span:last-child,.rc-shop span:last-child{flex:none;font-variant-numeric:tabular-nums}
+.rc-opt{padding:3px 0 0 14px;font-size:13px;color:var(--subtext)}
+.rc-note{padding:3px 0 0 14px;font-size:12.5px;color:var(--subtext)}
+.rc-sum{margin:7px 0 0 14px;padding-top:6px;border-top:1px dashed var(--line);font-size:13.5px;font-weight:500}
+.rc-shop{margin-top:4px;padding-top:9px;border-top:1px solid var(--line);font-size:13.5px;color:var(--subtext)}
+.rc-total{margin-top:10px;padding-top:12px;border-top:1.5px dashed var(--line);font-size:16px;font-weight:600}
+.rc-total span:last-child{color:var(--primary)}
 
-/* PAYMENT */
-.payment-row{display:flex;align-items:center;gap:12px;padding:10px 0;}
-.payment-icon{width:40px;height:40px;border-radius:12px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;}
-.payment-icon svg{width:20px;height:20px;fill:var(--green);}
-.payment-text{flex:1;}
-.payment-label{font-size:15px;font-weight:800;color:var(--text);}
-.payment-sub{font-size:12px;color:var(--subtext);margin-top:2px;}
-.payment-badge{font-size:12px;font-weight:700;background:var(--green-light);color:var(--green);padding:3px 10px;border-radius:20px;}
+/* ===== v5: stage เลื่อนไปกับแผง / กรอบเมนู ===== */
+.stage{display:none}
+.vB .stage{display:block;position:relative;z-index:2;height:var(--pt);pointer-events:none;transition:height .35s cubic-bezier(.22,.61,.36,1)}
+.vB .stage .back-btn,.vB .stage .ttl,.vB .stage .ap,.vB .stage .rst{pointer-events:auto}
+.pdrag .stage{transition:none!important}
+.vB .page{margin-top:0}
+.vB .b-top{position:absolute;top:12px;left:12px;right:12px}
+.vB .tp-note.show{position:absolute;top:64px;left:50%;transform:translateX(-50%)}
+.vB .co-pin{position:absolute;left:50%;top:50%;transition:transform .2s}
+.vB .map-btns{position:absolute;left:12px;right:12px;top:auto;bottom:14px;transition:none}
+#itemsBlock{border:1.5px solid var(--line);border-radius:14px;padding:0 12px}
+#itemsBlock:empty{display:none}
+.shop-block-name{padding-top:10px}
 
-/* SUMMARY */
-.summary-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;}
-.summary-row.main{font-size:16px;font-weight:800;color:var(--primary);border-top:2px solid var(--gray);margin-top:8px;padding-top:12px;}
-.summary-label{color:var(--subtext);}
-.summary-val{font-weight:700;color:var(--text);}
+/* ===== ตารางรายการ: รายการ | จำนวน | ราคา ===== */
+.rc-main,.rc-opt,.rc-sum,.rc-head{display:grid;grid-template-columns:minmax(0,1fr) 46px 72px;column-gap:8px;align-items:baseline}
+.rc-qty{text-align:center;font-variant-numeric:tabular-nums}
+.rc-p,.rc-opt span:last-child,.rc-sum span:last-child{text-align:right}
+.rc-unit{display:block;font-size:11.5px;font-weight:400;color:var(--subtext);margin-top:1px}
+.rc-head{padding:9px 0 8px;border-bottom:1.5px solid var(--line);font-size:12px;color:var(--subtext);font-weight:500}
+.rc-head span:nth-child(2){text-align:center}
+.rc-head span:last-child{text-align:right}
 
-/* BOTTOM BAR */
-.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -2px 12px rgba(0,0,0,0.08);padding:12px 16px 26px;z-index:200;}
-.order-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;width:100%;height:54px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(12,74,166,0.3);}
-.order-btn:disabled{background:#cbd5e1;box-shadow:none;cursor:not-allowed;}
-
-/* ADDRESS SHEET */
-.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:400;display:none;}
-.sheet-overlay.show{display:block;}
-.addr-sheet{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:22px 22px 0 0;z-index:401;max-height:80vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform 0.28s ease;}
-.addr-sheet.show{transform:translateY(0);}
-
-.coupon-pick-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1.5px dashed var(--primary);border-radius:12px;cursor:pointer;}
-.coupon-pick-row svg.chev{width:14px;height:14px;fill:var(--subtext);}
-.coupon-pick-text{font-size:13.5px;font-weight:700;color:var(--primary);}
-.coupon-pick-text.picked{color:var(--text);}
-.cp-sheet-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1.5px solid #eef0f4;margin-bottom:8px;cursor:pointer;}
-.cp-sheet-item.active{border-color:var(--primary);background:var(--primary-light);}
-.cp-sheet-item.disabled{opacity:.45;pointer-events:none;}
-.cp-sheet-badge{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;text-align:center;line-height:1.1;}
-.cp-sheet-info{flex:1;min-width:0;}
-.cp-sheet-title{font-size:13.5px;font-weight:700;color:var(--text);}
-.cp-sheet-meta{font-size:11.5px;color:var(--subtext);margin-top:2px;}
-.sheet-handle{width:36px;height:4px;background:#e2e8f0;border-radius:2px;margin:12px auto 0;flex-shrink:0;}
-.sheet-head{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
-.sheet-title{font-size:16px;font-weight:800;color:var(--text);}
-.sheet-close{width:30px;height:30px;border:none;border-radius:50%;background:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center;}
-.sheet-close svg{width:14px;height:14px;fill:var(--subtext);}
-.sheet-body{flex:1;overflow-y:auto;padding:0 16px 20px;}
-.addr-option{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:14px;border:2px solid #f0f2f5;margin-bottom:8px;cursor:pointer;transition:all 0.15s;}
-.addr-option.selected{border-color:var(--primary);background:var(--primary-light);}
-.addr-opt-radio{width:20px;height:20px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;}
-.addr-opt-radio.checked{border-color:var(--primary);background:var(--primary);}
-.addr-opt-radio.checked::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff;}
-.addr-opt-name{font-size:14px;font-weight:800;color:var(--text);}
-.addr-opt-text{font-size:13px;color:var(--subtext);margin-top:3px;line-height:1.5;}
-.add-addr-row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:2px dashed #d1d9e8;cursor:pointer;color:var(--primary);}
-.add-addr-row svg{width:20px;height:20px;fill:var(--primary);}
-.add-addr-row span{font-size:14px;font-weight:700;}
-.sheet-confirm-btn{width:calc(100% - 32px);height:50px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin:0 16px 20px;flex-shrink:0;}
-
-/* ===== หน้าจอ "นอกพื้นที่ให้บริการ" (เด้งตอนกดสั่งซื้อจริง ไม่เด้งตั้งแต่เข้าดูร้าน) ===== */
-.zone-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:600;display:none;align-items:center;justify-content:center;padding:20px;}
-.zone-overlay.show{display:flex;}
-.zone-card{background:#fff;border-radius:24px;max-width:360px;width:100%;padding:28px 24px 24px;text-align:center;animation:zoneIn .2s ease-out;}
-@keyframes zoneIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-.zone-ico{width:64px;height:64px;border-radius:50%;background:#fff7ed;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;}
-.zone-ico svg{width:30px;height:30px;stroke:#ea580c;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-.zone-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:8px;}
-.zone-desc{font-size:13px;color:var(--subtext);line-height:1.7;margin-bottom:22px;}
-.zone-btn-pri{width:100%;height:48px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;margin-bottom:10px;}
-.zone-btn-sec{width:100%;height:44px;border:none;border-radius:14px;background:var(--gray);color:var(--subtext);font-size:13.5px;font-weight:700;cursor:pointer;}
+/* ===== v6: แก้หมุดลอย ===== */
+.vB .stage{position:fixed;top:0;left:0;right:0;height:var(--pt);z-index:0;pointer-events:none;transition:height .35s cubic-bezier(.22,.61,.36,1)}
+.vB .page{margin-top:var(--pt)}
+.vB.sc .topbar{display:flex;position:fixed;top:0;left:0;right:0}
+.vB.sc .p-handle{touch-action:pan-y}
+.tp-badge{display:none;margin-top:8px;background:var(--primary-light);color:var(--primary);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:500}
+.tp .tp-badge{display:block}
 </style>
-</head>
-<body>
+<body class="vB">
+<div class="mapwrap"><div id="coMap"></div></div>
+<div class="co-toast" id="coToast" role="status"></div>
+
 
 <div class="topbar">
-  <button class="back-btn" onclick="window.history.back()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
-  <div class="topbar-title">สรุปการสั่งซื้อ</div>
+  <button class="back-btn" onclick="window.history.back()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+  <div class="topbar-title">ตรวจสอบและสั่งอาหาร</div>
 </div>
 
-<!-- ที่อยู่จัดส่ง -->
-<div class="section">
-  <div class="section-title">
-    <div class="section-title-text"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>ที่อยู่จัดส่ง</div>
+<div class="stage" id="stage">
+<div class="b-top"><button class="back-btn" onclick="window.history.back()" aria-label="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button><div class="ttl">ตรวจสอบและสั่งอาหาร</div></div>
+<div class="tp-note" id="tpNote"><b>หมุดชั่วคราว ใช้กับออเดอร์นี้เท่านั้น</b><small id="tpName"></small></div>
+<div class="co-pin" id="coPin"><svg viewBox="0 0 44 56"><path d="M22 0C10 0 0 9.6 0 21.6 0 37 22 56 22 56s22-19 22-34.4C44 9.6 34 0 22 0z"/><circle cx="22" cy="21" r="8" fill="#fff"/></svg></div>
+<div class="map-btns"><button class="ap" id="apBtn" type="button" aria-label="ปักหมุดตำแหน่งปัจจุบัน"><span class="ac"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span class="al">ปักหมุด</span></button><button class="rst" id="rstBtn" type="button">ใช้หมุดเดิม</button></div>
+</div>
+<div class="page">
+<div class="p-handle" id="pHandle" aria-label="ลากเพื่อดูแผนที่"></div>
+
+<!-- 1 ที่อยู่ -->
+<div class="section" id="secAddr">
+  <button class="pencil" onclick="window.openAddrSheet()" aria-label="แก้ไขหรือเปลี่ยนที่อยู่"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+  <div class="sec-head">
+    <span class="step">1</span>
+    <div class="sec-t"><b>ส่งไปที่ไหน</b><small>เช็กที่อยู่ให้ถูกต้องก่อนสั่ง</small></div>
     <button class="change-btn" onclick="window.openAddrSheet()">เปลี่ยน</button>
   </div>
   <div id="addressBlock">
@@ -141,55 +319,66 @@ body{background:var(--gray);min-height:100vh;padding-bottom:120px;}
       <button class="add-address-btn" onclick="sessionStorage.setItem('addrBack','checkout.html');window.location.href='address.html'">เพิ่มที่อยู่</button>
     </div>
   </div>
+  <div class="tp-badge" id="tpBadge">หมุดชั่วคราว ใช้กับออเดอร์นี้เท่านั้น ไม่เปลี่ยนที่อยู่ที่บันทึก</div>
 </div>
 
-<!-- รายการสินค้า -->
+<!-- 2 รายการ -->
 <div class="section">
-  <div class="section-title"><div class="section-title-text"><svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM17 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM7.17 14l.94-2h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 19.97 3H5.21l-.94-2H1v2h2l3.6 7.59L5.25 13c-.16.28-.25.61-.25.96C5 15.1 5.9 16 7 16h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12z"/></svg>รายการสินค้า</div></div>
+  <div class="sec-head"><span class="step">2</span><div class="sec-t"><b>รายการที่สั่ง</b><small id="itemCount">ตรวจสอบเมนูและจำนวน</small></div></div>
   <div id="itemsBlock"></div>
+  <button class="more-btn" id="moreBtn" type="button" hidden><span id="moreTxt">เพิ่มเติม</span><svg class="mc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div class="rc-total" id="itemsTotal"><span>รวมทุกรายการ</span><span>฿<span id="itemsTotalVal">0</span></span></div>
+  <div class="rider-note"><label for="riderNote">เขียนถึงไรเดอร์ (ไม่บังคับ)</label><textarea id="riderNote" rows="2" maxlength="200" placeholder="เช่น โทรก่อนถึง วางหน้าบ้าน ฝากรปภ."></textarea></div>
 </div>
 
-<!-- ชำระเงิน -->
+<!-- 3 คูปอง -->
 <div class="section">
-  <div class="section-title"><div class="section-title-text"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>วิธีชำระเงิน</div></div>
-  <div class="payment-row">
-    <div class="payment-icon"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div>
-    <div class="payment-text">
-      <div class="payment-label">เก็บเงินปลายทาง</div>
-      <div class="payment-sub">ชำระเป็นเงินสดให้กับไรเดอร์</div>
-    </div>
-    <div class="payment-badge">เงินสด</div>
-  </div>
-</div>
-
-<!-- คูปอง -->
-<div class="section">
-  <div class="section-title"><div class="section-title-text"><svg viewBox="0 0 24 24"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z"/></svg>คูปองส่วนลด</div></div>
+  <div class="sec-head"><span class="step">3</span><div class="sec-t"><b>ส่วนลด</b><small>ใช้ให้อัตโนมัติแล้ว แตะเพื่อเปลี่ยนหรือยกเลิก</small></div></div>
   <div class="coupon-pick-row" onclick="window.openCouponSheet()">
     <span class="coupon-pick-text" id="couponPickText">เลือกคูปองที่เก็บไว้</span>
     <svg class="chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
   </div>
+  <div class="cp-strip" id="cpStrip"></div>
 </div>
 
-<!-- สรุปราคา -->
+<!-- 4 ชำระเงิน -->
 <div class="section">
-  <div class="section-title"><div class="section-title-text"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>สรุปราคา</div></div>
-  <div class="summary-row"><span class="summary-label">ราคาอาหาร</span><span class="summary-val">฿<span id="sum-food">0</span></span></div>
-  <div class="summary-row"><span class="summary-label">ค่าส่ง</span><span class="summary-val">฿<span id="sum-delivery">0</span></span></div>
-  <div class="summary-row" id="sum-discount-row" style="display:none"><span class="summary-label" style="color:#16a34a">ส่วนลดคูปอง</span><span class="summary-val" style="color:#16a34a">-฿<span id="sum-discount">0</span></span></div>
-  <div class="summary-row" id="sum-promo-row" style="display:none"><span class="summary-label" style="color:#dc2626" id="sum-promo-title">โปรโมชัน</span><span class="summary-val" style="color:#dc2626">-฿<span id="sum-promo">0</span></span></div>
-  <div class="summary-row main"><span>ยอดรวมทั้งหมด</span><span>฿<span id="sum-total">0</span></span></div>
+  <div class="sec-head"><span class="step">4</span><div class="sec-t"><b>จ่ายเงินอย่างไร</b><small>ยังไม่ต้องจ่ายตอนนี้</small></div></div>
+  <div class="payment-row">
+    <div class="payment-icon"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div>
+    <div class="payment-text">
+      <div class="payment-label">เก็บเงินปลายทาง</div>
+      <div class="payment-sub">จ่ายเงินสดให้ไรเดอร์ตอนรับอาหาร</div>
+    </div>
+    <div class="payment-badge">เงินสด</div>
+  </div>
+  <div class="pay-pick" id="payPick">
+    <button type="button" class="pay-cur" id="payCur" aria-expanded="false"><span class="pi">฿</span><span class="pt"><b>เก็บเงินปลายทาง</b><small>จ่ายเงินสดให้ไรเดอร์ตอนรับอาหาร</small></span><svg class="pc" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="pay-list">
+      <button type="button" class="pay-opt on" id="payCash"><span class="rd"></span><span class="pt"><b>เก็บเงินปลายทาง</b><small>จ่ายเงินสดให้ไรเดอร์ตอนรับอาหาร</small></span></button>
+      <button type="button" class="pay-opt off" disabled><span class="rd"></span><span class="pt"><b>พร้อมเพย์</b><small>ยังไม่เปิดให้ใช้งาน</small></span><em>เร็วๆ นี้</em></button>
+    </div>
+  </div>
 </div>
 
-<div class="sheet-overlay" id="couponSheetOverlay" onclick="if(event.target===this)window.closeCouponSheet()"></div>
-<div class="addr-sheet" id="couponSheet">
-  <div style="padding:16px 16px 4px;font-size:15px;font-weight:800;color:var(--text)">เลือกคูปอง</div>
-  <div style="padding:12px 16px 20px;overflow-y:auto" id="couponSheetBody"></div>
+<!-- 5 สรุปราคา -->
+<div class="section">
+  <div class="sec-head"><span class="step">5</span><div class="sec-t"><b>ค่าใช้จ่าย</b><small>ยอดที่คุณต้องจ่าย</small></div></div>
+  <div class="summary-row"><span class="summary-label">ค่าอาหาร</span><span class="summary-val">฿<span id="sum-food">0</span></span></div>
+  <div class="summary-row"><span class="summary-label">ค่าจัดส่ง</span><span class="summary-val">฿<span id="sum-delivery">0</span></span></div>
+  <div class="summary-row" id="sum-discount-row" style="display:none"><span class="summary-label" style="color:var(--green)">ส่วนลดคูปอง</span><span class="summary-val" style="color:var(--green)">-฿<span id="sum-discount">0</span></span></div>
+  <div class="summary-row" id="sum-promo-row" style="display:none"><span class="summary-label" style="color:var(--red)" id="sum-promo-title">โปรโมชัน</span><span class="summary-val" style="color:var(--red)">-฿<span id="sum-promo">0</span></span></div>
+  <div class="summary-row main"><span>ยอดที่ต้องจ่าย</span><span><s id="sumOrig"></s>฿<span id="sum-total">0</span></span></div>
+  <div class="cp-note" id="sum-coupon-note"></div>
 </div>
 
-<div class="bottom-bar">
+</div>
+
+<div class="bottom-bar"><div class="bar-in">
+  <div class="bar-sum"><small>ยอดที่ต้องจ่าย</small><b>฿<span id="barTotal">0</span></b><em id="barNote">เงินสดให้ไรเดอร์</em></div>
   <button class="order-btn" id="orderBtn" onclick="window.placeOrder()" disabled>กำลังโหลด...</button>
-</div>
+</div></div>
+<script>(function(){var s=document.getElementById('sum-total'),b=document.getElementById('barTotal');if(!s||!b)return;var u=function(){b.textContent=s.textContent};u();new MutationObserver(u).observe(s,{childList:true,characterData:true,subtree:true})})()</script>
 
 <!-- ADDRESS SHEET -->
 <div class="sheet-overlay" id="redeemModalOverlay" onclick="if(event.target===this)window.closeRedeemModal()" style="z-index:410"></div>
@@ -204,6 +393,12 @@ body{background:var(--gray);min-height:100vh;padding-bottom:120px;}
   <div class="sheet-head"><div class="sheet-title">เลือกที่อยู่จัดส่ง</div><button class="sheet-close" onclick="window.closeAddrSheet()"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
   <div class="sheet-body" id="sheetBody"></div>
   <button class="sheet-confirm-btn" onclick="window.confirmAddr()">ยืนยันที่อยู่นี้</button>
+</div>
+
+<div class="sheet-overlay" id="couponSheetOverlay" onclick="if(event.target===this)window.closeCouponSheet()"></div>
+<div class="addr-sheet" id="couponSheet">
+  <div style="padding:16px 16px 4px;font-size:15px;font-weight:800;color:var(--text)">เลือกคูปอง</div>
+  <div style="padding:12px 16px 20px;overflow-y:auto" id="couponSheetBody"></div>
 </div>
 
 <!-- ===== นอกพื้นที่ให้บริการ ===== -->
@@ -312,6 +507,7 @@ async function init(){
     try{ const pc=localStorage.getItem('preferCoupon'); if(pc){ const m=myCoupons.find(x=>x.claimId===pc); if(m) selectedCoupon=m; else localStorage.removeItem('preferCoupon'); } }catch(e){}
   })();
   await Promise.all([pSettings,pPromo,pShops,pCoupons]);
+  autoPickCoupon();
   renderItems();
   renderSummary();
 }
@@ -330,9 +526,25 @@ function renderAddress(){
   document.getElementById("orderBtn").textContent="ยืนยันสั่งซื้อ";
 }
 
+const hasOpts=i=>((i.options||[]).some(o=>o&&o.name)?1:0);
+function receiptRow(i,freeTxt){
+  const q=i.qty||1, opts=(i.options||[]).filter(o=>o&&o.name);
+  const optSum=(i.options||[]).reduce((s,o)=>s+((o&&o.price)||0),0);
+  const baseUnit=(i.price||0)-optSum;
+  let h='<div class="rc-item"><div class="rc-main"><span class="rc-n">'+esc(i.name||'')+(freeTxt?'<i class="rc-free">'+freeTxt+'</i>':'')+(q>1&&baseUnit>0?'<small class="rc-unit">฿'+baseUnit+' ต่อชิ้น</small>':'')+'</span><span class="rc-qty">'+q+'</span><span class="rc-p">฿'+(baseUnit*q)+'</span></div>';
+  opts.forEach(o=>{ h+='<div class="rc-opt"><span>+ '+esc(o.name)+'</span><span></span><span>'+(o.price?'฿'+(o.price*q):'')+'</span></div>'; });
+  if(i.note&&!freeTxt) h+='<div class="rc-note">'+esc(i.note)+'</div>';
+  if(opts.length) h+='<div class="rc-sum"><span>รวม</span><span></span><span>฿'+((i.price||0)*q)+'</span></div>';
+  return h+'</div>';
+}
+function shopSumRow(grp){
+  if(checkoutShops.length<=1) return '';
+  const s=(grp.items||[]).reduce((a,i)=>a+(i.price||0)*(i.qty||1),0);
+  return '<div class="rc-shop"><span>รวม '+esc(grp.shopName||'')+'</span><span>฿'+s+'</span></div>';
+}
 function renderItems(){
   const el=document.getElementById("itemsBlock");
-  el.innerHTML=checkoutShops.map(shopId=>{
+  el.innerHTML=(checkoutShops.length?'<div class="rc-head"><span>รายการ</span><span>จำนวน</span><span>ราคา</span></div>':'')+checkoutShops.map(shopId=>{
     const grp=cart[shopId]; if(!grp) return '';
     const meta=shopMeta[shopId]||{};
     let loyaltyHtml='';
@@ -343,38 +555,43 @@ function renderItems(){
       const isRedeeming=redeemedShop===shopId;
       if(isFull && !isRedeeming){
         loyaltyHtml=`<div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;align-items:center;gap:8px">
-          <div style="flex:1;font-size:12px;font-weight:700;color:#9a3412">🎁 แต้มเต็มแล้ว! รับเมนูฟรี 1 อย่างได้เลย</div>
+          <div style="flex:1;font-size:12px;font-weight:700;color:#9a3412">แต้มเต็มแล้ว! รับเมนูฟรี 1 อย่างได้เลย</div>
           <button onclick="window.openRedeemModal('${shopId}')" style="background:#f97316;color:#fff;border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer">ใช้สิทธิ์</button>
         </div>`;
       } else if(isRedeeming){
         const label=redeemedNewItem?redeemedNewItem.name:(redeemedExistingIdx!=null?grp.items[redeemedExistingIdx]?.name:'');
         loyaltyHtml=`<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;align-items:center;gap:8px">
-          <div style="flex:1;font-size:12px;font-weight:700;color:#166534">✓ ใช้แต้มแลกฟรี: ${esc(label||'')}</div>
+          <div style="flex:1;font-size:12px;font-weight:700;color:#166534">ใช้แต้มแลกฟรี: ${esc(label||'')}</div>
           <button onclick="window.cancelRedeem()" style="background:none;border:none;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer">ยกเลิก</button>
         </div>`;
       } else {
-        loyaltyHtml=`<div style="font-size:11px;color:#c2410c;font-weight:700;margin:6px 0">🎫 สั่งครั้งนี้ได้ 1 แต้ม (สะสม ${card.points||0}/${target})</div>`;
+        loyaltyHtml=`<div style="font-size:11px;color:#c2410c;font-weight:700;margin:6px 0">สั่งครั้งนี้ได้ 1 แต้ม (สะสม ${card.points||0}/${target})</div>`;
       }
     }
     return '<div class="shop-block"><div class="shop-block-name"><svg viewBox="0 0 24 24"><path d="M20 4H4v2l8 5 8-5V4zm0 4.236l-8 5-8-5V20h16V8.236z"/></svg>'+grp.shopName+'</div>'
       +loyaltyHtml
-      +grp.items.map((i,idx)=>{
+      +grp.items.map((i,idx)=>({i,idx})).sort((a,b)=>(hasOpts(b.i)-hasOpts(a.i))||(a.idx-b.idx)).map(({i,idx})=>{
         const isFreeItem=redeemedShop===shopId&&redeemedExistingIdx===idx;
-        return '<div class="order-item"><div class="order-item-img">'+(i.imgUrl?'<img src="'+i.imgUrl+'">':"")+'</div><div class="order-item-info"><div class="order-item-name">'+i.name+(isFreeItem?' <span style="color:#16a34a;font-weight:800">(ฟรี 1 ชิ้น)</span>':'')+'</div>'+(i.options?.length?'<div class="order-item-opts">'+i.options.filter(o=>o.name).map(o=>o.name).join(', ')+'</div>':'')+'</div><div style="text-align:right"><div class="order-item-price">฿'+i.price*i.qty+'</div><div class="order-item-qty">x'+i.qty+'</div></div></div>';
+        return receiptRow(i,isFreeItem?'(ฟรี 1 ชิ้น)':'');
       }).join('')
-      +(redeemedShop===shopId&&redeemedNewItem?'<div class="order-item"><div class="order-item-img"></div><div class="order-item-info"><div class="order-item-name">'+esc(redeemedNewItem.name)+' <span style="color:#16a34a;font-weight:800">(ฟรี)</span></div></div><div style="text-align:right"><div class="order-item-price">฿0</div><div class="order-item-qty">x1</div></div></div>':'')
-      +'</div>';
+      +(redeemedShop===shopId&&redeemedNewItem?receiptRow({name:redeemedNewItem.name,price:0,qty:1,options:[]},'(ฟรี)'):'')
+      +shopSumRow(grp)+'</div>';
   }).join('');
 }
 
+// จุดส่งจริงของออเดอร์นี้: ใช้พิกัดหมุดชั่วคราวถ้ามี ไม่งั้นใช้พิกัดจากที่อยู่ที่บันทึกไว้
+function deliveryPoint(){ const a=addresses[selectedAddrIdx]||addresses[0]||{}; return tempPin?{...a,lat:tempPin.lat,lng:tempPin.lng}:a; }
+window.setTempPin=function(lat,lng){ tempPin=(lat==null)?null:{lat,lng}; try{ renderSummary(); }catch(e){} };
 function getDeliveryFee(shopId){
-  const addr=addresses[selectedAddrIdx]||addresses[0];
+  const addr=deliveryPoint();
   const meta=shopMeta[shopId]||{};
   if(addr?.lat&&meta.lat) return tierDeliveryFee(distanceKm(meta.lat,meta.lng,addr.lat,addr.lng));
   return 0;
 }
 
+
 let promoCfg=null;
+let tempPin=null; // หมุดชั่วคราวของออเดอร์นี้ (ไม่เปลี่ยนที่อยู่ที่บันทึกไว้)
 function promoOn(){ const p=promoCfg,n=Date.now(); return !!(p&&p.enabled&&Number(p.pct)>0&&(!p.startMs||n>=p.startMs)&&(!p.endMs||n<=p.endMs)); }
 // ประมาณการฝั่งหน้าจอ (ยอดจริงคิดที่เซิร์ฟเวอร์): pct% ของกำไรส่วนต่าง ต่อร้าน จำกัด maxPerOrder
 function calcPromo(couponDisc){
@@ -383,7 +600,7 @@ function calcPromo(couponDisc){
   checkoutShops.forEach(id=>{
     const g=cart[id]; if(!g||shopMeta[id]?.shopType==='proxy') return;
     let sub=0, base=0;
-    g.items.forEach((i,ix)=>{ if(redeemedShop===id&&redeemedExistingIdx===ix) return; sub+=i.price*i.qty; base+=(i.basePrice!=null?i.basePrice:i.price)*i.qty; });
+    g.items.forEach((i,ix)=>{ if(redeemedShop===id&&redeemedExistingIdx===ix) return; sub+=i.price*i.qty; base+=((i.basePrice!=null?i.basePrice:i.price)+(i.options||[]).reduce((a,o)=>a+((o&&o.price)||0),0))*i.qty; });
     const fee=getDeliveryFee(id);
     const cd=Math.min(cdLeft,sub+fee); cdLeft-=cd;
     let v=Math.round(Math.max(0,sub-base)*Math.min(100,Number(promoCfg.pct))/100);
@@ -467,29 +684,60 @@ window.pickCoupon=function(claimId){
   renderSummary();
 };
 
+let couponAutoDone=false;
+// ใช้คูปองที่ลดได้มากที่สุดให้อัตโนมัติ (ครั้งแรกตอนเปิดหน้า) ลูกค้ายกเลิกหรือเปลี่ยนเองได้
+function autoPickCoupon(){
+  if(couponAutoDone||selectedCoupon) return; couponAutoDone=true;
+  let best=null,bd=0;
+  for(const c of myCoupons){ if(!couponEligibility(c).ok) continue; const d=calcCouponDiscount(c); if(d>bd){bd=d;best=c;} }
+  if(best) selectedCoupon=best;
+}
+function couponDesc(c){ return c.type==='percent'?('ลด '+c.value+'%'+(c.maxDiscount?' สูงสุด ฿'+c.maxDiscount:'')):c.type==='fixed'?('ลด ฿'+c.value):'ส่งฟรี'; }
+window.togglePick=function(id){ window.pickCoupon(selectedCoupon&&selectedCoupon.claimId===id?null:id); };
+function renderCouponStrip(){
+  const el=document.getElementById('cpStrip'); if(!el) return; const sl=el.scrollLeft;
+  if(!myCoupons.length){ el.innerHTML='<div class="cp-empty">ยังไม่มีคูปองที่เก็บไว้ ไปเก็บได้ที่หน้าคูปอง</div>'; return; }
+  el.innerHTML=myCoupons.map(c=>{
+    const elig=couponEligibility(c), act=selectedCoupon&&selectedCoupon.claimId===c.claimId;
+    const big=c.type==='percent'?c.value+'%':c.type==='fixed'?'฿'+c.value:'ส่งฟรี';
+    const sub=act?'ใช้อยู่ แตะเพื่อยกเลิก':(elig.ok?(c.minOrderAmount?'ขั้นต่ำ ฿'+c.minOrderAmount+' แตะเพื่อใช้':'แตะเพื่อใช้'):elig.reason);
+    return `<button type="button" class="cp-chip ${act?'active':''} ${elig.ok?'':'disabled'}" ${elig.ok?'':'disabled'} onclick="window.togglePick('${c.claimId}')"><span class="b">${big}</span><span class="tx"><b>${c.title}</b><small>${sub}</small></span></button>`;
+  }).join('');
+  el.scrollLeft=sl;
+}
 function renderSummary(){
   const {foodTotal,deliveryTotal}=currentFoodDeliveryTotals();
   let discount=0;
-  document.getElementById("couponPickText").textContent="เลือกคูปองที่เก็บไว้";
-  document.getElementById("couponPickText").classList.remove("picked");
+  const cpt=document.getElementById("couponPickText");
+  if(cpt){ cpt.textContent="เลือกคูปองที่เก็บไว้"; cpt.classList.remove("picked"); }
   document.getElementById("sum-discount-row").style.display="none";
   if(selectedCoupon){
     const elig=couponEligibility(selectedCoupon);
-    if(!elig.ok){ selectedCoupon=null; }
+    if(!elig.ok){ selectedCoupon=null; } // เงื่อนไขเปลี่ยนจนใช้ไม่ได้แล้ว เอาออกอัตโนมัติ
     else {
       discount=calcCouponDiscount(selectedCoupon);
-      document.getElementById("couponPickText").textContent=selectedCoupon.title;
-      document.getElementById("couponPickText").classList.add("picked");
+      if(cpt){ cpt.textContent=selectedCoupon.title; cpt.classList.add("picked"); }
       document.getElementById("sum-discount-row").style.display="flex";
       document.getElementById("sum-discount").textContent=discount;
     }
   }
-  document.getElementById("sum-food").textContent=foodTotal;
-  document.getElementById("sum-delivery").textContent=deliveryTotal;
   const promoD=calcPromo(discount);
   const pr=document.getElementById("sum-promo-row");
   if(pr){ pr.style.display=promoD>0?"flex":"none"; document.getElementById("sum-promo").textContent=promoD; document.getElementById("sum-promo-title").textContent=(promoCfg&&promoCfg.title)||"โปรโมชัน"; }
-  document.getElementById("sum-total").textContent=Math.max(0,foodTotal+deliveryTotal-discount-promoD);
+  document.getElementById("sum-food").textContent=foodTotal;
+  {const iv=document.getElementById("itemsTotalVal"); if(iv) iv.textContent=foodTotal;}
+  document.getElementById("sum-delivery").textContent=deliveryTotal;
+  const totalNow=Math.max(0,foodTotal+deliveryTotal-discount-promoD);
+  document.getElementById("sum-total").textContent=totalNow;
+  {const so=document.getElementById('sumOrig'),nt=document.getElementById('sum-coupon-note'),bn=document.getElementById('barNote');
+   const saved=discount+promoD;
+   if(saved>0){
+     if(so) so.textContent='฿'+(foodTotal+deliveryTotal);
+     const parts=[]; if(discount>0) parts.push('คูปอง "'+selectedCoupon.title+'" -฿'+discount); if(promoD>0) parts.push(((promoCfg&&promoCfg.title)||'โปรโมชัน')+' -฿'+promoD);
+     if(nt){nt.textContent='ส่วนลด: '+parts.join(' + ');nt.classList.add('show');}
+     if(bn) bn.textContent='ประหยัด -฿'+saved;
+   }else{ if(so) so.textContent=''; if(nt) nt.classList.remove('show'); if(bn) bn.textContent='เงินสดให้ไรเดอร์'; }
+   renderCouponStrip();}
 }
 
 // ADDRESS SHEET
@@ -584,7 +832,7 @@ async function notifyNewOrder(shopId, shopName, orderId){
       if(!toks.length) return;
       fetch('/api/send-order-notification',{
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ tokens:toks, title:'มีออเดอร์ใหม่เข้ามา 🔔', body:`${orderId} จาก ${shopName||'ร้านค้า'}`, orderId, url })
+        body: JSON.stringify({ tokens:toks, title:'มีออเดอร์ใหม่เข้ามา', body:`${orderId} จาก ${shopName||'ร้านค้า'}`, orderId, url })
       }).catch(()=>{});
     };
     send(shopTokens, '/shop-admin.html?id='+encodeURIComponent(shopId));
@@ -595,16 +843,19 @@ async function notifyNewOrder(shopId, shopName, orderId){
 
 window.placeOrder=async function(){
   const btn=document.getElementById("orderBtn");
-  const addr=addresses[selectedAddrIdx]||addresses[0];
-  if(!addr){ alert("กรุณาเลือกที่อยู่ก่อน"); return; }
+  const addrSaved=addresses[selectedAddrIdx]||addresses[0];
+  if(!addrSaved){ alert("กรุณาเลือกที่อยู่ก่อน"); return; }
+  const addr=deliveryPoint(); // ถ้าปักหมุดชั่วคราว lat/lng จะเป็นพิกัดหมุด (เซิร์ฟเวอร์เช็คโซน/คิดค่าส่งจากพิกัดนี้)
   btn.disabled=true; btn.textContent="กำลังสั่ง...";
   const custPhone = JSON.parse(localStorage.getItem("customerData")||"{}").phone || localStorage.getItem("customerPhone");
   try{
     // ส่งแค่ "เจตนา" ให้เซิร์ฟเวอร์ ราคา ค่าส่ง คูปอง แต้ม โซนบริการ คิดฝั่งเซิร์ฟเวอร์ทั้งหมด (ลูกค้าแก้ราคาเองไม่ได้)
     const body={
       custPhone:custPhone||'',
-      address:{name:addr.name||'',phone:addr.phone||'',address:addr.address||'',lat:addr.lat??null,lng:addr.lng??null},
+      address:{name:addrSaved.name||'',phone:addrSaved.phone||'',address:addrSaved.address||'',lat:addr.lat??null,lng:addr.lng??null},
       shops:checkoutShops.filter(id=>cart[id]).map(id=>({shopId:id,items:cart[id].items.map(it=>({id:it.id,qty:it.qty,note:it.note||'',options:(it.options||[]).map(o=>({groupTitle:o.groupTitle||'',name:o.name||'',price:o.price||0}))}))})),
+      tempPin:!!tempPin,
+      riderNote:(document.getElementById('riderNote')?.value||'').trim().slice(0,200),
       couponClaimId:selectedCoupon?selectedCoupon.claimId:null,
       redeem:redeemedShop?{shopId:redeemedShop,existingIdx:redeemedExistingIdx,newItem:redeemedNewItem?{name:redeemedNewItem.name}:null}:null
     };
@@ -630,7 +881,7 @@ window.placeOrder=async function(){
 // ============ LOYALTY REDEEM ============
 window.openRedeemModal=async function(shopId){
   const grp=cart[shopId]; if(!grp) return;
-  let html='<div style="font-size:15px;font-weight:800;margin-bottom:12px">🎁 เลือกวิธีใช้สิทธิ์แลกฟรี</div>';
+  let html='<div style="font-size:15px;font-weight:800;margin-bottom:12px">เลือกวิธีใช้สิทธิ์แลกฟรี</div>';
   html+='<div style="font-size:12px;color:#94a3b8;margin-bottom:14px">เลือกได้ 1 อย่าง: ใช้กับเมนูที่สั่งไว้แล้ว หรือเพิ่มเมนูใหม่ฟรี</div>';
   html+='<div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:8px">เมนูที่สั่งไว้แล้ว (เลือกให้ฟรี 1 ชิ้น)</div>';
   grp.items.forEach((it,idx)=>{
@@ -679,5 +930,106 @@ window.cancelRedeem=function(){
 init();
 
 function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){ // แผนที่: หมุดแรกอ้างอิงที่อยู่ที่บันทึกไว้ ลูกค้าเลื่อนปักหมุดชั่วคราวได้ (เฉพาะออเดอร์นี้)
+  var el=document.getElementById('coMap'); if(!el||typeof L==='undefined') return;
+  var root=document.documentElement,ua=navigator.userAgent,inApp=/Line\/|FBAN|FBAV|Instagram|Messenger/i.test(ua),isIOS=/iPhone|iPad|iPod/i.test(ua);
+  var NOM='https://nominatim.openstreetmap.org',PT=250,base=null,temp=false,syncing=false,ready=false,rctl,rtm,me=null,home=null,keep=null;
+  var map=L.map(el,{zoomControl:false,attributionControl:false}).setView([13.7563,100.5018],16);
+  var dark=root.dataset.theme==='dark';
+  L.tileLayer(dark?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd'}).addTo(map);
+  L.control.attribution({prefix:false,position:'bottomleft'}).addAttribution('© OpenStreetMap © CARTO').addTo(map);
+  var tEl=document.getElementById('coToast'),pin=document.getElementById('coPin'),note=document.getElementById('tpNote'),tpName=document.getElementById('tpName'),rst=document.getElementById('rstBtn');
+  function toast(m,ms){tEl.textContent=m;tEl.classList.add('show');clearTimeout(tEl._t);tEl._t=setTimeout(function(){tEl.classList.remove('show')},ms||2600);}
+  // จุดใต้หมุด = กึ่งกลางส่วนแผนที่ที่มองเห็นเหนือแผง
+  function pinLL(){var s=map.getSize();return map.containerPointToLatLng([s.x/2,PT/2]);}
+  // หมุดอยู่สูงจากบนแผนที่ PT/2 แต่กึ่งกลางแผนที่อยู่ที่ H/2 -> ต้องเลื่อนศูนย์กลางลงอีก (H-PT)/2
+  function offY(){return (map.getSize().y-PT)/2;}
+  function goTo(ll,z,o){ll=L.latLng(ll);z=z||map.getZoom();map.flyTo(map.unproject(map.project(ll,z).add([0,offY()]),z),z,o||{duration:.6});}
+  function fixSize(){ // ปรับขนาดแผนที่แล้วคงพิกัดใต้หมุดเดิม
+    var k=keep; syncing=true; map.invalidateSize({animate:false,pan:false});
+    if(k){var z=map.getZoom();map.setView(map.unproject(map.project(k,z).add([0,offY()]),z),z,{animate:false});}
+    syncing=false;
+  }
+  function saved(){try{var l=JSON.parse(localStorage.getItem('addresses')||'[]'),a=l[parseInt(localStorage.getItem('defaultAddress')||'0')]||l[0];return a&&a.lat!=null?{lat:+a.lat,lng:+a.lng}:null;}catch(e){return null;}}
+  function dist(a,b){var k=Math.cos(b.lat*Math.PI/180);return Math.hypot((a.lng-b.lng)*111320*k,(a.lat-b.lat)*110540);}
+  function setTemp(on){if(on&&!temp)tpName.textContent='';temp=on;rst.classList.toggle('show',on);note.classList.toggle('show',on);document.body.classList.toggle('tp',on);if(!on)tpName.textContent='';}
+  function rev(c){rctl&&rctl.abort();rctl=new AbortController();
+    fetch(NOM+'/reverse?format=jsonv2&lat='+c.lat+'&lon='+c.lng+'&zoom=18&accept-language=th',{signal:rctl.signal}).then(function(r){return r.json()}).then(function(j){
+      var a=j.address||{};tpName.textContent=j.name||[a.road,a.suburb||a.village||a.neighbourhood].filter(Boolean).join(' ')||'';}).catch(function(){});}
+  function apply(){
+    if(!base) return; var c=pinLL();
+    if(dist(c,base)>15){setTemp(true);window.setTempPin&&window.setTempPin(c.lat,c.lng);clearTimeout(rtm);rtm=setTimeout(function(){rev(c)},450);}
+    else if(temp){setTemp(false);window.setTempPin&&window.setTempPin(null);}
+  }
+  map.on('movestart',function(){if(!syncing)pin.classList.add('lift');});
+  map.on('moveend',function(){pin.classList.remove('lift');if(syncing||!ready)return;var s=map.getSize();if(s.x>0&&s.y>0)keep=pinLL();apply();});
+  function upd(){ // โหลด/เปลี่ยนที่อยู่ที่บันทึก: หมุดแรกอยู่ที่ที่อยู่ที่ลูกค้าตั้งไว้
+    var b=saved(); base=b; ready=false; setTemp(false);
+    if(b){
+      if(home)home.setLatLng([b.lat,b.lng]); else home=L.marker([b.lat,b.lng],{interactive:false,icon:L.divIcon({className:'',html:'<div class="homedot"></div>',iconSize:[16,16]})}).addTo(map);
+      map.setView(map.unproject(map.project([b.lat,b.lng],17).add([0,offY()]),17),17,{animate:false});
+    }
+    ready=true; keep=b?L.latLng(b.lat,b.lng):null; window.setTempPin&&window.setTempPin(null);
+  }
+  // ลากแผงลง/ขึ้น: แผนที่เลื่อนตามให้พิกัดใต้หมุดคงเดิม
+  function setPT(v,anim){
+    var d=v-PT; PT=v; root.style.setProperty('--pt',v+'px');
+    if(ready&&d){syncing=true;map.once('moveend',function(){syncing=false});map.panBy([0,-d/2],{animate:!!anim,duration:.35,easeLinearity:.25,noMoveStart:true});}
+  }
+  var minPT=function(){return 250},maxPT=function(){return Math.max(330,innerHeight-200)};
+  var h=document.getElementById('pHandle'),y0=null,pt0=0,moved=false;
+  h.addEventListener('pointerdown',function(e){if(window.scrollY>8)return;y0=e.clientY;pt0=PT;moved=false;document.body.classList.add('pdrag');try{h.setPointerCapture(e.pointerId)}catch(_){}});
+  h.addEventListener('pointermove',function(e){if(y0==null)return;var dy=e.clientY-y0;if(Math.abs(dy)>4)moved=true;setPT(Math.min(maxPT(),Math.max(minPT(),pt0+dy)),false);});
+  function end(){if(y0==null)return;y0=null;document.body.classList.remove('pdrag');
+    var mid=(minPT()+maxPT())/2,down=moved?PT>mid:PT<mid; // แตะเฉยๆ = สลับ / ลากแล้วปล่อย = ดูดไปฝั่งที่ใกล้กว่า
+    setPT(down?maxPT():minPT(),true);}
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  addEventListener('scroll',function(){document.body.classList.toggle('sc',window.scrollY>PT-90);},{passive:true});
+  addEventListener('resize',function(){fixSize();if(PT>maxPT())setPT(maxPT(),false);});
+  // ปักหมุดอัตโนมัติด้วย GPS (ใช้เป็นหมุดชั่วคราว)
+  document.getElementById('apBtn').onclick=function(){
+    var btn=this;
+    if(inApp&&isIOS){toast('เปิดผ่าน Safari เพื่อใช้ปักหมุดอัตโนมัติ หรือเลื่อนแผนที่ปักเอง',4500);return;}
+    if(!navigator.geolocation){toast('อุปกรณ์นี้ไม่รองรับ GPS');return;}
+    btn.classList.add('busy');var done=false,to;
+    function fail(m){if(done)return;done=true;clearTimeout(to);btn.classList.remove('busy');toast(m,4200);}
+    to=setTimeout(function(){fail('ค้นหาตำแหน่งนานเกินไป ลองใหม่ หรือเลื่อนแผนที่ปักเอง');},9000);
+    navigator.geolocation.getCurrentPosition(function(p){
+      if(done)return;done=true;clearTimeout(to);btn.classList.remove('busy');
+      var ll=[p.coords.latitude,p.coords.longitude];
+      if(me)me.setLatLng(ll); else me=L.marker(ll,{interactive:false,icon:L.divIcon({className:'',html:'<div class="medot"></div>',iconSize:[18,18]})}).addTo(map);
+      goTo(ll,18,{duration:.8});
+    },function(e){fail(e&&e.code===1?'ไม่ได้รับสิทธิ์ตำแหน่ง เปิดในตั้งค่าเครื่อง หรือเลื่อนแผนที่ปักเอง':'อ่านตำแหน่ง GPS ไม่ได้ ลองใหม่');},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
+  };
+  rst.onclick=function(){if(base)goTo([base.lat,base.lng],17,{duration:.6});};
+  window.__coMapInv=fixSize;
+  var ab=document.getElementById('addressBlock'); if(ab) new MutationObserver(upd).observe(ab,{childList:true});
+  upd();
+})();
+(function(){ // ตารางเมนู + ปุ่ม เพิ่มเติม
+  var blk=document.getElementById('itemsBlock'),btn=document.getElementById('moreBtn'),cnt=document.getElementById('itemCount'),txt=document.getElementById('moreTxt'),open=false;
+  function upd(){
+    var items=blk.querySelectorAll('.rc-item'); if(cnt&&items.length) cnt.textContent='ทั้งหมด '+items.length+' รายการ';
+        blk.classList.add('collapsed');
+    var over=blk.scrollHeight>blk.clientHeight+4;
+    if(!over){btn.hidden=true;blk.classList.remove('collapsed');return;}
+    var hid=0; items.forEach(function(it){if(it.offsetTop+it.offsetHeight>blk.clientHeight+2)hid++;});
+    btn.hidden=false; btn.classList.toggle('open',open);
+    if(open){blk.classList.remove('collapsed');txt.textContent='ย่อรายการ';}
+    else txt.textContent='เพิ่มเติม'+(hid?' (อีก '+hid+' รายการ)':'');
+  }
+  btn.onclick=function(){open=!open;upd();};
+  new MutationObserver(upd).observe(blk,{childList:true});
+  addEventListener('resize',upd); window.__coItemsUpd=upd;
+})();
+(function(){ // เลือกวิธีชำระเงิน (ตอนนี้เปิดเฉพาะเก็บเงินปลายทาง)
+  var pk=document.getElementById('payPick'),cur=document.getElementById('payCur');
+  cur.onclick=function(){var o=pk.classList.toggle('open');cur.setAttribute('aria-expanded',String(o));};
+  document.getElementById('payCash').onclick=function(){pk.classList.remove('open');cur.setAttribute('aria-expanded','false');};
+})();
+setTimeout(function(){window.__coMapInv&&window.__coMapInv();window.__coItemsUpd&&window.__coItemsUpd();},60);
+</script>
 </body>
 </html>
