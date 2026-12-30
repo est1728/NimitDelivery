@@ -103,7 +103,9 @@ export default async function handler(req, res) {
 
     const redeem = b.redeem && b.redeem.shopId ? { shopId: String(b.redeem.shopId), existingIdx: Number.isInteger(b.redeem.existingIdx) ? b.redeem.existingIdx : null, newItem: b.redeem.newItem && b.redeem.newItem.name ? { name: String(b.redeem.newItem.name) } : null } : null;
 
-    const { orders, couponApplied } = priceOrders({ settings, shops, addr, coupon, now: Date.now(), loyalty, redeem }, { shops: b.shops });
+    let promo = null;
+    try { const ps = await db.doc('settings/promo').get(); if (ps.exists) promo = ps.data(); } catch (e) {}
+    const { orders, couponApplied } = priceOrders({ settings, shops, addr, coupon, now: Date.now(), loyalty, redeem, promo }, { shops: b.shops });
 
     // เขียนทั้งหมดใน transaction เดียว
     const groupId = genGroupId();
@@ -128,6 +130,7 @@ export default async function handler(req, res) {
           ...(o.couponDiscount ? { couponId: couponApplied.id, couponTitle: couponApplied.title, couponDiscount: o.couponDiscount,
             couponType: couponApplied.type || '', couponValue: couponApplied.value || 0, couponFood: o.couponFood, couponDelivery: o.couponDelivery,
             couponScope: couponApplied.shopId ? 'shop' : 'all', couponInDiff: true } : {}),
+          ...(o.promoDiscount ? { promoDiscount: o.promoDiscount, promoTitle: String(promo.title || 'โปรโมชัน').slice(0, 60) } : {}),
           paymentMethod: 'cash', status: 'pending', franchiseId: zoneFid,
         }));
         t.set(ref, { ...payload, createdAt: FV.serverTimestamp() });

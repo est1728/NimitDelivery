@@ -146,8 +146,18 @@ export function couponDiscount(c, foodTotal, deliveryTotal) {
  * req = { shops:[{shopId, items:[{id,qty,note,options}]}] }
  * คืน { orders:[ {shopId, ...ฟิลด์ที่เหมือนเดิม} ], couponApplied }
  */
+/* โปรโมชันอัตโนมัติ (settings/promo): ลด pct% ของ "กำไรส่วนต่าง" (ขาย - ราคาฐาน) ต่อออเดอร์ร้านปกติ จำกัดด้วย maxPerOrder */
+export function promoActive(p, now) {
+  return !!(p && p.enabled && num(p.pct, 0) > 0 && (!p.startMs || now >= p.startMs) && (!p.endMs || now <= p.endMs));
+}
+export function promoFor(p, now, subtotal, baseCost, isProxy, room) {
+  if (isProxy || !promoActive(p, now)) return 0;
+  let v = Math.round(Math.max(0, subtotal - baseCost) * Math.min(100, num(p.pct, 0)) / 100);
+  const mx = num(p.maxPerOrder, 0); if (mx > 0) v = Math.min(v, mx);
+  return Math.max(0, Math.min(v, room));
+}
 export function priceOrders(ctx, req) {
-  const { settings, shops, addr, coupon, now, loyalty, redeem } = ctx;
+  const { settings, shops, addr, coupon, now, loyalty, redeem, promo } = ctx;
   const walletPercent = settings?.walletPercent ?? 30, riderPercent = settings?.riderPercent ?? 70;
   if (!Array.isArray(req.shops) || !req.shops.length || req.shops.length > 10) bad('bad_request', 'ตะกร้าไม่ถูกต้อง');
   const alat = toNum(addr.lat), alng = toNum(addr.lng);
@@ -207,7 +217,10 @@ export function priceOrders(ctx, req) {
   const orders = rows.map(r => {
     let cd = 0;
     if (couponRemaining > 0) { cd = Math.min(couponRemaining, r.subtotal + r.deliveryFee); couponRemaining -= cd; }
-    const grandTotal = r.subtotal + r.deliveryFee - cd;
+    const totalDiffRaw = r.isProxy ? (r.subtotal + r.deliveryFee) : ((r.subtotal - r.baseCost) + r.deliveryFee);
+    // โปรอัตโนมัติ: หักจากส่วนต่างที่เหลือหลังคูปอง (ไม่ให้ติดลบ / ไม่แตะส่วนที่จ่ายร้าน)
+    const promoDiscount = promoFor(promo, now, r.subtotal, r.baseCost, r.isProxy, Math.max(0, totalDiffRaw - cd));
+    const grandTotal = r.subtotal + r.deliveryFee - cd - promoDiscount;
     // แยกว่าส่วนลดคูปองหักจากค่าอาหารเท่าไร ค่าส่งเท่าไร (ให้แอดมิน/ไรเดอร์/ลูกค้าเห็นตรงกัน)
     let couponFood = 0, couponDelivery = 0;
     if (cd > 0) {
@@ -215,11 +228,10 @@ export function priceOrders(ctx, req) {
       else { couponFood = Math.min(cd, r.subtotal); couponDelivery = cd - couponFood; }
     }
     // ส่วนลดคูปองหักจาก "ส่วนต่าง" ที่แบ่งกัน (ระบบ/ไรเดอร์) ตามสัดส่วนเดิม ส่วนที่จ่ายร้าน (baseCost) ไม่ถูกแตะ
-    const totalDiffRaw = r.isProxy ? (r.subtotal + r.deliveryFee) : ((r.subtotal - r.baseCost) + r.deliveryFee);
-    const totalDiff = Math.max(0, totalDiffRaw - cd);
+    const totalDiff = Math.max(0, totalDiffRaw - cd - promoDiscount);
     return { shopId: r.shopId, meta: r.meta, items: r.items, subtotal: r.subtotal, baseCost: r.baseCost, deliveryFee: r.deliveryFee,
       grandTotal, totalDiff, walletCut: Math.round(totalDiff * walletPercent / 100), riderEarn: Math.round(totalDiff * riderPercent / 100),
-      loyaltyRedeemed: r.redeeming, loyaltyDiscount: r.loyaltyDiscount, couponDiscount: cd, couponFood, couponDelivery };
+      loyaltyRedeemed: r.redeeming, loyaltyDiscount: r.loyaltyDiscount, couponDiscount: cd, couponFood, couponDelivery, promoDiscount };
   });
   return { orders, couponApplied };
 }

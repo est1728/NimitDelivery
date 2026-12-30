@@ -177,6 +177,7 @@ body{background:var(--gray);min-height:100vh;padding-bottom:120px;}
   <div class="summary-row"><span class="summary-label">ราคาอาหาร</span><span class="summary-val">฿<span id="sum-food">0</span></span></div>
   <div class="summary-row"><span class="summary-label">ค่าส่ง</span><span class="summary-val">฿<span id="sum-delivery">0</span></span></div>
   <div class="summary-row" id="sum-discount-row" style="display:none"><span class="summary-label" style="color:#16a34a">ส่วนลดคูปอง</span><span class="summary-val" style="color:#16a34a">-฿<span id="sum-discount">0</span></span></div>
+  <div class="summary-row" id="sum-promo-row" style="display:none"><span class="summary-label" style="color:#dc2626" id="sum-promo-title">โปรโมชัน</span><span class="summary-val" style="color:#dc2626">-฿<span id="sum-promo">0</span></span></div>
   <div class="summary-row main"><span>ยอดรวมทั้งหมด</span><span>฿<span id="sum-total">0</span></span></div>
 </div>
 
@@ -286,6 +287,7 @@ async function init(){
   const custPhone = JSON.parse(localStorage.getItem("customerData")||"{}").phone || localStorage.getItem("customerPhone");
   custPhoneG = custPhone||'';
   const T=7000;
+  const pPromo=(async()=>{ try{ const s=await withTimeout(getDoc(doc(db,"settings","promo")),T); if(s.exists()) promoCfg=s.data(); }catch(e){} })();
   const pSettings=(async()=>{
     try{
       const s=await withTimeout(getDoc(doc(db,"settings","pricing")),T);
@@ -309,7 +311,7 @@ async function init(){
     try{ await withTimeout(loadMyCoupons(),T); }catch(e){}
     try{ const pc=localStorage.getItem('preferCoupon'); if(pc){ const m=myCoupons.find(x=>x.claimId===pc); if(m) selectedCoupon=m; else localStorage.removeItem('preferCoupon'); } }catch(e){}
   })();
-  await Promise.all([pSettings,pShops,pCoupons]);
+  await Promise.all([pSettings,pPromo,pShops,pCoupons]);
   renderItems();
   renderSummary();
 }
@@ -372,6 +374,24 @@ function getDeliveryFee(shopId){
   return 0;
 }
 
+let promoCfg=null;
+function promoOn(){ const p=promoCfg,n=Date.now(); return !!(p&&p.enabled&&Number(p.pct)>0&&(!p.startMs||n>=p.startMs)&&(!p.endMs||n<=p.endMs)); }
+// ประมาณการฝั่งหน้าจอ (ยอดจริงคิดที่เซิร์ฟเวอร์): pct% ของกำไรส่วนต่าง ต่อร้าน จำกัด maxPerOrder
+function calcPromo(couponDisc){
+  if(!promoOn()) return 0;
+  let tot=0, cdLeft=couponDisc||0;
+  checkoutShops.forEach(id=>{
+    const g=cart[id]; if(!g||shopMeta[id]?.shopType==='proxy') return;
+    let sub=0, base=0;
+    g.items.forEach((i,ix)=>{ if(redeemedShop===id&&redeemedExistingIdx===ix) return; sub+=i.price*i.qty; base+=(i.basePrice!=null?i.basePrice:i.price)*i.qty; });
+    const fee=getDeliveryFee(id);
+    const cd=Math.min(cdLeft,sub+fee); cdLeft-=cd;
+    let v=Math.round(Math.max(0,sub-base)*Math.min(100,Number(promoCfg.pct))/100);
+    const mx=Number(promoCfg.maxPerOrder)||0; if(mx>0) v=Math.min(v,mx);
+    tot+=Math.max(0,Math.min(v,Math.max(0,(sub-base)+fee-cd)));
+  });
+  return tot;
+}
 let myCoupons=[], selectedCoupon=null, custPhoneG='';
 async function loadMyCoupons(){
   if(!custPhoneG){ myCoupons=[]; return; }
@@ -466,7 +486,10 @@ function renderSummary(){
   }
   document.getElementById("sum-food").textContent=foodTotal;
   document.getElementById("sum-delivery").textContent=deliveryTotal;
-  document.getElementById("sum-total").textContent=Math.max(0,foodTotal+deliveryTotal-discount);
+  const promoD=calcPromo(discount);
+  const pr=document.getElementById("sum-promo-row");
+  if(pr){ pr.style.display=promoD>0?"flex":"none"; document.getElementById("sum-promo").textContent=promoD; document.getElementById("sum-promo-title").textContent=(promoCfg&&promoCfg.title)||"โปรโมชัน"; }
+  document.getElementById("sum-total").textContent=Math.max(0,foodTotal+deliveryTotal-discount-promoD);
 }
 
 // ADDRESS SHEET

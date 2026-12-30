@@ -468,6 +468,17 @@ window.onerror = function(msg, url, line, col, error){
     <button class="savbtn" onclick="savVapid()">บันทึก VAPID Key</button>
   </div>
   <div class="card">
+    <div class="stitle"><span>โปรโมชันลดทุกออเดอร์ (อัตโนมัติ)</span></div>
+    <div class="hint" style="margin-bottom:10px">ลดเป็น % ของ "กำไรส่วนต่าง" (ราคาขาย - ราคาฐาน) ของแต่ละออเดอร์ ลูกค้าเห็นบรรทัดส่วนลดตอนชำระเงิน ใช้ร่วมกับคูปองได้ (ส่วนลดรวมไม่เกินกำไรส่วนต่าง) ไม่ใช้กับร้านฝากซื้อ</div>
+    <div style="margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="pmOn"> เปิดโปรโมชัน</label></div>
+    <div style="margin-bottom:8px"><div class="lbl">ชื่อโปร</div><input class="inp" id="pmTitle" placeholder="โปรปีใหม่"></div>
+    <div style="margin-bottom:8px"><div class="lbl">ลดกี่ % ของกำไรส่วนต่าง (1-100)</div><input class="inp" id="pmPct" type="number" placeholder="50"></div>
+    <div style="margin-bottom:8px"><div class="lbl">ลดสูงสุดต่อออเดอร์ (บาท, 0 = ไม่จำกัด)</div><input class="inp" id="pmMax" type="number" placeholder="0"></div>
+    <div style="margin-bottom:8px"><div class="lbl">เริ่ม</div><input class="inp" id="pmStart" type="datetime-local"></div>
+    <div style="margin-bottom:12px"><div class="lbl">สิ้นสุด</div><input class="inp" id="pmEnd" type="datetime-local"></div>
+    <button class="savbtn" onclick="savPromo()">บันทึกโปร</button>
+  </div>
+  <div class="card">
     <div class="stitle" style="display:flex;align-items:center;justify-content:space-between">
       <span>💰 GP ตามช่วงราคา (ระบบหลัก)</span>
       <button type="button" onclick="addGpTier()" style="border:none;background:var(--pl);color:var(--p);font-size:12px;font-weight:800;padding:6px 12px;border-radius:20px;cursor:pointer">+ เพิ่มช่วง</button>
@@ -1160,6 +1171,27 @@ function renderDGpSubTiers(){
 window.updDGpSubTier=function(i,field,val){ if(!dGpSubTiers[i]) return; dGpSubTiers[i][field]=parseFloat(val)||0; };
 window.delDGpSubTier=function(i){ dGpSubTiers.splice(i,1); renderDGpSubTiers(); };
 window.addGpSubTier=function(){ dGpSubTiers.push({min:0,max:100,gp:0}); renderDGpSubTiers(); };
+window.savPromo=async function(){
+  try{
+    var st=document.getElementById('pmStart').value, en=document.getElementById('pmEnd').value;
+    var pct=Math.max(0,Math.min(100,parseFloat(document.getElementById('pmPct').value)||0));
+    await setDoc(doc(db,'settings','promo'),{
+      enabled:document.getElementById('pmOn').checked&&pct>0, title:(document.getElementById('pmTitle').value||'โปรโมชัน').trim().slice(0,60),
+      pct:pct, maxPerOrder:Math.max(0,parseFloat(document.getElementById('pmMax').value)||0),
+      startMs: st?new Date(st).getTime():0, endMs: en?new Date(en).getTime():0, updatedAt:serverTimestamp()
+    });
+    if(typeof toast==='function') toast('บันทึกโปรแล้ว','ok'); else alert('บันทึกแล้ว');
+  }catch(e){ if(typeof toast==='function') toast('บันทึกไม่สำเร็จ: '+e.message,'er'); else alert('บันทึกไม่สำเร็จ: '+e.message); }
+};
+(async function loadPromo(){
+  try{
+    var sn=await getDoc(doc(db,'settings','promo')); if(!sn.exists()) return; var d=sn.data();
+    function loc(ms){ if(!ms) return ''; var t=new Date(ms-new Date(ms).getTimezoneOffset()*60000); return t.toISOString().slice(0,16); }
+    document.getElementById('pmOn').checked=!!d.enabled; document.getElementById('pmTitle').value=d.title||'';
+    document.getElementById('pmPct').value=d.pct||''; document.getElementById('pmMax').value=d.maxPerOrder||'';
+    document.getElementById('pmStart').value=loc(d.startMs); document.getElementById('pmEnd').value=loc(d.endMs);
+  }catch(e){}
+})();
 window.saveGpSettings=async function(){
   try{
     await setDoc(doc(db,'settings','pricing'),{
