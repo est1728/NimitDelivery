@@ -307,10 +307,12 @@ try{ cart = JSON.parse(localStorage.getItem("cart") || "{}"); }
 catch(e){ localStorage.removeItem("cart"); }
 let allMenus = [], filteredMenus = [], categories = [], currentCat = "ทั้งหมด";
 let shopCategories = []; // [{id,name}] จาก shop-manage.html ถ้ามี
+let promoCfg = null;
 let gpPercent = 0, gpSubPercent = 0, gpTiers = [], gpSubTiers = [], shopType = "normal", popupMenu = null, popupSelections = {}, popupSubSelections = {}, popupSubQty = {}, popupQty = 1, shopFullData = null;
 
 async function loadSettings(){
-  try{ const s=await getDoc(doc(db,"settings","pricing")); if(s.exists()){ const d=s.data(); gpPercent=d.gpPercent||0; gpSubPercent=d.gpSubPercent||0; gpTiers=Array.isArray(d.gpTiers)?d.gpTiers:[]; gpSubTiers=Array.isArray(d.gpSubTiers)?d.gpSubTiers:[]; } }catch(e){}}
+  try{ const s=await getDoc(doc(db,"settings","pricing")); if(s.exists()){ const d=s.data(); gpPercent=d.gpPercent||0; gpSubPercent=d.gpSubPercent||0; gpTiers=Array.isArray(d.gpTiers)?d.gpTiers:[]; gpSubTiers=Array.isArray(d.gpSubTiers)?d.gpSubTiers:[]; } }catch(e){}
+  try{ const p=await getDoc(doc(db,"settings","promo")); if(p.exists()) promoCfg=p.data(); }catch(e){}}
 
 // เช็คว่าตอนนี้อยู่ในวัน+ช่วงเวลาที่ร้านตั้งเปิดไว้มั้ย (รองรับข้ามเที่ยงคืน เช่น 20:00-02:00)
 function isShopWithinSchedule(d){
@@ -485,6 +487,17 @@ function calcSubPrice(optPrice){
   return Math.ceil(optPrice*(1+tierGpSubPercent(optPrice)/100));
 }
 
+// โปรอัตโนมัติ (settings/promo): ลด pct% ของกำไรส่วนต่าง แสดงเป็นราคาขีดฆ่า (ประมาณ ยอดจริงดูที่บรรทัดส่วนลดตอนชำระเงิน)
+function promoOn(){ const p=promoCfg,n=Date.now(); return !!(p&&p.enabled&&Number(p.pct)>0&&shopType!=='proxy'&&(!p.startMs||n>=p.startMs)&&(!p.endMs||n<=p.endMs)); }
+function promoCut(base,cust){ if(!promoOn()) return 0; let v=Math.round(Math.max(0,cust-base)*Math.min(100,Number(promoCfg.pct))/100); const mx=Number(promoCfg.maxPerOrder)||0; if(mx>0) v=Math.min(v,mx); return v; }
+function menuPriceHtml(m,popup){
+  const variable=(m.optionGroups||[]).some(g=>g.type==='price'||g.type==='kg');
+  const dp=calcPrice(m.price,m.gp), cut=(!variable&&m.price>0)?promoCut(m.price,dp):0;
+  if(cut>0) return `<span style="text-decoration:line-through;color:#94a3b8;font-size:13px;font-weight:600;margin-right:6px">฿${dp}</span>฿${dp-cut}<span style="margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#dc2626;border-radius:6px;padding:1px 6px;vertical-align:middle">${esc2(promoCfg.title||'โปร')}</span>`;
+  return popup?('฿'+dp):NimitStartPrice(m,calcPrice);
+}
+function esc2(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 let menuUnsub=null;
 async function loadMenu(){
   await loadSettings();
@@ -574,7 +587,7 @@ function renderMenuCardHtml(m){
         <div class="menu-name">${m.name}</div>
         ${m.desc?`<div class="menu-desc">${m.desc}</div>`:''}
         <div class="menu-bottom">
-          <div class="menu-price">${NimitStartPrice(m,calcPrice)}</div>
+          <div class="menu-price">${menuPriceHtml(m)}</div>
           ${soldOut ? `<span class="sold-out-pill">สินค้าหมด</span>` : (qty>0
             ?`<div class="qty-ctrl" onclick="event.stopPropagation()">
                 <button class="qty-btn minus" onclick="quickRemove('${m.id}')">−</button>
@@ -598,7 +611,7 @@ window.openMenuPopup=function(menuId){
     ?`<img src="${m.imgUrl}">`
     :`<div class="popup-img-placeholder"><svg viewBox="0 0 24 24"><path d="M18.06 22.99h1.66c.84 0 1.53-.64 1.63-1.46L23 5.05h-5V1h-1.97v4.05h-4.97l.3 2.34c1.71.47 3.31 1.32 4.27 2.26 1.44 1.42 2.43 2.89 2.43 5.29v8.05zM1 21.99V21h15.03v.99c0 .55-.45 1-1.01 1H2.01c-.56 0-1.01-.45-1.01-1zm15.03-7c0-4.5-6.72-5-8.03-5-1.28 0-8 .5-8 5h16.03z"/></svg></div>`;
   document.getElementById("popupName").textContent=m.name;
-  document.getElementById("popupPrice").textContent=`฿${calcPrice(m.price,m.gp)}`;
+  document.getElementById("popupPrice").innerHTML=menuPriceHtml(m,true);
   renderPopupBody(); updatePopupTotal();
   document.getElementById("optionPopup").classList.add("show");
   document.getElementById("optionPopup").querySelector('.popup-box').scrollTop=0;}
