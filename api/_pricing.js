@@ -101,12 +101,12 @@ function validateOptions(m, clientOpts, P) {
       if (type === 'kg') {
         const mm = name.match(/^(\d+) กก\. (\d+) ขีด$/); if (!mm) continue;
         const tk = (+mm[1]) * 10 + (+mm[2]);
-        if (tk <= 0 || price !== tk * (grp.kgRate || 0)) continue;
+        if (tk <= 0 || price !== tk * (Number(grp.kgRate) || 0)) continue;
         extra += price ? calc(price) : 0; matched = true; break;
       }
       for (const o of (grp.options || [])) {
-        const on = o.name || '', op = o.price || 0;
-        if (name === on && price === op) { extra += (isSub ? P.calcSubPrice(op) : P.calcSubPrice(op)); matched = true; break; }
+        const on = String(o.name || '').trim(), op = Number(o.price) || 0; // ราคาในเมนูอาจถูกเก็บเป็นข้อความ ("10") ต้องแปลงเป็นตัวเลขก่อนเทียบ
+        if (name.trim() === on && price === op) { extra += (isSub ? P.calcSubPrice(op) : P.calcSubPrice(op)); matched = true; break; }
         if (isSub) {
           const qm = name.match(/^(.*) x(\d+)$/);
           if (qm && qm[1] === on) { const q = +qm[2]; if (q >= 2 && q <= 99 && price === op * q) { extra += P.calcSubPrice(op) * q; matched = true; break; } }
@@ -114,7 +114,7 @@ function validateOptions(m, clientOpts, P) {
       }
       if (matched) break;
     }
-    if (!matched) bad('bad_option', 'ตัวเลือกหรือราคาไม่ตรงกับเมนู');
+    if (!matched) bad('bad_option', `ตัวเลือก "${name.slice(0, 60)}" ของเมนู "${String(m.name || '').slice(0, 60)}" ไม่ตรงกับเมนูปัจจุบัน (ร้านอาจแก้เมนู) กรุณาลบเมนูนี้ออกจากรถเข็นแล้วเลือกใหม่`);
     if (!isSub && (g.type || 'normal') === 'normal') {
       perGroup[g.title] = (perGroup[g.title] || 0) + 1;
       // นับเฉพาะรายการระดับหลัก (ไม่ใช่ย่อย) ต้องไม่เกินที่กลุ่มอนุญาต

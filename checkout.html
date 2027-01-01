@@ -285,6 +285,9 @@ body{background:var(--gray);color:var(--text);min-height:100vh;padding-bottom:13
 .vB.sc .p-handle{touch-action:pan-y}
 .tp-badge{display:none;margin-top:8px;background:var(--primary-light);color:var(--primary);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:500}
 .tp .tp-badge{display:block}
+/* ให้แผงเนื้อหายาวคลุมถึงขอบล่างเสมอ ไม่ให้แผนที่โผล่ใต้การ์ดสุดท้าย */
+body.vB{padding-bottom:0}
+.vB .page{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));min-height:calc(100vh - var(--pt))}
 </style>
 <body class="vB">
 <div class="mapwrap"><div id="coMap"></div></div>
